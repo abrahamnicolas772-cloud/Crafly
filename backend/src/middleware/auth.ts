@@ -1,0 +1,97 @@
+import { createHash } from "node:crypto";
+import type { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
+import { pool } from "../db/pool.js";
+import { env } from "../env.js";
+import { AppError } from "../errors.js";
+
+export type AuthContext = {
+  tenantId: string;
+  userId?: string;
+  role?: string;
+  via: "jwt" | "api_key";
+};
+
+declare global {
+  namespace Express {
+    interface Request {
+      auth?: AuthContext;
+    }
+  }
+}
+
+type JwtPayload = {
+  sub: string;
+  tenantId: string;
+  role: string;
+};
+
+export async function optionalAuth(req: Request, _res: Response, next: NextFunction) {
+  try {
+    await attachAuth(req);
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
+  try {
+    await attachAuth(req);
+    if (!req.auth) {
+      throw new AppError(401, "Authentication required", "UNAUTHENTICATED");
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function requireStaff(req: Request, _res: Response, next: NextFunction) {
+  try {
+    await attachAuth(req);
+    if (!req.auth || req.auth.via !== "jwt") {
+      throw new AppError(401, "Staff session required", "UNAUTHENTICATED");
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function attachAuth(req: Request) {
+  const header = req.header("authorization");
+  const apiKey = req.header("x-api-key");
+
+  if (header?.startsWith("Bearer ")) {
+    const token = header.slice(7);
+    let payload: JwtPayload;
+    try {
+      payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+    } catch {
+      throw new AppError(401, "Invalid token", "INVALID_TOKEN");
+    }
+    req.auth = {
+      tenantId: payload.tenantId,
+      userId: payload.sub,
+      role: payload.role,
+      via: "jwt",
+    };
+    return;
+  }
+
+  if (apiKey) {
+    const keyHash = createHash("sha256").update(apiKey).digest("hex");
+    const result = await pool.query(
+      `SELECT id, tenant_id FROM api_keys
+       WHERE key_hash = $1 AND revoked_at IS NULL`,
+      [keyHash],
+    );
+    const row = result.rows[0] as { id: string; tenant_id: string } | undefined;
+    if (!row) {
+      throw new AppError(401, "Invalid API key", "INVALID_API_KEY");
+    }
+    await pool.query(`UPDATE api_keys SET last_used_at = now() WHERE id = $1`, [row.id]);
+    req.auth = { tenantId: row.tenant_id, via: "api_key" };
+  }
+}

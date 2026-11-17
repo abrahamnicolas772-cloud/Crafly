@@ -1,0 +1,186 @@
+import type { Order, OrderStatus } from "./types";
+
+export const MOCK_MERCHANT = {
+  id: "client-1",
+  email: "client@test.local",
+  role: "client",
+  tenant_id: "tenant-demo",
+  name: "Boutique Test",
+  slug: "maison-hub",
+  plan: "pro",
+  status: "active",
+  avatar_url: null as string | null,
+};
+
+export const MOCK_WIDGET_KEY = "pk_live_4d68e11f1fd88df37a83c75a57863b643716f28d5838dadd";
+
+export const MOCK_SALES = [
+  { day: "Lun", sales: 1240 },
+  { day: "Mar", sales: 980 },
+  { day: "Mer", sales: 1560 },
+  { day: "Jeu", sales: 1720 },
+  { day: "Ven", sales: 2100 },
+  { day: "Sam", sales: 1890 },
+  { day: "Dim", sales: 1340 },
+];
+
+export const MOCK_STATS = {
+  revenue: "12 480 $",
+  revenueDelta: "+12%",
+  pending: 7,
+  conversion: "4,8 %",
+  files: 5,
+};
+
+export const MOCK_ORDERS: Order[] = [
+  {
+    id: "ord_1001",
+    platform: "shopify",
+    external_order_id: "SH-4821",
+    status: "received",
+    customer_name: "Emma Laurent",
+    customer_email: "emma.laurent@gmail.com",
+    placed_at: "2026-10-15T14:20:00.000Z",
+    placed_label: "15 oct. 2026",
+    created_at: "2026-10-15T14:20:00.000Z",
+    customizations: [
+      {
+        id: "c_1",
+        customer_text: "Emma",
+        font: "Script",
+        extra: { imageUrl: "/products/necklace.jpg" },
+        product_title: "Collier gravé",
+        status: "received",
+      },
+    ],
+  },
+  {
+    id: "ord_1002",
+    platform: "tiktok",
+    external_order_id: "TT-90211",
+    status: "customizing",
+    customer_name: "Marc Dupont",
+    customer_email: "marc.d@icloud.com",
+    placed_at: "2026-10-15T09:10:00.000Z",
+    placed_label: "15 oct. 2026",
+    created_at: "2026-10-15T09:10:00.000Z",
+    customizations: [
+      {
+        id: "c_2",
+        customer_text: "Leo",
+        font: "Sans",
+        extra: { imageUrl: "/products/mug.jpg" },
+        product_title: "Mug photo",
+        status: "previewed",
+      },
+    ],
+  },
+  {
+    id: "ord_1003",
+    platform: "walmart",
+    external_order_id: "WM-3310",
+    status: "ready",
+    customer_name: "Sofia Nguyen",
+    customer_email: "sofia.nguyen@outlook.com",
+    placed_at: "2026-10-14T18:40:00.000Z",
+    placed_label: "14 oct. 2026",
+    created_at: "2026-10-14T18:40:00.000Z",
+    customizations: [
+      {
+        id: "c_3",
+        customer_text: "Sofia + Ken",
+        font: "Serif",
+        extra: { imageUrl: "/products/tee.jpg" },
+        product_title: "Bracelet duo",
+        status: "production_ready",
+      },
+    ],
+  },
+  {
+    id: "ord_1004",
+    platform: "shopify",
+    external_order_id: "SH-4802",
+    status: "fulfilled",
+    customer_name: "Nina Bernard",
+    customer_email: "nina.b@mail.com",
+    placed_at: "2026-10-13T16:00:00.000Z",
+    placed_label: "13 oct. 2026",
+    created_at: "2026-10-13T16:00:00.000Z",
+    customizations: [
+      {
+        id: "c_4",
+        customer_text: "Nina",
+        font: "Script",
+        extra: {},
+        product_title: "Sweat brodé",
+        status: "exported",
+      },
+    ],
+  },
+  {
+    id: "ord_1005",
+    platform: "tiktok",
+    external_order_id: "TT-89800",
+    status: "sent_to_workshop",
+    customer_name: "Alex Petit",
+    customer_email: "alex.petit@yahoo.com",
+    placed_at: "2026-10-13T11:25:00.000Z",
+    placed_label: "13 oct. 2026",
+    created_at: "2026-10-13T11:25:00.000Z",
+    customizations: [],
+  },
+  {
+    id: "ord_1006",
+    platform: "shopify",
+    external_order_id: "SH-4790",
+    status: "error",
+    customer_name: "Atelier Co",
+    customer_email: "hello@atelier.co",
+    placed_at: "2026-10-12T19:05:00.000Z",
+    placed_label: "12 oct. 2026",
+    created_at: "2026-10-12T19:05:00.000Z",
+    customizations: [],
+  },
+  {
+    id: "ord_1007",
+    platform: "walmart",
+    external_order_id: "WM-3288",
+    status: "received",
+    customer_name: "Camille Roux",
+    customer_email: "camille.r@gmail.com",
+    placed_at: "2026-10-12T08:50:00.000Z",
+    placed_label: "12 oct. 2026",
+    created_at: "2026-10-12T08:50:00.000Z",
+    customizations: [
+      {
+        id: "c_7",
+        customer_text: "Camille",
+        font: "Sans",
+        extra: { imageUrl: "/products/case.jpg" },
+        product_title: "Coque iPhone",
+        status: "received",
+      },
+    ],
+  },
+  {
+    id: "ord_1008",
+    platform: "tiktok",
+    external_order_id: "TT-88741",
+    status: "customizing",
+    customer_name: "Julien Moreau",
+    customer_email: "julien.moreau@gmail.com",
+    placed_at: "2026-10-11T15:30:00.000Z",
+    placed_label: "11 oct. 2026",
+    created_at: "2026-10-11T15:30:00.000Z",
+    customizations: [],
+  },
+];
+
+export const STATUSES: OrderStatus[] = [
+  "received",
+  "customizing",
+  "ready",
+  "sent_to_workshop",
+  "fulfilled",
+  "error",
+];

@@ -1,0 +1,13 @@
+{
+  "name": "customization-hub-widget",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --minify --format=iife --global-name=CustomizationHub --outfile=dist/widget.js --target=es2019",
+    "demo": "esbuild src/index.ts --bundle --sourcemap --format=iife --global-name=CustomizationHub --outfile=dist/widget.js --target=es2019 --servedir=. --serve=5173"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.11",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+uploads/
+backend/data/
+*.log
+.DS_Store
+
+# backups
+_BACKUP_RESET_*/
+web_BACKUP_*/
+*.tsbuildinfo

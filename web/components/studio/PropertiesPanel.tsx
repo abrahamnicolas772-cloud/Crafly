@@ -1,0 +1,441 @@
+"use client";
+
+import { AdjustmentsPanel, ImageQualityCard } from "@/components/studio/AdjustmentsPanel";
+import { analyzeImageQuality, ingestImageFile } from "@/components/studio/image-edit";
+import {
+  alignLayers,
+  distributeLayers,
+  duplicateLayers,
+  groupSelected,
+  layerOverflow,
+  patchLayers,
+  removeLayers,
+  selectedLayers,
+  ungroupSelected,
+} from "@/components/studio/layers";
+import { fieldOf, type StudioConfig } from "@/components/studio/studio-config";
+import { STUDIO_FONTS, type StudioState, type TextAlign } from "@/components/studio/types";
+import { useAppCopy } from "@/components/landing/LandingLocale";
+import { cn } from "@/lib/cn";
+import { AlignCenter, AlignLeft, AlignRight, Copy, Trash2 } from "lucide-react";
+import { useRef } from "react";
+
+type Props = {
+  state: StudioState;
+  config: StudioConfig;
+  onChange: (fn: (current: StudioState) => StudioState, record?: boolean) => void;
+  onBeginHistory: () => void;
+  onReplaceFile: (file: File) => Promise<void>;
+};
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-3 text-sm">
+      <dt className="text-white/50">{label}</dt>
+      <dd className="truncate text-right">{value}</dd>
+    </div>
+  );
+}
+
+export function personalizationComplete(state: StudioState, config: StudioConfig) {
+  if (fieldOf(config, "image")?.required && !state.imageSrc) return false;
+  if (fieldOf(config, "text")?.required && !state.text.trim()) return false;
+  return true;
+}
+
+export function PropertiesPanel({ state, config, onChange, onBeginHistory, onReplaceFile }: Props) {
+  const t = useAppCopy();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const zones = [
+    { id: "front" as const, on: config.settings.printFront, label: t.studio.front },
+    { id: "back" as const, on: config.settings.printBack, label: t.studio.back },
+    { id: "sleeve" as const, on: config.settings.printSleeve, label: t.studio.sleeve },
+  ].filter((item) => item.on);
+  const complete = personalizationComplete(state, config);
+  const sku = config.optionSet.sku || config.settings.sku || "—";
+  const selected = selectedLayers(state);
+  const locked = config.optionSet.lockLayers || selected.some((layer) => layer.locked);
+  const overflow = selected.some(layerOverflow);
+
+  function AlignRow() {
+    return (
+      <div className="grid grid-cols-3 gap-1">
+        {(["left", "centerX", "right", "top", "centerY", "bottom"] as const).map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            className="rounded-lg border border-white/10 py-2 text-[10px]"
+            onClick={() => onChange((current) => alignLayers(current, current.selectedIds, mode))}
+          >
+            {mode === "left"
+              ? t.studio.alignLeft
+              : mode === "centerX"
+                ? t.studio.alignCenterH
+                : mode === "right"
+                  ? t.studio.alignRight
+                  : mode === "top"
+                    ? t.studio.alignTop
+                    : mode === "centerY"
+                      ? t.studio.alignCenterV
+                      : t.studio.alignBottom}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  if (selected.length > 1) {
+    return (
+      <aside className="flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-xl md:p-5">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.properties}</p>
+          <h2 className="mt-1 text-lg font-semibold">{t.studio.multiSelect}</h2>
+        </div>
+        <AlignRow />
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="rounded-xl border border-white/10 py-2 text-xs" onClick={() => onChange((current) => distributeLayers(current, current.selectedIds, "h"))}>
+            {t.studio.distributeH}
+          </button>
+          <button type="button" className="rounded-xl border border-white/10 py-2 text-xs" onClick={() => onChange((current) => distributeLayers(current, current.selectedIds, "v"))}>
+            {t.studio.distributeV}
+          </button>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="rounded-xl border border-white/10 py-2 text-xs" onClick={() => onChange((current) => groupSelected(current))}>
+            {t.studio.group}
+          </button>
+          <button type="button" className="rounded-xl border border-white/10 py-2 text-xs" onClick={() => onChange((current) => ungroupSelected(current))}>
+            {t.studio.ungroup}
+          </button>
+        </div>
+        <div className="flex gap-2">
+          <button type="button" className="h-10 flex-1 rounded-xl border border-white/10 text-xs" onClick={() => onChange((current) => duplicateLayers(current, current.selectedIds))}>
+            {t.studio.duplicate}
+          </button>
+          <button type="button" className="h-10 flex-1 rounded-xl border border-red-400/20 text-xs text-red-200" onClick={() => onChange((current) => removeLayers(current, current.selectedIds))}>
+            {t.studio.delete}
+          </button>
+        </div>
+      </aside>
+    );
+  }
+
+  if (selected[0] && (selected[0].kind === "image" || selected[0].kind === "clipart" || selected[0].kind === "shape")) {
+    const layer = selected[0];
+    return (
+      <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-xl md:p-5">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.properties}</p>
+          <h2 className="mt-1 text-lg font-semibold">{layer.kind === "clipart" ? t.studio.cliparts : t.studio.image}</h2>
+        </div>
+        {locked ? <p className="text-xs text-white/50">{t.studio.lockedHint}</p> : null}
+        {overflow ? <p className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">{t.studio.overflowWarn}</p> : null}
+        <label className="block text-sm">
+          {t.studio.width}
+          <input
+            type="number"
+            min={config.optionSet.scaleMin}
+            max={config.optionSet.scaleMax}
+            step={0.05}
+            disabled={locked}
+            value={Number(layer.w.toFixed(2))}
+            onPointerDown={onBeginHistory}
+            onChange={(event) => {
+              const w = Number(event.target.value);
+              const h = layer.keepAspect ? w * (layer.h / Math.max(0.05, layer.w)) : layer.h;
+              onChange((current) => patchLayers(current, [layer.id], { w, h }), false);
+            }}
+            className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm"
+          />
+        </label>
+        <label className="block text-sm">
+          {t.studio.height}
+          <input
+            type="number"
+            min={config.optionSet.scaleMin}
+            max={config.optionSet.scaleMax}
+            step={0.05}
+            disabled={locked}
+            value={Number(layer.h.toFixed(2))}
+            onPointerDown={onBeginHistory}
+            onChange={(event) => {
+              const h = Number(event.target.value);
+              const w = layer.keepAspect ? h * (layer.w / Math.max(0.05, layer.h)) : layer.w;
+              onChange((current) => patchLayers(current, [layer.id], { w, h }), false);
+            }}
+            className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm"
+          />
+        </label>
+        <fieldset>
+          <legend className="text-sm">{t.studio.position}</legend>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <label className="block text-sm">
+              X
+              <input
+                type="number"
+                step={0.01}
+                disabled={locked}
+                value={Number(layer.x.toFixed(2))}
+                onPointerDown={onBeginHistory}
+                onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { x: Number(event.target.value) }), false)}
+                className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm"
+              />
+            </label>
+            <label className="block text-sm">
+              Y
+              <input
+                type="number"
+                step={0.01}
+                disabled={locked}
+                value={Number(layer.y.toFixed(2))}
+                onPointerDown={onBeginHistory}
+                onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { y: Number(event.target.value) }), false)}
+                className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm"
+              />
+            </label>
+          </div>
+        </fieldset>
+        {layer.kind === "image" ? (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={layer.keepAspect}
+              onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { keepAspect: event.target.checked }))}
+              className="accent-[#E11D48]"
+            />
+            {t.studio.keepRatio}
+          </label>
+        ) : null}
+        {config.optionSet.rotateEnabled ? (
+          <label className="block text-sm">
+            {t.studio.rotation} {Math.round(layer.rotation)}°
+            <input
+              type="range"
+              min={-180}
+              max={180}
+              disabled={locked}
+              value={layer.rotation}
+              onPointerDown={onBeginHistory}
+              onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { rotation: Number(event.target.value) }), false)}
+              className="mt-2 w-full accent-[#E11D48]"
+            />
+          </label>
+        ) : null}
+        <AlignRow />
+        {layer.kind === "image" ? (
+          <>
+            <AdjustmentsPanel layer={layer} onChange={onChange} onBeginHistory={onBeginHistory} />
+            {(() => {
+              const report = analyzeImageQuality(layer, config.settings);
+              if (!report) return null;
+              const label =
+                report.level === "excellent"
+                  ? t.studio.qualityExcellent
+                  : report.level === "good"
+                    ? t.studio.qualityGood
+                    : report.level === "low"
+                      ? t.studio.qualityLow
+                      : t.studio.qualityCritical;
+              return (
+                <ImageQualityCard
+                  level={report.level}
+                  lines={[
+                    t.studio.quality,
+                    label,
+                    t.studio.qualityDpi(report.effectiveDpi, report.requiredDpi),
+                    t.studio.qualityPixels(report.pixelW, report.pixelH),
+                    t.studio.qualityPrint(report.printWcm, report.printHcm),
+                  ]}
+                />
+              );
+            })()}
+          </>
+        ) : null}
+        {layer.kind === "image" ? (
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void onReplaceFile(file);
+            }}
+          />
+        ) : null}
+        <div className="grid grid-cols-3 gap-2">
+          {layer.kind === "image" ? (
+            <button type="button" className="rounded-xl border border-white/10 py-2 text-xs hover:bg-white/10" onClick={() => fileRef.current?.click()}>
+              {t.studio.replace}
+            </button>
+          ) : (
+            <span />
+          )}
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-white/10 py-2 text-xs"
+            onClick={() => onChange((current) => duplicateLayers(current, [layer.id]))}
+          >
+            <Copy className="h-3.5 w-3.5" />
+            {t.studio.duplicate}
+          </button>
+          <button
+            type="button"
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-red-400/20 py-2 text-xs text-red-200"
+            onClick={() => onChange((current) => removeLayers(current, [layer.id]))}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            {t.studio.delete}
+          </button>
+        </div>
+      </aside>
+    );
+  }
+
+  if (selected[0]?.kind === "text") {
+    const layer = selected[0];
+    const fonts = fieldOf(config, "text")?.fonts ?? STUDIO_FONTS.map((font) => font.id);
+    const aligns: { id: TextAlign; icon: typeof AlignLeft; label: string }[] = [
+      { id: "left", icon: AlignLeft, label: t.studio.alignLeft },
+      { id: "center", icon: AlignCenter, label: t.studio.alignCenter },
+      { id: "right", icon: AlignRight, label: t.studio.alignRight },
+    ];
+    return (
+      <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-xl md:p-5">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.properties}</p>
+          <h2 className="mt-1 text-lg font-semibold">{t.studio.text}</h2>
+        </div>
+        {overflow ? <p className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">{t.studio.overflowWarn}</p> : null}
+        <fieldset>
+          <legend className="text-sm">{t.studio.font}</legend>
+          <div className="mt-2 grid gap-2">
+            {STUDIO_FONTS.filter((font) => fonts.includes(font.id)).map((font) => (
+              <button
+                key={font.id}
+                type="button"
+                disabled={locked}
+                onClick={() => onChange((current) => patchLayers(current, [layer.id], { fontId: font.id, customFontId: null }))}
+                className={cn("rounded-xl border px-3 py-2 text-left text-sm", layer.fontId === font.id && !layer.customFontId ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10")}
+              >
+                {font.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <label className="block text-sm">
+          {t.studio.fontSize}
+          <input
+            type="range"
+            min={config.settings.minFontPx}
+            max={120}
+            disabled={locked}
+            value={layer.fontSize}
+            onPointerDown={onBeginHistory}
+            onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { fontSize: Number(event.target.value) }), false)}
+            className="mt-2 w-full accent-[#E11D48]"
+          />
+        </label>
+        <label className="block text-sm">
+          {t.studio.color}
+          <input
+            type="color"
+            disabled={locked}
+            value={layer.color}
+            onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { color: event.target.value }))}
+            className="mt-2 h-10 w-full cursor-pointer rounded-lg border border-white/10 bg-transparent"
+          />
+        </label>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={locked}
+            className={cn("h-10 flex-1 rounded-xl border text-sm font-bold", layer.bold ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10")}
+            onClick={() => onChange((current) => patchLayers(current, [layer.id], { bold: !layer.bold }))}
+          >
+            B
+          </button>
+          <button
+            type="button"
+            disabled={locked}
+            className={cn("h-10 flex-1 rounded-xl border text-sm italic", layer.italic ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10")}
+            onClick={() => onChange((current) => patchLayers(current, [layer.id], { italic: !layer.italic }))}
+          >
+            I
+          </button>
+        </div>
+        <div className="flex gap-2">
+          {aligns.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                disabled={locked}
+                aria-label={item.label}
+                className={cn("grid h-10 flex-1 place-items-center rounded-xl border", layer.align === item.id ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10")}
+                onClick={() => onChange((current) => patchLayers(current, [layer.id], { align: item.id }))}
+              >
+                <Icon className="h-4 w-4" />
+              </button>
+            );
+          })}
+        </div>
+        <label className="block text-sm">
+          {t.studio.rotation} {Math.round(layer.rotation)}°
+          <input
+            type="range"
+            min={-180}
+            max={180}
+            disabled={locked}
+            value={layer.rotation}
+            onPointerDown={onBeginHistory}
+            onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { rotation: Number(event.target.value) }), false)}
+            className="mt-2 w-full accent-[#E11D48]"
+          />
+        </label>
+        <AlignRow />
+      </aside>
+    );
+  }
+
+  return (
+    <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-xl md:p-5">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.properties}</p>
+        <h2 className="mt-1 text-lg font-semibold">{config.optionSet.name}</h2>
+      </div>
+      <dl className="space-y-3">
+        <Row label={t.studio.product} value={config.optionSet.name} />
+        <Row label={t.studio.sku} value={sku} />
+      </dl>
+      <p className="text-sm leading-relaxed text-white/55">{t.studio.instructions}</p>
+      <div>
+        <p className="text-xs uppercase tracking-wide text-white/40">{t.studio.zones}</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {zones.map((zone) => (
+            <span
+              key={zone.id}
+              className={cn(
+                "rounded-full border px-2.5 py-1 text-xs",
+                state.printSide === zone.id ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10 text-white/55",
+              )}
+            >
+              {zone.label}
+            </span>
+          ))}
+        </div>
+      </div>
+      <p className={cn("rounded-xl border px-3 py-2 text-sm", complete ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100" : "border-white/10 text-white/60")}>
+        {complete ? t.studio.statusReady : t.studio.statusIncomplete}
+      </p>
+    </aside>
+  );
+}
+
+export async function replaceStudioImage(file: File, maxMb: number, formats: string[]) {
+  const result = await ingestImageFile(file, maxMb, formats);
+  if (!result.ok) return { ok: false as const, error: result.error };
+  return { ok: true as const, file: result.asset };
+}

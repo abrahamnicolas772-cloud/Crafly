@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Collier gravé — Maison Hub</title>
+    <style>
+      :root {
+        --ink: #111;
+        --muted: #6b6b6b;
+        --line: #e8e6e2;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #efeee9;
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+      .storebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 22px;
+        background: rgba(255,255,255,.72);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--line);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      .storebar strong { letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
+      .storebar span { color: var(--muted); font-size: 13px; }
+      .crumb {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 18px 20px 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .pdp {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 18px 20px 64px;
+        display: grid;
+        gap: 32px;
+      }
+      .gallery {
+        background: #fff;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,.06);
+      }
+      .gallery img { display: block; width: 100%; height: auto; }
+      .info h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.03em; }
+      .price { font-size: 1.25rem; margin: 0 0 8px; }
+      .meta { color: var(--muted); font-size: 14px; margin: 0 0 22px; }
+      @media (min-width: 900px) {
+        .pdp { grid-template-columns: 1fr 1.05fr; align-items: start; padding-top: 28px; }
+        .gallery { position: sticky; top: 76px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="storebar">
+      <strong>Maison Hub</strong>
+      <span>Panier · 0</span>
+    </header>
+    <p class="crumb">Boutique / Colliers / Collier gravé or 24k</p>
+    <main class="pdp">
+      <div class="gallery">
+        <img
+          src="./assets/necklace.jpg"
+          alt="Collier gravé"
+        />
+      </div>
+      <section class="info">
+        <h1>Collier gravé</h1>
+        <p class="price">89,00 $</p>
+        <p class="meta">Or 24k · Gravure incluse · Expédition 48 h</p>
+        <div id="widget"></div>
+      </section>
+    </main>
+    <script src="./dist/widget.js"></script>
+    <script>
+      CustomizationHub.mount("#widget", {
+        apiBase: "http://localhost:4000",
+        apiKey: "pk_live_dd27e5131866fdd45c5054e2deb42158348d75e2f4ac8cb6",
+        productId: "necklace",
+        productTitle: "Collier gravé",
+        productImage: "./assets/necklace.jpg",
+        overlayX: "50",
+        overlayY: "42",
+        overlayW: "28",
+        overlayH: "28",
+        overlayShape: "circle",
+        brandColor: "#E11D48",
+      });
+    </script>
+  </body>
+</html>

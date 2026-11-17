@@ -1,0 +1,56 @@
+"use client";
+
+import { getSession, homeForRole } from "@/lib/mock-auth";
+import type { ReactNode } from "react";
+import { useSignedIn } from "./auth-hint";
+
+export const LOGIN_HREF = "/login";
+export const APP_HREF = "/merchant/dashboard";
+export const ADMIN_HREF = "/admin/dashboard";
+
+const AUTH_HREFS = new Set(["/login", "/signup", "/forgot", "/reset"]);
+
+function sessionHome() {
+  const user = getSession();
+  return user ? homeForRole(user) : LOGIN_HREF;
+}
+
+function appHref(href: string) {
+  if (AUTH_HREFS.has(href)) return href;
+  if (href === "/dashboard" || href === "/app/dashboard" || href === "/app") {
+    return sessionHome();
+  }
+  return href;
+}
+
+export function goLogin() {
+  window.location.assign(LOGIN_HREF);
+}
+
+export function HardLink({
+  href = LOGIN_HREF,
+  className,
+  children,
+  ariaLabel,
+}: {
+  href?: string;
+  className?: string;
+  children: ReactNode;
+  ariaLabel?: string;
+}) {
+  useSignedIn();
+  const target = appHref(href);
+  return (
+    <a
+      href={target}
+      className={className}
+      aria-label={ariaLabel}
+      onClick={(event) => {
+        event.preventDefault();
+        window.location.assign(target);
+      }}
+    >
+      {children}
+    </a>
+  );
+}

@@ -1,0 +1,133 @@
+"use client";
+
+import {
+  duplicateLayers,
+  moveLayer,
+  patchLayers,
+  removeLayers,
+  zShift,
+} from "@/components/studio/layers";
+import type { StudioState } from "@/components/studio/types";
+import { useAppCopy } from "@/components/landing/LandingLocale";
+import { cn } from "@/lib/cn";
+import { Copy, Eye, EyeOff, Lock, Trash2, Unlock } from "lucide-react";
+import { useState } from "react";
+
+type Props = {
+  state: StudioState;
+  onChange: (fn: (current: StudioState) => StudioState, record?: boolean) => void;
+  lockAll: boolean;
+};
+
+export function LayersPanel({ state, onChange, lockAll }: Props) {
+  const t = useAppCopy();
+  const [dragId, setDragId] = useState<string | null>(null);
+  const rows = [...state.layers].reverse();
+
+  return (
+    <section className="flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-xl">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.layers}</p>
+        <h2 className="mt-1 text-lg font-semibold">{t.studio.layersTitle}</h2>
+      </div>
+      <div className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-xs text-white/45">{t.studio.background}</div>
+      <ul className="flex flex-col gap-1">
+        {rows.map((layer, visualIndex) => {
+          const selected = state.selectedIds.includes(layer.id);
+          return (
+            <li key={layer.id}>
+              <div
+                draggable
+                onDragStart={() => setDragId(layer.id)}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={() => {
+                  if (!dragId) return;
+                  const from = state.layers.findIndex((item) => item.id === dragId);
+                  const to = state.layers.length - 1 - visualIndex;
+                  if (from >= 0) onChange((current) => moveLayer(current, dragId, to));
+                  setDragId(null);
+                }}
+                onClick={(event) => {
+                  onChange((current) => ({
+                    ...current,
+                    selectedIds: event.shiftKey
+                      ? current.selectedIds.includes(layer.id)
+                        ? current.selectedIds.filter((id) => id !== layer.id)
+                        : [...current.selectedIds, layer.id]
+                      : [layer.id],
+                  }));
+                }}
+                className={cn(
+                  "flex items-center gap-2 rounded-xl border px-2 py-2 text-sm",
+                  selected ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10 bg-white/[0.03]",
+                )}
+              >
+                <input
+                  value={layer.name}
+                  aria-label={t.studio.rename}
+                  onClick={(event) => event.stopPropagation()}
+                  onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { name: event.target.value }), false)}
+                  className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+                />
+                <button
+                  type="button"
+                  className="grid h-8 w-8 place-items-center rounded-lg border border-white/10"
+                  aria-label={layer.visible ? t.studio.hide : t.studio.show}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onChange((current) => patchLayers(current, [layer.id], { visible: !layer.visible }));
+                  }}
+                >
+                  {layer.visible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  className="grid h-8 w-8 place-items-center rounded-lg border border-white/10"
+                  aria-label={layer.locked || lockAll ? t.studio.unlock : t.studio.lock}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onChange((current) => patchLayers(current, [layer.id], { locked: !layer.locked }));
+                  }}
+                >
+                  {layer.locked || lockAll ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="grid grid-cols-4 gap-1">
+        <button type="button" className="rounded-lg border border-white/10 py-2 text-[10px]" onClick={() => onChange((current) => zShift(current, current.selectedIds, "forward"))}>
+          {t.studio.forward}
+        </button>
+        <button type="button" className="rounded-lg border border-white/10 py-2 text-[10px]" onClick={() => onChange((current) => zShift(current, current.selectedIds, "backward"))}>
+          {t.studio.backward}
+        </button>
+        <button type="button" className="rounded-lg border border-white/10 py-2 text-[10px]" onClick={() => onChange((current) => zShift(current, current.selectedIds, "front"))}>
+          {t.studio.toFront}
+        </button>
+        <button type="button" className="rounded-lg border border-white/10 py-2 text-[10px]" onClick={() => onChange((current) => zShift(current, current.selectedIds, "back"))}>
+          {t.studio.toBack}
+        </button>
+      </div>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          className="inline-flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-white/10 text-xs"
+          onClick={() => onChange((current) => duplicateLayers(current, current.selectedIds))}
+        >
+          <Copy className="h-3.5 w-3.5" />
+          {t.studio.duplicate}
+        </button>
+        <button
+          type="button"
+          className="inline-flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-red-400/20 text-xs text-red-200"
+          onClick={() => onChange((current) => removeLayers(current, current.selectedIds))}
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+          {t.studio.delete}
+        </button>
+      </div>
+    </section>
+  );
+}

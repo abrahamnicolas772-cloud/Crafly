@@ -1,0 +1,112 @@
+import { parseLayer, syncLegacyFields } from "@/components/studio/layers";
+import {
+  INITIAL_STUDIO,
+  type PrintSide,
+  type StudioFontId,
+  type StudioOptionId,
+  type StudioState,
+  type TextAlign,
+} from "@/components/studio/types";
+
+export const STUDIO_DRAFT_KEY = "crafly_studio_draft";
+export const STUDIO_DRAFT_SAVED_AT = "2026-10-25T17:00:00.000Z";
+
+export type StudioDraft = StudioState & {
+  optionSetId: string;
+  savedAt: string;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function num(value: unknown, fallback: number) {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+export function parseStudioDraft(raw: unknown): StudioDraft | null {
+  if (!isRecord(raw)) return null;
+  const optionSetId = typeof raw.optionSetId === "string" ? raw.optionSetId : "";
+  if (!optionSetId) return null;
+  const textAlign: TextAlign =
+    raw.textAlign === "left" || raw.textAlign === "right" || raw.textAlign === "center" ? raw.textAlign : "center";
+  const printSide: PrintSide = raw.printSide === "back" || raw.printSide === "sleeve" ? raw.printSide : "front";
+  const fontId: StudioFontId = raw.fontId === "serif" || raw.fontId === "sans" || raw.fontId === "script" ? raw.fontId : "script";
+  const optionId: StudioOptionId =
+    raw.optionId === "oversize" || raw.optionId === "fitted" || raw.optionId === "classic" ? raw.optionId : "classic";
+  const selectedIds = Array.isArray(raw.selectedIds)
+    ? raw.selectedIds.filter((item): item is string => typeof item === "string")
+    : [];
+  const layers = Array.isArray(raw.layers)
+    ? raw.layers
+        .map((item, index) => parseLayer(item, `ly_m${index}`))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item))
+    : [];
+
+  const migrated = syncLegacyFields({
+    ...INITIAL_STUDIO,
+    imageSrc: typeof raw.imageSrc === "string" ? raw.imageSrc : null,
+    imageName: typeof raw.imageName === "string" ? raw.imageName : null,
+    text: typeof raw.text === "string" ? raw.text : INITIAL_STUDIO.text,
+    optionId,
+    choiceIndex: num(raw.choiceIndex, 0),
+    extraPrint: Boolean(raw.extraPrint),
+    color: typeof raw.color === "string" ? raw.color : INITIAL_STUDIO.color,
+    fontId,
+    customFontId: typeof raw.customFontId === "string" ? raw.customFontId : null,
+    textX: num(raw.textX, INITIAL_STUDIO.textX),
+    textY: num(raw.textY, INITIAL_STUDIO.textY),
+    zoom: num(raw.zoom, 1),
+    rotation: num(raw.rotation, 0),
+    printSide,
+    clipartId: typeof raw.clipartId === "string" ? raw.clipartId : null,
+    selection: "none",
+    imageX: num(raw.imageX, 0.5),
+    imageY: num(raw.imageY, 0.5),
+    imageW: num(raw.imageW, 1),
+    imageH: num(raw.imageH, 1),
+    textSize: num(raw.textSize, 42),
+    textBold: raw.textBold !== false,
+    textItalic: Boolean(raw.textItalic),
+    textAlign,
+    textRotation: num(raw.textRotation, 0),
+    cloneEnabled: Boolean(raw.cloneEnabled),
+    cloneX: num(raw.cloneX, 0.62),
+    cloneY: num(raw.cloneY, 0.62),
+    cloneW: num(raw.cloneW, 1),
+    cloneH: num(raw.cloneH, 1),
+    cloneRotation: num(raw.cloneRotation, 0),
+    layers,
+    selectedIds,
+    layerSeq: num(raw.layerSeq, 1),
+    panX: num(raw.panX, 0),
+    panY: num(raw.panY, 0),
+    snapTolerance: num(raw.snapTolerance, 6),
+  });
+
+  return {
+    ...migrated,
+    optionSetId,
+    savedAt: typeof raw.savedAt === "string" ? raw.savedAt : STUDIO_DRAFT_SAVED_AT,
+  };
+}
+
+export function readStudioDraft(): StudioDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(STUDIO_DRAFT_KEY);
+    if (!raw) return null;
+    return parseStudioDraft(JSON.parse(raw) as unknown);
+  } catch {
+    return null;
+  }
+}
+
+export function writeStudioDraft(state: StudioState, optionSetId: string) {
+  const payload: StudioDraft = {
+    ...syncLegacyFields(state),
+    optionSetId,
+    savedAt: STUDIO_DRAFT_SAVED_AT,
+  };
+  window.localStorage.setItem(STUDIO_DRAFT_KEY, JSON.stringify(payload));
+}

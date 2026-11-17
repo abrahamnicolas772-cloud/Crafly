@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id                 String              @id @default(uuid())
+  name               String
+  slug               String              @unique
+  channelConnections ChannelConnection[]
+}
+
+model ChannelConnection {
+  id           String    @id @default(uuid())
+  tenantId     String
+  channel      String
+  status       String    @default("pending")
+  credentials  Json
+  connectedAt  DateTime?
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, channel])
+}
+
+model Event {
+  id         String   @id @default(uuid())
+  type       String
+  externalId String
+  payload    Json
+  createdAt  DateTime @default(now())
+
+  @@unique([type, externalId])
+}

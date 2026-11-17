@@ -1,0 +1,29 @@
+# Crafly — reconstruction SaaS
+
+Crafly est un SaaS B2B multi-tenant de personnalisation produit (Shopify, TikTok Shop, Walmart), équivalent premium d’Upload-Lift.
+
+## Acteurs (strictement séparés)
+- VISITEUR → `/studio` uniquement. Jamais de dashboard, commandes ou MRR.
+- MARCHAND → `/merchant/*`. Option Sets, canaux, fichiers reçus.
+- ADMIN → `/admin/*`. MRR, marchands, abonnements, churn. Accent ambre `#B45309` + badge ADMIN.
+
+## Stack
+Next.js 14 App Router, TypeScript strict, Tailwind, Shadcn, Framer Motion, Lucide, Recharts, Inter.
+Backend Express + Prisma + PostgreSQL. Widget Vanilla JS + Canvas.
+
+## Design
+- Landing : NE PAS TOUCHER. Fond `#2D0510` / `#0a0002`, glass, accent `#E11D48`.
+- Chemin landing : `web/app/(public)/page.tsx`
+- Marchand : même langage, accent `#E11D48`
+- Studio : 3 colonnes Outils / Canvas / Récap, fond `#0A0A0B`
+
+## Règles
+1. Pas de dashboard commandes visiteur
+2. Composants séparés : `components/merchant/`, `components/admin/`, `components/studio/`
+3. Multi-tenant : toute requête scopée par `tenantId`
+4. Zéro `new Date()` dans le rendu (dates ISO fixes)
+5. TypeScript strict, pas de `any`
+6. Zod sur toutes les entrées
+7. Presigned S3 en prod (disk local en dev)
+
+Exécuter les 6 phases dans l’ordre. Valider après chaque phase.

@@ -1,0 +1,169 @@
+import type { Order, OrderStatus } from "./types";
+
+export const MOCK_MERCHANT = {
+  id: "user_demo",
+  email: "demo@hub.local",
+  role: "owner",
+  tenant_id: "tenant_demo",
+  name: "Demo Merchant",
+  slug: "demo-merchant",
+  plan: "pro",
+  status: "active",
+};
+
+export const MOCK_WIDGET_KEY = "pk_live_4d68e11f1fd88df37a83c75a57863b643716f28d5838dadd";
+
+export const MOCK_SALES = [
+  { day: "Lun", sales: 1240 },
+  { day: "Mar", sales: 980 },
+  { day: "Mer", sales: 1560 },
+  { day: "Jeu", sales: 1720 },
+  { day: "Ven", sales: 2100 },
+  { day: "Sam", sales: 1890 },
+  { day: "Dim", sales: 1340 },
+];
+
+export const MOCK_STATS = {
+  revenue: "$12,480",
+  pending: 7,
+  conversion: "4.8%",
+};
+
+const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
+
+export const MOCK_ORDERS: Order[] = [
+  {
+    id: "ord_1001",
+    platform: "shopify",
+    external_order_id: "SH-4821",
+    status: "received",
+    customer_email: "emma.laurent@gmail.com",
+    placed_at: hoursAgo(4),
+    created_at: hoursAgo(4),
+    customizations: [
+      {
+        id: "c_1",
+        customer_text: "Emma",
+        font: "Script",
+        extra: { imageUrl: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800" },
+        product_title: "Collier gravé",
+        status: "received",
+      },
+    ],
+  },
+  {
+    id: "ord_1002",
+    platform: "tiktok",
+    external_order_id: "TT-90211",
+    status: "customizing",
+    customer_email: "marc.d@icloud.com",
+    placed_at: hoursAgo(9),
+    created_at: hoursAgo(9),
+    customizations: [
+      {
+        id: "c_2",
+        customer_text: "Leo",
+        font: "Sans",
+        extra: { imageUrl: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800" },
+        product_title: "Mug photo",
+        status: "previewed",
+      },
+    ],
+  },
+  {
+    id: "ord_1003",
+    platform: "walmart",
+    external_order_id: "WM-3310",
+    status: "ready",
+    customer_email: "sofia.nguyen@outlook.com",
+    placed_at: hoursAgo(18),
+    created_at: hoursAgo(18),
+    customizations: [
+      {
+        id: "c_3",
+        customer_text: "Sofia + Ken",
+        font: "Serif",
+        extra: { imageUrl: "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?w=800" },
+        product_title: "Bracelet duo",
+        status: "production_ready",
+      },
+    ],
+  },
+  {
+    id: "ord_1004",
+    platform: "shopify",
+    external_order_id: "SH-4802",
+    status: "fulfilled",
+    customer_email: "nina.b@mail.com",
+    placed_at: hoursAgo(30),
+    created_at: hoursAgo(30),
+    customizations: [
+      {
+        id: "c_4",
+        customer_text: "Nina",
+        font: "Script",
+        extra: {},
+        product_title: "Sweat brodé",
+        status: "exported",
+      },
+    ],
+  },
+  {
+    id: "ord_1005",
+    platform: "tiktok",
+    external_order_id: "TT-89800",
+    status: "sent_to_workshop",
+    customer_email: "alex.petit@yahoo.com",
+    placed_at: hoursAgo(36),
+    created_at: hoursAgo(36),
+    customizations: [],
+  },
+  {
+    id: "ord_1006",
+    platform: "shopify",
+    external_order_id: "SH-4790",
+    status: "error",
+    customer_email: "hello@atelier.co",
+    placed_at: hoursAgo(42),
+    created_at: hoursAgo(42),
+    customizations: [],
+  },
+  {
+    id: "ord_1007",
+    platform: "walmart",
+    external_order_id: "WM-3288",
+    status: "received",
+    customer_email: "camille.r@gmail.com",
+    placed_at: hoursAgo(50),
+    created_at: hoursAgo(50),
+    customizations: [
+      {
+        id: "c_7",
+        customer_text: "Camille",
+        font: "Sans",
+        extra: { imageUrl: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=800" },
+        product_title: "Coque iPhone",
+        status: "received",
+      },
+    ],
+  },
+  {
+    id: "ord_1008",
+    platform: "tiktok",
+    external_order_id: "TT-88741",
+    status: "customizing",
+    customer_email: "julien.moreau@gmail.com",
+    placed_at: hoursAgo(60),
+    created_at: hoursAgo(60),
+    customizations: [],
+  },
+];
+
+export const STATUSES: OrderStatus[] = [
+  "received",
+  "customizing",
+  "ready",
+  "sent_to_workshop",
+  "fulfilled",
+  "error",
+];

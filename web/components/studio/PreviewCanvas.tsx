@@ -1,0 +1,677 @@
+"use client";
+
+import type { StudioConfig } from "@/components/studio/studio-config";
+import {
+  CANVAS_H,
+  CANVAS_W,
+  containsRect,
+  hitRect,
+  insetRect,
+  printBox,
+  productRect,
+  rectsOverlap,
+  type Rect,
+} from "@/components/studio/print-zone";
+import { drawCheckerboard, drawEditedImage } from "@/components/studio/image-edit";
+import { patchLayers, syncLegacyFields } from "@/components/studio/layers";
+import { boxToLayer, layerWorldBox, snapLayer, type Guide } from "@/components/studio/snap";
+import { fontFamily, STUDIO_PRODUCT_SRC, VIEW_ZOOM_MAX, VIEW_ZOOM_MIN, type StudioLayer, type StudioState } from "@/components/studio/types";
+import { useAppCopy } from "@/components/landing/LandingLocale";
+import { Maximize2, Redo2, RotateCcw, Undo2, ZoomIn, ZoomOut } from "lucide-react";
+import { useCallback, useEffect, useRef } from "react";
+
+type Props = {
+  state: StudioState;
+  config: StudioConfig;
+  onChange: (fn: (current: StudioState) => StudioState, record?: boolean) => void;
+  onBeginHistory: () => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+};
+
+type Handle = "nw" | "ne" | "sw" | "se" | "rot";
+type DragMode =
+  | { type: "none" }
+  | { type: "pan"; x: number; y: number; panX: number; panY: number }
+  | { type: "move"; ids: string[]; ox: number; oy: number; origins: Record<string, { x: number; y: number }> }
+  | { type: "resize"; id: string; handle: Handle; origin: StudioLayer; start: { x: number; y: number } }
+  | { type: "rotate"; id: string; cx: number; cy: number; startAng: number; origin: number }
+  | { type: "marquee"; x: number; y: number; cx: number; cy: number };
+
+const HANDLE = 8;
+
+export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo, onRedo, canUndo, canRedo }: Props) {
+  const t = useAppCopy();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const productRef = useRef<HTMLImageElement | null>(null);
+  const imageCache = useRef(new Map<string, HTMLImageElement>());
+  const dragRef = useRef<DragMode>({ type: "none" });
+  const guidesRef = useRef<Guide[]>([]);
+  const pinchRef = useRef<number | null>(null);
+  const spaceRef = useRef(false);
+  const rafRef = useRef<number>(0);
+  const liveRef = useRef(state);
+  liveRef.current = state;
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const configRef = useRef(config);
+  configRef.current = config;
+
+  const ensureSize = useCallback((ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => {
+    const dpr = window.devicePixelRatio || 1;
+    const nextW = Math.round(CANVAS_W * dpr);
+    const nextH = Math.round(CANVAS_H * dpr);
+    if (canvas.width !== nextW || canvas.height !== nextH) {
+      canvas.width = nextW;
+      canvas.height = nextH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }, []);
+
+  function worldFromClient(clientX: number, clientY: number, current = stateRef.current) {
+    const canvas = canvasRef.current;
+    if (!canvas) return { x: 0, y: 0 };
+    const rect = canvas.getBoundingClientRect();
+    const sx = ((clientX - rect.left) / rect.width) * CANVAS_W;
+    const sy = ((clientY - rect.top) / rect.height) * CANVAS_H;
+    return {
+      x: (sx - CANVAS_W / 2 - current.panX) / current.zoom + CANVAS_W / 2,
+      y: (sy - CANVAS_H / 2 - current.panY) / current.zoom + CANVAS_H / 2,
+    };
+  }
+
+  function currentZone(): Rect | null {
+    const productImg = productRef.current;
+    if (!productImg?.complete || !productImg.naturalWidth) return null;
+    return printBox(productRect(productImg), configRef.current.optionSet);
+  }
+
+  function livePatch(fn: (current: StudioState) => StudioState) {
+    liveRef.current = syncLegacyFields(fn(liveRef.current));
+    stateRef.current = liveRef.current;
+    draw();
+    if (!rafRef.current) {
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = 0;
+        onChange(() => liveRef.current, false);
+      });
+    }
+  }
+
+  const draw = useCallback(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    ensureSize(ctx, canvas);
+    const current = stateRef.current;
+    const cfg = configRef.current;
+    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+    if (!cfg.settings.transparentBg) {
+      ctx.fillStyle = "#111113";
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    }
+
+    ctx.save();
+    ctx.translate(CANVAS_W / 2 + current.panX, CANVAS_H / 2 + current.panY);
+    ctx.scale(current.zoom, current.zoom);
+    ctx.translate(-CANVAS_W / 2, -CANVAS_H / 2);
+
+    const productImg = productRef.current;
+    let product: Rect | null = null;
+    if (productImg?.complete && productImg.naturalWidth) {
+      product = productRect(productImg);
+      ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
+    }
+    const zone = product ? printBox(product, cfg.optionSet) : null;
+    if (zone) {
+      ctx.save();
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = current.selectedIds.length ? "rgba(255,255,255,0.35)" : "rgba(225,29,72,0.7)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
+      ctx.restore();
+      const safe = insetRect(zone, Math.min(zone.w, zone.h) * (cfg.settings.safetyMm / 80));
+      ctx.save();
+      ctx.setLineDash([4, 6]);
+      ctx.strokeStyle = "rgba(16,185,129,0.45)";
+      ctx.strokeRect(safe.x, safe.y, safe.w, safe.h);
+      ctx.restore();
+    }
+
+    if (zone) {
+      for (const layer of current.layers) {
+        if (!layer.visible) continue;
+        const box = layerWorldBox(zone, layer);
+        const selected = current.selectedIds.includes(layer.id);
+        const overflow = !containsRect(zone, box, 2);
+        ctx.save();
+        if (layer.kind !== "text") {
+          ctx.beginPath();
+          ctx.roundRect(zone.x, zone.y, zone.w, zone.h, 8);
+          ctx.clip();
+        }
+        ctx.translate(box.x + box.w / 2, box.y + box.h / 2);
+        if (cfg.optionSet.rotateEnabled) ctx.rotate((layer.rotation * Math.PI) / 180);
+        if (layer.kind === "image" && (layer.originalSrc || layer.src)) {
+          const url = layer.originalSrc || layer.src || "";
+          const img = imageCache.current.get(url);
+          if (img?.complete) {
+            if (layer.hasAlpha || cfg.settings.transparentBg) {
+              drawCheckerboard(ctx, -box.w / 2, -box.h / 2, box.w, box.h);
+            }
+            drawEditedImage(ctx, img, layer, { x: -box.w / 2, y: -box.h / 2, w: box.w, h: box.h });
+          }
+        } else if (layer.kind === "clipart" && layer.clipartId) {
+          const src = cfg.settings.cliparts.find((item) => item.id === layer.clipartId)?.dataUrl;
+          const img = src ? imageCache.current.get(src) : null;
+          if (img?.complete) ctx.drawImage(img, -box.w / 2, -box.h / 2, box.w, box.h);
+        } else if (layer.kind === "text" && layer.text.trim()) {
+          const custom = cfg.settings.customFonts.find((font) => font.id === layer.customFontId);
+          const px = Math.max(cfg.settings.minFontPx, layer.fontSize);
+          ctx.fillStyle = layer.color;
+          ctx.textAlign = layer.align;
+          ctx.textBaseline = "middle";
+          ctx.font = `${layer.italic ? "italic " : ""}${layer.bold ? "700" : "400"} ${px}px ${fontFamily(layer.fontId, custom?.name ?? null)}`;
+          ctx.shadowColor = "rgba(0,0,0,0.45)";
+          ctx.shadowBlur = 10;
+          if (cfg.optionSet.curvedText) {
+            const chars = Array.from(layer.text);
+            chars.forEach((char, index) => {
+              const angle = (index - chars.length / 2) * 0.18;
+              ctx.save();
+              ctx.rotate(angle);
+              ctx.fillText(char, 0, -70);
+              ctx.restore();
+            });
+          } else {
+            ctx.fillText(layer.text, 0, 0);
+          }
+          ctx.shadowBlur = 0;
+        } else if (layer.kind === "shape") {
+          ctx.fillStyle = layer.color;
+          ctx.fillRect(-box.w / 2, -box.h / 2, box.w, box.h);
+        }
+        ctx.restore();
+
+        if (selected || overflow) {
+          ctx.save();
+          ctx.strokeStyle = overflow ? "#F59E0B" : "#E11D48";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(box.x, box.y, box.w, box.h);
+          if (selected && !layer.locked && !cfg.optionSet.lockLayers) {
+            ctx.fillStyle = "#fff";
+            const corners: Array<[number, number]> = [
+              [box.x, box.y],
+              [box.x + box.w, box.y],
+              [box.x, box.y + box.h],
+              [box.x + box.w, box.y + box.h],
+            ];
+            for (const [hx, hy] of corners) {
+              ctx.fillRect(hx - HANDLE / 2, hy - HANDLE / 2, HANDLE, HANDLE);
+              ctx.strokeRect(hx - HANDLE / 2, hy - HANDLE / 2, HANDLE, HANDLE);
+            }
+            if (cfg.optionSet.rotateEnabled) {
+              ctx.beginPath();
+              ctx.moveTo(box.x + box.w / 2, box.y);
+              ctx.lineTo(box.x + box.w / 2, box.y - 22);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(box.x + box.w / 2, box.y - 22, 5, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.beginPath();
+            ctx.arc(box.x + box.w / 2, box.y + box.h / 2, 3, 0, Math.PI * 2);
+            ctx.fillStyle = "#E11D48";
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    for (const guide of guidesRef.current) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(56,189,248,0.85)";
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      if (guide.axis === "x") {
+        ctx.moveTo(guide.pos, 0);
+        ctx.lineTo(guide.pos, CANVAS_H);
+      } else {
+        ctx.moveTo(0, guide.pos);
+        ctx.lineTo(CANVAS_W, guide.pos);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const drag = dragRef.current;
+    if (drag.type === "marquee") {
+      const x = Math.min(drag.x, drag.cx);
+      const y = Math.min(drag.y, drag.cy);
+      ctx.save();
+      ctx.strokeStyle = "rgba(225,29,72,0.8)";
+      ctx.fillStyle = "rgba(225,29,72,0.12)";
+      ctx.strokeRect(x, y, Math.abs(drag.cx - drag.x), Math.abs(drag.cy - drag.y));
+      ctx.fillRect(x, y, Math.abs(drag.cx - drag.x), Math.abs(drag.cy - drag.y));
+      ctx.restore();
+    }
+
+    if (cfg.settings.watermarkPreview) {
+      ctx.save();
+      ctx.translate(CANVAS_W * 0.72, CANVAS_H * 0.82);
+      ctx.rotate(-0.4);
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.font = "700 48px Inter, sans-serif";
+      ctx.fillText(t.studio.preview.toUpperCase(), 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }, [ensureSize, t.studio.preview]);
+
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => {
+      productRef.current = img;
+      draw();
+    };
+    img.src = config.optionSet.mockupSrc || STUDIO_PRODUCT_SRC;
+  }, [draw, config.optionSet.mockupSrc]);
+
+  useEffect(() => {
+    const urls = new Set<string>();
+    for (const layer of state.layers) {
+      if (layer.kind === "image") {
+        if (layer.originalSrc) urls.add(layer.originalSrc);
+        else if (layer.src) urls.add(layer.src);
+      }
+      if (layer.kind === "clipart" && layer.clipartId) {
+        const src = config.settings.cliparts.find((item) => item.id === layer.clipartId)?.dataUrl;
+        if (src) urls.add(src);
+      }
+    }
+    for (const url of Array.from(urls)) {
+      if (imageCache.current.has(url)) continue;
+      const img = new Image();
+      img.onload = () => draw();
+      img.src = url;
+      imageCache.current.set(url, img);
+    }
+  }, [state.layers, config.settings.cliparts, draw]);
+
+  useEffect(() => {
+    liveRef.current = state;
+    stateRef.current = state;
+    draw();
+  }, [state, config.optionSet, draw]);
+
+  function handleAt(box: Rect, wx: number, wy: number, rotateEnabled: boolean): Handle | null {
+    const pts: Array<[Handle, number, number]> = [
+      ["nw", box.x, box.y],
+      ["ne", box.x + box.w, box.y],
+      ["sw", box.x, box.y + box.h],
+      ["se", box.x + box.w, box.y + box.h],
+    ];
+    for (const [id, x, y] of pts) {
+      if (Math.abs(wx - x) <= HANDLE && Math.abs(wy - y) <= HANDLE) return id;
+    }
+    if (rotateEnabled && Math.abs(wx - (box.x + box.w / 2)) <= 8 && Math.abs(wy - (box.y - 22)) <= 8) return "rot";
+    return null;
+  }
+
+  function pickLayer(wx: number, wy: number) {
+    const zone = currentZone();
+    const current = stateRef.current;
+    const cfg = configRef.current;
+    if (!zone) return null;
+    for (let i = current.layers.length - 1; i >= 0; i -= 1) {
+      const layer = current.layers[i];
+      if (!layer.visible) continue;
+      const box = layerWorldBox(zone, layer);
+      if (hitRect(box, wx, wy, 6)) return layer;
+    }
+    void cfg;
+    return null;
+  }
+
+  function startDrag(event: { clientX: number; clientY: number; shiftKey: boolean; button: number }) {
+    if (event.button !== 0) return;
+    const world = worldFromClient(event.clientX, event.clientY);
+    const current = stateRef.current;
+    const cfg = configRef.current;
+    const zone = currentZone();
+    if (spaceRef.current) {
+      dragRef.current = { type: "pan", x: event.clientX, y: event.clientY, panX: current.panX, panY: current.panY };
+      return;
+    }
+    if (zone && current.selectedIds.length === 1 && !cfg.optionSet.lockLayers) {
+      const selected = current.layers.find((layer) => layer.id === current.selectedIds[0]);
+      if (selected && !selected.locked) {
+        const box = layerWorldBox(zone, selected);
+        const handle = handleAt(box, world.x, world.y, cfg.optionSet.rotateEnabled);
+        if (handle === "rot") {
+          onBeginHistory();
+          dragRef.current = {
+            type: "rotate",
+            id: selected.id,
+            cx: box.x + box.w / 2,
+            cy: box.y + box.h / 2,
+            startAng: Math.atan2(world.y - (box.y + box.h / 2), world.x - (box.x + box.w / 2)),
+            origin: selected.rotation,
+          };
+          return;
+        }
+        if (handle) {
+          onBeginHistory();
+          dragRef.current = { type: "resize", id: selected.id, handle, origin: selected, start: world };
+          return;
+        }
+      }
+    }
+    const hit = pickLayer(world.x, world.y);
+    if (!hit) {
+      dragRef.current = { type: "marquee", x: world.x, y: world.y, cx: world.x, cy: world.y };
+      if (!event.shiftKey) livePatch((item) => ({ ...item, selectedIds: [] }));
+      return;
+    }
+    if (hit.locked || cfg.optionSet.lockLayers) {
+      livePatch((item) => ({ ...item, selectedIds: [hit.id] }));
+      dragRef.current = { type: "none" };
+      return;
+    }
+    onBeginHistory();
+    let ids = current.selectedIds.includes(hit.id) ? current.selectedIds : [hit.id];
+    if (event.shiftKey) {
+      ids = current.selectedIds.includes(hit.id) ? current.selectedIds.filter((id) => id !== hit.id) : [...current.selectedIds, hit.id];
+    }
+    const grouped = new Set(ids);
+    for (const layer of current.layers) {
+      if (ids.includes(layer.id) && layer.groupId) {
+        for (const other of current.layers) if (other.groupId === layer.groupId) grouped.add(other.id);
+      }
+    }
+    const selected = Array.from(grouped);
+    livePatch((item) => ({ ...item, selectedIds: selected }));
+    const origins: Record<string, { x: number; y: number }> = {};
+    for (const layer of current.layers) {
+      if (selected.includes(layer.id)) origins[layer.id] = { x: layer.x, y: layer.y };
+    }
+    dragRef.current = { type: "move", ids: selected, ox: world.x, oy: world.y, origins };
+  }
+
+  function moveDrag(clientX: number, clientY: number, shiftKey: boolean) {
+    const drag = dragRef.current;
+    const zone = currentZone();
+    const world = worldFromClient(clientX, clientY);
+    if (drag.type === "pan") {
+      const canvas = canvasRef.current;
+      const scale = canvas ? CANVAS_W / canvas.getBoundingClientRect().width : 1;
+      livePatch((item) => ({
+        ...item,
+        panX: drag.panX + (clientX - drag.x) * scale,
+        panY: drag.panY + (clientY - drag.y) * scale,
+      }));
+      return;
+    }
+    if (drag.type === "marquee") {
+      drag.cx = world.x;
+      drag.cy = world.y;
+      draw();
+      return;
+    }
+    if (!zone) return;
+    const cfg = configRef.current;
+    if (drag.type === "move") {
+      const dx = (world.x - drag.ox) / zone.w;
+      const dy = (world.y - drag.oy) / zone.h;
+      livePatch((item) => {
+        let next = {
+          ...item,
+          layers: item.layers.map((layer) => {
+            const origin = drag.origins[layer.id];
+            if (!origin || layer.locked) return layer;
+            return { ...layer, x: origin.x + dx, y: origin.y + dy };
+          }),
+        };
+        const moving = next.layers.find((layer) => layer.id === drag.ids[0]);
+        if (moving && drag.ids.length === 1) {
+          const box = layerWorldBox(zone, moving);
+          const others = next.layers.filter((layer) => layer.id !== moving.id && layer.visible).map((layer) => layerWorldBox(zone, layer));
+          const snapped = snapLayer(box, others, zone, { w: CANVAS_W, h: CANVAS_H }, item.snapTolerance);
+          guidesRef.current = snapped.guides;
+          const mapped = boxToLayer(zone, { ...box, x: snapped.x, y: snapped.y });
+          next = patchLayers(next, [moving.id], { x: mapped.x, y: mapped.y });
+        } else {
+          guidesRef.current = [];
+        }
+        return next;
+      });
+      return;
+    }
+    if (drag.type === "resize") {
+      const origin = drag.origin;
+      const box = layerWorldBox(zone, origin);
+      let { x, y, w, h } = box;
+      const maxW = cfg.optionSet.scaleMax * zone.w;
+      const minW = cfg.optionSet.scaleMin * zone.w * 0.2;
+      if (drag.handle.includes("e")) w = Math.min(maxW, Math.max(minW, world.x - x));
+      if (drag.handle.includes("s")) h = Math.min(maxW, Math.max(minW, world.y - y));
+      if (drag.handle.includes("w")) {
+        const right = x + w;
+        x = Math.min(right - minW, world.x);
+        w = right - x;
+      }
+      if (drag.handle.includes("n")) {
+        const bottom = y + h;
+        y = Math.min(bottom - minW, world.y);
+        h = bottom - y;
+      }
+      if (shiftKey) {
+        const ratio = box.w / Math.max(box.h, 1);
+        h = w / ratio;
+      }
+      const mapped = boxToLayer(zone, { x, y, w, h });
+      livePatch((item) => patchLayers(item, [drag.id], mapped));
+      return;
+    }
+    if (drag.type === "rotate") {
+      const ang = Math.atan2(world.y - drag.cy, world.x - drag.cx);
+      const deg = drag.origin + ((ang - drag.startAng) * 180) / Math.PI;
+      livePatch((item) => patchLayers(item, [drag.id], { rotation: Math.round(deg) }));
+    }
+  }
+
+  function endDrag() {
+    const drag = dragRef.current;
+    const zone = currentZone();
+    if (drag.type === "marquee" && zone) {
+      const marquee: Rect = {
+        x: Math.min(drag.x, drag.cx),
+        y: Math.min(drag.y, drag.cy),
+        w: Math.abs(drag.cx - drag.x),
+        h: Math.abs(drag.cy - drag.y),
+      };
+      if (marquee.w > 4 && marquee.h > 4) {
+        const ids = stateRef.current.layers
+          .filter((layer) => layer.visible && rectsOverlap(layerWorldBox(zone, layer), marquee))
+          .map((layer) => layer.id);
+        livePatch((item) => ({ ...item, selectedIds: ids }));
+      }
+    }
+    dragRef.current = { type: "none" };
+    guidesRef.current = [];
+    onChange(() => liveRef.current, false);
+    draw();
+  }
+
+  function bumpZoom(next: number, record = false, around?: { x: number; y: number }) {
+    const zoom = Math.min(VIEW_ZOOM_MAX, Math.max(VIEW_ZOOM_MIN, next));
+    onChange((current) => {
+      if (!around) return { ...current, zoom };
+      const sx = around.x;
+      const sy = around.y;
+      const wx = (sx - CANVAS_W / 2 - current.panX) / current.zoom + CANVAS_W / 2;
+      const wy = (sy - CANVAS_H / 2 - current.panY) / current.zoom + CANVAS_H / 2;
+      return {
+        ...current,
+        zoom,
+        panX: sx - CANVAS_W / 2 - (wx - CANVAS_W / 2) * zoom,
+        panY: sy - CANVAS_H / 2 - (wy - CANVAS_H / 2) * zoom,
+      };
+    }, record);
+  }
+
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const sx = ((event.clientX - rect.left) / rect.width) * CANVAS_W;
+      const sy = ((event.clientY - rect.top) / rect.height) * CANVAS_H;
+      const factor = event.deltaY > 0 ? 0.92 : 1.08;
+      bumpZoom(stateRef.current.zoom * factor, false, { x: sx, y: sy });
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length === 2) {
+        event.preventDefault();
+        pinchRef.current = Math.hypot(
+          event.touches[0].clientX - event.touches[1].clientX,
+          event.touches[0].clientY - event.touches[1].clientY,
+        );
+        return;
+      }
+      if (event.touches.length === 1) {
+        startDrag({ clientX: event.touches[0].clientX, clientY: event.touches[0].clientY, shiftKey: false, button: 0 });
+        if (dragRef.current.type !== "none" && dragRef.current.type !== "marquee") event.preventDefault();
+      }
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.touches.length === 2 && pinchRef.current) {
+        event.preventDefault();
+        const dist = Math.hypot(
+          event.touches[0].clientX - event.touches[1].clientX,
+          event.touches[0].clientY - event.touches[1].clientY,
+        );
+        const factor = dist / pinchRef.current;
+        pinchRef.current = dist;
+        bumpZoom(stateRef.current.zoom * factor);
+        return;
+      }
+      if (event.touches.length === 1 && dragRef.current.type !== "none") {
+        event.preventDefault();
+        moveDrag(event.touches[0].clientX, event.touches[0].clientY, false);
+      }
+    };
+    const onTouchEnd = () => {
+      pinchRef.current = null;
+      endDrag();
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("touchstart", onTouchStart, { passive: false });
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    el.addEventListener("touchend", onTouchEnd);
+    el.addEventListener("touchcancel", onTouchEnd);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
+    };
+    // Pointer handlers read live refs; rebinding on each render would drop touches.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onBeginHistory, onChange]);
+
+  useEffect(() => {
+    const down = (event: KeyboardEvent) => {
+      if (event.code === "Space") spaceRef.current = true;
+    };
+    const up = (event: KeyboardEvent) => {
+      if (event.code === "Space") spaceRef.current = false;
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, []);
+
+  useEffect(() => () => {
+    if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  const overflow = state.layers.some((layer) => {
+    const zone = currentZone();
+    if (!zone || !layer.visible) return false;
+    return !containsRect(zone, layerWorldBox(zone, layer), 2);
+  });
+
+  const toolBtn = "grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] disabled:opacity-35";
+
+  return (
+    <section className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.preview}</p>
+          <h2 className="text-lg font-semibold">{config.optionSet.name}</h2>
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <button type="button" className={toolBtn} onClick={onUndo} disabled={!canUndo} aria-label={t.studio.undo}>
+            <Undo2 className="h-4 w-4" />
+          </button>
+          <button type="button" className={toolBtn} onClick={onRedo} disabled={!canRedo} aria-label={t.studio.redo}>
+            <Redo2 className="h-4 w-4" />
+          </button>
+          <button type="button" className={toolBtn} onClick={() => bumpZoom(state.zoom - 0.15, true)} aria-label={t.studio.zoomOut}>
+            <ZoomOut className="h-4 w-4" />
+          </button>
+          <button type="button" className={toolBtn} onClick={() => bumpZoom(state.zoom + 0.15, true)} aria-label={t.studio.zoomIn}>
+            <ZoomIn className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            className={toolBtn}
+            onClick={() => onChange((current) => ({ ...current, zoom: 1, panX: 0, panY: 0 }))}
+            aria-label={t.studio.fitView}
+          >
+            <Maximize2 className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onChange((current) => ({ ...current, zoom: 1 }))}
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm"
+            aria-label={t.studio.resetZoom}
+          >
+            <RotateCcw className="h-4 w-4" />
+            <span className="hidden sm:inline">{t.studio.resetZoom}</span>
+          </button>
+        </div>
+      </div>
+      <div
+        role="application"
+        aria-label={t.studio.canvasAria}
+        className="overflow-hidden rounded-2xl border border-white/[0.08] bg-black/40 shadow-[0_30px_80px_rgba(0,0,0,0.45)]"
+      >
+        <canvas
+          ref={canvasRef}
+          width={CANVAS_W}
+          height={CANVAS_H}
+          className="block h-auto w-full max-h-[min(72vh,820px)] cursor-grab touch-none active:cursor-grabbing"
+          onMouseDown={(event) => startDrag(event)}
+          onMouseMove={(event) => {
+            if (event.buttons === 1) moveDrag(event.clientX, event.clientY, event.shiftKey);
+          }}
+          onMouseUp={endDrag}
+          onMouseLeave={endDrag}
+        />
+      </div>
+      {overflow ? <p className="text-center text-xs text-amber-200">{t.studio.overflowWarn}</p> : null}
+      <p className="text-center text-xs text-white/40">{t.studio.dragHint}</p>
+    </section>
+  );
+}

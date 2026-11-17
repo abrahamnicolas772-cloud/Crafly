@@ -1,0 +1,20 @@
+import { AppError } from "../errors.js";
+import { shopifyAdapter } from "./shopify/adapter.js";
+import { stubAdapter } from "./stub.js";
+import type { ChannelAdapter, ChannelId } from "./types.js";
+
+export const channelRegistry = new Map<ChannelId, ChannelAdapter>([
+  ["shopify", shopifyAdapter],
+  ["tiktok", stubAdapter("tiktok")],
+  ["walmart", stubAdapter("walmart")],
+]);
+
+export function getChannelAdapter(channel: string): ChannelAdapter {
+  const adapter = channelRegistry.get(channel as ChannelId);
+  if (!adapter) {
+    throw new AppError(404, "Canal inconnu", "UNKNOWN_CHANNEL");
+  }
+  return adapter;
+}
+
+export const CHANNEL_IDS = ["shopify", "tiktok", "walmart"] as const satisfies readonly ChannelId[];

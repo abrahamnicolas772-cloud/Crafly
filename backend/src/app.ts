@@ -1,0 +1,45 @@
+import cors from "cors";
+import express from "express";
+import helmet from "helmet";
+import path from "node:path";
+import { env } from "./env.js";
+import { errorHandler, notFound } from "./middleware/errors.js";
+import { apiKeysRouter } from "./routes/apiKeys.js";
+import { authRouter } from "./routes/auth.js";
+import { channelsRouter, shopifyWebhookHandler } from "./routes/channels.js";
+import { customizationsRouter } from "./routes/customizations.js";
+import { healthRouter } from "./routes/health.js";
+import { ordersRouter } from "./routes/orders.js";
+import { platformsRouter } from "./routes/platforms.js";
+import { uploadsRouter } from "./routes/uploads.js";
+import { webhooksRouter } from "./routes/webhooks.js";
+
+export function createApp() {
+  const app = express();
+  app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+  app.use(
+    cors({
+      origin: true,
+      allowedHeaders: ["Content-Type", "X-Api-Key", "Authorization", "X-Shopify-Hmac-Sha256", "X-Shopify-Shop-Domain", "X-Shopify-Topic"],
+    }),
+  );
+  app.post("/v1/webhooks/shopify", express.raw({ type: "*/*", limit: "2mb" }), (req, res, next) => {
+    void shopifyWebhookHandler(req, res).catch(next);
+  });
+  app.use(express.json({ limit: "2mb" }));
+  app.use("/uploads", express.static(path.resolve(env.UPLOAD_DIR)));
+
+  app.use(healthRouter);
+  app.use("/v1/auth", authRouter);
+  app.use("/v1/api-keys", apiKeysRouter);
+  app.use("/v1/uploads", uploadsRouter);
+  app.use("/v1/customizations", customizationsRouter);
+  app.use("/v1/orders", ordersRouter);
+  app.use("/v1/platforms", platformsRouter);
+  app.use("/v1/channels", channelsRouter);
+  app.use("/v1/webhooks", webhooksRouter);
+
+  app.use(notFound);
+  app.use(errorHandler);
+  return app;
+}

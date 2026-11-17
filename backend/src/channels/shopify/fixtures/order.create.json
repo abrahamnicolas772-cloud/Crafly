@@ -1,0 +1,19 @@
+{
+  "id": "820982911946154508",
+  "email": "lena@example.com",
+  "created_at": "2026-10-25T12:00:00.000Z",
+  "line_items": [
+    {
+      "product_id": 632910392,
+      "sku": "TEE-LE-04",
+      "quantity": 1,
+      "title": "T-shirt photo",
+      "properties": [
+        { "name": "text", "value": "Emma" },
+        { "name": "font", "value": "Script" },
+        { "name": "imageUrl", "value": "https://cdn.example/emma.png" },
+        { "name": "color", "value": "#E11D48" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: customization_hub
+      POSTGRES_USER: hub
+      POSTGRES_PASSWORD: hub
+    ports:
+      - "5432:5432"
+    volumes:
+      - hub_pg:/var/lib/postgresql/data
+
+volumes:
+  hub_pg:

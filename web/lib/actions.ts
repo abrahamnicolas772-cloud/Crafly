@@ -1,0 +1,205 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { patchOrderStatus } from "./api";
+import { checkoutSchema } from "./checkout-schema";
+import { contactSchema } from "./contact-schema";
+import { AUTH_HINT_COOKIE, API_URL, ROLE_COOKIE, TOKEN_COOKIE } from "./constants";
+import { canAccessStudio, encodeSession, getSession, homeForRole, login, SESSION_COOKIE, SESSION_MAX_AGE, type SessionUser } from "./mock-auth";
+import { isStudioPlanId } from "./studio-plans";
+
+export type AuthState = { error: string | null };
+
+function clearAuthCookies() {
+  for (const name of [SESSION_COOKIE, ROLE_COOKIE, AUTH_HINT_COOKIE, TOKEN_COOKIE]) {
+    cookies().set(name, "", { path: "/", maxAge: 0 });
+  }
+}
+
+export async function loginAction(_prev: AuthState, formData: FormData) {
+  const email = String(formData.get("email") || "");
+  const password = String(formData.get("password") || "");
+  const user = login(email, password);
+  if (!user) {
+    return { error: "Email ou mot de passe incorrect." };
+  }
+  cookies().set(SESSION_COOKIE, encodeSession(user), {
+    path: "/",
+    maxAge: SESSION_MAX_AGE,
+    sameSite: "lax",
+  });
+  cookies().set(ROLE_COOKIE, user.role, {
+    path: "/",
+    maxAge: SESSION_MAX_AGE,
+    sameSite: "lax",
+  });
+  cookies().set(AUTH_HINT_COOKIE, "1", {
+    path: "/",
+    maxAge: SESSION_MAX_AGE,
+    sameSite: "lax",
+  });
+  const from = String(formData.get("from") || "");
+  if (from.startsWith("/studio") || from.startsWith("/pricing") || from.startsWith("/pay") || from.startsWith("/checkout")) {
+    if (canAccessStudio(user)) redirect("/studio");
+    if (from.startsWith("/checkout")) redirect(from);
+    redirect("/pricing");
+  }
+  redirect(homeForRole(user));
+}
+
+export async function registerAction(prev: AuthState, formData: FormData) {
+  void prev;
+  void formData;
+  return { error: "Inscription fermée en MVP. Connectez-vous avec client@test.local / Client123!" };
+}
+
+export async function forgotPasswordAction(_prev: AuthState, formData: FormData) {
+  const email = String(formData.get("email") || "");
+  let resetToken = "";
+  try {
+    const res = await fetch(`${API_URL}/v1/auth/forgot-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { error: body?.error?.message || "Impossible de continuer." };
+    }
+    resetToken = String(body.resetToken || "");
+  } catch {
+    return { error: "Cannot reach the API. Is it running on port 4000?" };
+  }
+  if (!resetToken) {
+    return { error: "Impossible de continuer." };
+  }
+  redirect(`/reset?token=${encodeURIComponent(resetToken)}`);
+}
+
+export async function resetPasswordAction(_prev: AuthState, formData: FormData) {
+  const token = String(formData.get("token") || "");
+  const password = String(formData.get("password") || "");
+  const confirm = String(formData.get("confirm") || "");
+  if (password.length < 8) {
+    return { error: "Le mot de passe doit contenir au moins 8 caractères." };
+  }
+  if (password !== confirm) {
+    return { error: "Les mots de passe ne correspondent pas." };
+  }
+  try {
+    const res = await fetch(`${API_URL}/v1/auth/reset-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, password }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { error: body?.error?.message || "Impossible de mettre à jour le mot de passe." };
+    }
+  } catch {
+    return { error: "Cannot reach the API. Is it running on port 4000?" };
+  }
+  redirect("/login");
+}
+
+export async function logoutAction() {
+  clearAuthCookies();
+  redirect("/");
+}
+
+export type PayState = { error: string | null };
+
+export async function payStudioAction(_prev: PayState, formData: FormData) {
+  const session = getSession(cookies().get(SESSION_COOKIE)?.value);
+  const planHint = String(formData.get("plan") || "");
+  const checkoutFrom = isStudioPlanId(planHint) ? `/checkout?plan=${planHint}` : "/pricing";
+  if (!session) redirect(`/login?from=${encodeURIComponent(checkoutFrom)}`);
+  const parsed = checkoutSchema.safeParse({
+    plan: formData.get("plan"),
+    cardName: formData.get("cardName"),
+    cardNumber: formData.get("cardNumber"),
+    expiry: formData.get("expiry"),
+    cvc: formData.get("cvc"),
+  });
+  if (!parsed.success) {
+    const first = parsed.error.issues[0]?.message;
+    return { error: first || "Vérifiez les informations de paiement." };
+  }
+  const next: SessionUser = { ...session, studioPaid: true, studioPlan: parsed.data.plan };
+  cookies().set(SESSION_COOKIE, encodeSession(next), {
+    path: "/",
+    maxAge: SESSION_MAX_AGE,
+    sameSite: "lax",
+  });
+  redirect("/studio");
+}
+
+export async function uploadAvatarAction(_prev: AuthState, formData: FormData): Promise<AuthState & { url?: string }> {
+  const token = cookies().get(TOKEN_COOKIE)?.value;
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { error: "Choisissez une image." };
+  }
+  const payload = new FormData();
+  payload.set("file", file);
+  try {
+    const res = await fetch(`${API_URL}/v1/auth/avatar`, {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: payload,
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { error: body?.error?.message || "Impossible d’enregistrer la photo." };
+    }
+    revalidatePath("/settings");
+    revalidatePath("/dashboard");
+    return { error: null, url: body.avatar_url as string };
+  } catch {
+    return { error: "Cannot reach the API. Is it running on port 4000?" };
+  }
+}
+
+export async function removeAvatarAction(): Promise<AuthState> {
+  const token = cookies().get(TOKEN_COOKIE)?.value;
+  try {
+    const res = await fetch(`${API_URL}/v1/auth/avatar`, {
+      method: "DELETE",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      return { error: body?.error?.message || "Impossible de retirer la photo." };
+    }
+  } catch {
+    return { error: "Cannot reach the API. Is it running on port 4000?" };
+  }
+  revalidatePath("/settings");
+  revalidatePath("/dashboard");
+  return { error: null };
+}
+
+export type ContactState = { error: string | null; ok: boolean };
+
+export async function contactAction(_prev: ContactState, formData: FormData): Promise<ContactState> {
+  const parsed = contactSchema.safeParse({
+    shop: formData.get("shop"),
+    email: formData.get("email"),
+    channel: formData.get("channel"),
+    message: formData.get("message"),
+  });
+  if (!parsed.success) {
+    const first = parsed.error.issues[0]?.message;
+    return { error: first || "Vérifiez le formulaire.", ok: false };
+  }
+  return { error: null, ok: true };
+}
+
+export async function markProcessedAction(orderId: string) {
+  await patchOrderStatus(orderId, "fulfilled");
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/orders");
+  revalidatePath("/dashboard");
+}

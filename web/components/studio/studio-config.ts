@@ -1,0 +1,75 @@
+import { OPTION_SETS } from "@/lib/mock-merchant";
+import type { MerchantSettingsData, OptionFieldConfig, StoredOptionSet } from "@/lib/settings-schema";
+import { loadMerchantSettings, loadOptionSets } from "@/lib/tenant-config";
+import { STUDIO_BASE_PRICE, STUDIO_EXTRA_PRINT, STUDIO_FONTS, STUDIO_OPTIONS, type StudioFontId, type StudioState } from "./types";
+
+export type StudioConfig = {
+  settings: MerchantSettingsData;
+  optionSet: StoredOptionSet;
+};
+
+export function fieldOf(config: StudioConfig, type: OptionFieldConfig["type"]): OptionFieldConfig | undefined {
+  return config.optionSet.fields.find((field) => field.type === type);
+}
+
+export function loadStudioConfig(setId?: string | null): StudioConfig {
+  const settings = loadMerchantSettings();
+  const sets = loadOptionSets();
+  const optionSet = sets.find((item) => item.id === setId && item.active) ?? sets.find((item) => item.active) ?? sets[0] ?? OPTION_SETS[0];
+  return { settings, optionSet };
+}
+
+export function allowedFonts(config: StudioConfig): StudioFontId[] {
+  const fonts = fieldOf(config, "text")?.fonts;
+  if (!fonts?.length) return STUDIO_FONTS.map((font) => font.id);
+  return fonts;
+}
+
+export function textMax(config: StudioConfig) {
+  return fieldOf(config, "text")?.maxChars ?? 30;
+}
+
+export function studioTotalFor(state: StudioState, config: StudioConfig) {
+  let total = STUDIO_BASE_PRICE;
+  const dropdown = fieldOf(config, "dropdown");
+  if (dropdown?.choices?.length) {
+    total += dropdown.choices[state.choiceIndex]?.extra ?? 0;
+  } else if (fieldOf(config, "dropdown") || true) {
+    const option = STUDIO_OPTIONS.find((item) => item.id === state.optionId);
+    if (!dropdown) total += option?.extra ?? 0;
+  }
+  const image = fieldOf(config, "image");
+  if (state.imageSrc && image) total += image.extraCost;
+  const text = fieldOf(config, "text");
+  if (state.text.trim() && text) total += text.extraCost;
+  const checkbox = fieldOf(config, "checkbox");
+  if (state.extraPrint) total += checkbox?.extraCost ?? STUDIO_EXTRA_PRINT;
+  const color = fieldOf(config, "color");
+  if (color) total += color.extraCost;
+  if (state.printSide === "front") total += config.optionSet.extraFront;
+  if (state.printSide === "back") total += config.optionSet.extraBack;
+  if (state.printSide === "sleeve") total += config.optionSet.extraSleeve;
+  total += config.optionSet.extraShopify;
+  return total;
+}
+
+export function filterText(raw: string, whitelist: string) {
+  if (!whitelist.trim()) return raw;
+  const allowed = new Set(whitelist.split(""));
+  return Array.from(raw)
+    .filter((char) => allowed.has(char) || char === " ")
+    .join("");
+}
+
+export function containsForbidden(text: string, words: string) {
+  const list = words
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  const hay = text.toLowerCase();
+  return list.find((word) => hay.includes(word)) ?? null;
+}
+
+export function productionFileName(pattern: string, sku: string, side: string) {
+  return pattern.replace("{order}", "CMD-DRAFT").replace("{sku}", sku || "SKU").replace("{side}", side);
+}
