@@ -8,7 +8,7 @@ import { forgotPasswordAction, type AuthState } from "@/lib/actions";
 const initial: AuthState = { error: null };
 
 const fieldClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 transition focus:border-[#E11D48]/50 focus:bg-white/[0.06] focus:ring-4 focus:ring-[#E11D48]/15";
+  "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 transition focus:border-[#22c55e]/60 focus:bg-white/[0.06] focus:ring-4 focus:ring-[#22c55e]/15";
 
 function Submit() {
   const { pending } = useFormStatus();
@@ -17,7 +17,7 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="btn-glass btn-glass-primary mt-5 h-11 w-full text-sm font-semibold disabled:opacity-60"
+      className="landing-cta mt-4 flex h-12 w-full items-center justify-center rounded-full text-sm font-semibold text-[#06120a] disabled:opacity-60"
     >
       <span>{pending ? t.auth.forgotPending : t.auth.forgotSubmit}</span>
     </button>

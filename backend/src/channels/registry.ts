@@ -1,12 +1,13 @@
 import { AppError } from "../errors.js";
 import { shopifyAdapter } from "./shopify/adapter.js";
-import { stubAdapter } from "./stub.js";
+import { tiktokAdapter } from "./tiktok/adapter.js";
+import { walmartAdapter } from "./walmart/adapter.js";
 import type { ChannelAdapter, ChannelId } from "./types.js";
 
 export const channelRegistry = new Map<ChannelId, ChannelAdapter>([
   ["shopify", shopifyAdapter],
-  ["tiktok", stubAdapter("tiktok")],
-  ["walmart", stubAdapter("walmart")],
+  ["tiktok", tiktokAdapter],
+  ["walmart", walmartAdapter],
 ]);
 
 export function getChannelAdapter(channel: string): ChannelAdapter {

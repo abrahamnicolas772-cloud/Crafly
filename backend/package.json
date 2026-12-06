@@ -9,7 +9,7 @@
     "migrate": "tsx src/db/migrate.ts",
     "seed": "tsx src/db/seed.ts",
     "test": "tsx --test src/channels/shopify/parse-order.test.ts",
-    "test:webhook": "tsx --test --test-force-exit src/channels/shopify/webhook.http.test.ts"
+    "test:webhook": "tsx --test src/channels/shopify/webhook.http.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.11",

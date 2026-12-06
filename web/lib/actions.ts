@@ -21,10 +21,45 @@ function clearAuthCookies() {
 export async function loginAction(_prev: AuthState, formData: FormData) {
   const email = String(formData.get("email") || "");
   const password = String(formData.get("password") || "");
-  const user = login(email, password);
+  const localUser = login(email, password);
+  let user = localUser;
+  let token: string | null = null;
+
+  if (localUser?.role === "merchant" || !localUser) {
+    try {
+      const res = await fetch(`${API_URL}/v1/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+        cache: "no-store",
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && body.token && body.user?.tenantId) {
+        token = String(body.token);
+        user = {
+          email: String(body.user.email || email),
+          role: "merchant",
+          name: String(body.user.name || email.split("@")[0]),
+          tenantId: String(body.user.tenantId),
+        };
+      } else if (!localUser) {
+        return { error: body?.error?.message || "Email ou mot de passe incorrect." };
+      }
+    } catch {
+      if (!localUser) return { error: "Impossible de joindre le serveur. Vérifiez que l’API tourne sur le port 4000." };
+    }
+  }
+
   if (!user) {
     return { error: "Email ou mot de passe incorrect." };
   }
+  cookies().set(TOKEN_COOKIE, token || "", {
+    path: "/",
+    maxAge: token ? SESSION_MAX_AGE : 0,
+    sameSite: "lax",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  });
   cookies().set(SESSION_COOKIE, encodeSession(user), {
     path: "/",
     maxAge: SESSION_MAX_AGE,
@@ -51,8 +86,44 @@ export async function loginAction(_prev: AuthState, formData: FormData) {
 
 export async function registerAction(prev: AuthState, formData: FormData) {
   void prev;
-  void formData;
-  return { error: "Inscription fermée en MVP. Connectez-vous avec client@test.local / Client123!" };
+  const tenantName = String(formData.get("tenantName") || "").trim();
+  const email = String(formData.get("email") || "").trim();
+  const password = String(formData.get("password") || "");
+  if (tenantName.length < 2 || !email.includes("@") || password.length < 8) {
+    return { error: "Saisissez le nom de la boutique, un email valide et un mot de passe d’au moins 8 caractères." };
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/v1/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tenantName, email, password }),
+      cache: "no-store",
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || !body.token || !body.user?.tenant_id) {
+      return { error: body?.error?.message || "Impossible de créer le compte." };
+    }
+    const user: SessionUser = {
+      email: String(body.user.email || email),
+      role: "merchant",
+      name: String(body.tenant?.name || tenantName),
+      tenantId: String(body.user.tenant_id),
+    };
+    cookies().set(TOKEN_COOKIE, String(body.token), {
+      path: "/",
+      maxAge: SESSION_MAX_AGE,
+      sameSite: "lax",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+    });
+    cookies().set(SESSION_COOKIE, encodeSession(user), { path: "/", maxAge: SESSION_MAX_AGE, sameSite: "lax" });
+    cookies().set(ROLE_COOKIE, user.role, { path: "/", maxAge: SESSION_MAX_AGE, sameSite: "lax" });
+    cookies().set(AUTH_HINT_COOKIE, "1", { path: "/", maxAge: SESSION_MAX_AGE, sameSite: "lax" });
+  } catch {
+    return { error: "Impossible de joindre le serveur. Vérifiez que l’API tourne sur le port 4000." };
+  }
+  redirect("/merchant/integrations");
 }
 
 export async function forgotPasswordAction(_prev: AuthState, formData: FormData) {

@@ -127,7 +127,7 @@ authRouter.post("/reset-password", async (req, res) => {
 authRouter.get("/me", requireStaff, async (req, res) => {
   await ensureAvatarColumn();
   const result = await pool.query(
-    `SELECT u.id, u.email, u.role, u.avatar_url, t.id AS tenant_id, t.name, t.slug, t.plan, t.status
+    `SELECT u.id, u.email, u.role, u.avatar_url, t.id AS tenant_id, t.name, t.slug, t.plan, t.status, t.monthly_order_quota
      FROM users u
      JOIN tenants t ON t.id = u.tenant_id
      WHERE u.id = $1`,

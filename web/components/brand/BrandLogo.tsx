@@ -1,6 +1,7 @@
 import { cn } from "@/lib/cn";
+import Image from "next/image";
 
-const SRC = "/brand/crafly-logo.png";
+const SRC = "/brand/crafly-script.png";
 
 export function BrandLogo({
   className,
@@ -10,6 +11,6 @@ export function BrandLogo({
   heightClass?: string;
 }) {
   return (
-    <img src={SRC} alt="Crafly" className={cn(heightClass, "w-auto max-w-[180px] object-contain object-left", className)} />
+    <Image src={SRC} alt="Crafly" width={1171} height={544} priority className={cn(heightClass, "w-auto max-w-[200px] object-contain object-left", className)} />
   );
 }

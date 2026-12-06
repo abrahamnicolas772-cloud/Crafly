@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800">
+  <defs>
+    <linearGradient id="ceramic" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#f8fafc"/><stop offset=".28" stop-color="#dce2e6"/><stop offset=".58" stop-color="#fff"/><stop offset="1" stop-color="#aeb9c0"/></linearGradient>
+    <linearGradient id="handle" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#abb5bc"/><stop offset=".45" stop-color="#f7fafb"/><stop offset="1" stop-color="#c3cdd2"/></linearGradient>
+    <filter id="shadow" x="-.3" y="-.3" width="1.6" height="1.8"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <ellipse cx="330" cy="674" rx="220" ry="28" fill="#000" opacity=".38" filter="url(#shadow)"/>
+  <path d="M468 330h48c116 0 116 236 0 236h-53" fill="none" stroke="#839198" stroke-width="58"/>
+  <path d="M468 322h50c104 0 104 220 0 220h-52" fill="none" stroke="url(#handle)" stroke-width="42"/>
+  <path d="M145 270h340l-20 330c-4 62-47 91-150 91s-146-29-150-91z" fill="url(#ceramic)" stroke="#b6c0c6" stroke-width="5"/>
+  <ellipse cx="315" cy="272" rx="170" ry="30" fill="#f8fafb" stroke="#c2cbd0" stroke-width="5"/>
+  <ellipse cx="315" cy="273" rx="143" ry="16" fill="#30383c" opacity=".8"/>
+  <path d="M169 335c82 18 204 18 289 0" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/>
+  <path d="M180 595c62 24 192 29 271 0" fill="none" stroke="#9ba7ad" stroke-opacity=".25" stroke-width="4"/>
+</svg>

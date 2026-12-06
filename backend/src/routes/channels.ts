@@ -1,14 +1,23 @@
 import { Router, type Request, type Response } from "express";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { CHANNEL_IDS, getChannelAdapter } from "../channels/registry.js";
 import { claimEvent, persistNormalizedOrder, resolveTenantByShop } from "../channels/shopify/ingest.js";
 import { decodeOAuthState, encodeOAuthState, normalizeShop } from "../channels/shopify/oauth.js";
+import { syncRecentShopifyOrders } from "../channels/shopify/sync.js";
+import { decodeTikTokOAuthState, encodeTikTokOAuthState, getFreshTikTokCredentials } from "../channels/tiktok/oauth.js";
+import { syncRecentTikTokOrders } from "../channels/tiktok/sync.js";
+import { decodeWalmartOAuthState, encodeWalmartOAuthState, getFreshWalmartCredentials } from "../channels/walmart/oauth.js";
+import { syncRecentWalmartOrders } from "../channels/walmart/sync.js";
+import { tikTokWebhookHandler } from "../channels/tiktok/webhook.js";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
 import { routeParam } from "../http.js";
 import { requireAuth } from "../middleware/auth.js";
+import { env } from "../env.js";
 
 export const channelsRouter = Router();
+export { tikTokWebhookHandler };
 
 const ChannelParam = z.enum(["shopify", "tiktok", "walmart"]);
 const ConnectBody = z.object({
@@ -18,7 +27,7 @@ const ConnectBody = z.object({
 channelsRouter.get("/", requireAuth, async (req, res) => {
   const tenantId = req.auth!.tenantId;
   const rows = await pool.query(
-    `SELECT id, channel, status, connected_at, credentials
+    `SELECT id, channel, status, connected_at, last_synced_at, credentials
      FROM channel_connections WHERE tenant_id = $1`,
     [tenantId],
   );
@@ -30,6 +39,7 @@ channelsRouter.get("/", requireAuth, async (req, res) => {
         id,
         status: (row?.status as string | undefined) ?? "disconnected",
         connectedAt: row?.connected_at ?? null,
+        lastSyncedAt: row?.last_synced_at ?? null,
         shop: (row?.credentials as { shop?: string } | undefined)?.shop ?? null,
       };
     }),
@@ -41,11 +51,16 @@ channelsRouter.post("/:channel/connect", requireAuth, async (req, res) => {
   const adapter = getChannelAdapter(channel);
   const tenantId = req.auth!.tenantId;
   const body = ConnectBody.parse(req.body ?? {});
-  const shop = normalizeShop(body.shop ?? (typeof req.query.shop === "string" ? req.query.shop : ""));
+  const shop = channel === "shopify" ? normalizeShop(body.shop ?? (typeof req.query.shop === "string" ? req.query.shop : "")) : "";
   if (channel === "shopify" && !shop) {
     throw new AppError(400, "Paramètre shop requis", "SHOP_REQUIRED");
   }
-  const state = encodeOAuthState(tenantId, shop || channel);
+  const state = channel === "shopify"
+    ? encodeOAuthState(tenantId, shop)
+    : channel === "tiktok"
+      ? encodeTikTokOAuthState(tenantId)
+      : encodeWalmartOAuthState(tenantId);
+  const url = adapter.buildAuthUrl(tenantId, state);
   await pool.query(
     `INSERT INTO channel_connections (tenant_id, channel, status, credentials)
      VALUES ($1, $2, 'pending', $3::jsonb)
@@ -53,11 +68,16 @@ channelsRouter.post("/:channel/connect", requireAuth, async (req, res) => {
      DO UPDATE SET status = 'pending', credentials = EXCLUDED.credentials`,
     [tenantId, channel, JSON.stringify({ shop, state })],
   );
-  const url = adapter.buildAuthUrl(tenantId, state);
   res.json({ url });
 });
 
-channelsRouter.get("/:channel/callback", async (req, res) => {
+channelsRouter.get("/:channel/callback", async (req, res, next) => {
+  if (req.query.error) {
+    const callbackChannel = ChannelParam.safeParse(routeParam(req.params.channel));
+    res.redirect(303, `${env.APP_URL.replace(/\/$/, "")}/merchant/integrations?error=${callbackChannel.success ? `${callbackChannel.data}_denied` : "authorization_denied"}`);
+    return;
+  }
+  try {
   const channel = ChannelParam.parse(routeParam(req.params.channel));
   const adapter = getChannelAdapter(channel);
   const query = z
@@ -65,19 +85,63 @@ channelsRouter.get("/:channel/callback", async (req, res) => {
       code: z.string().min(1),
       state: z.string().min(1),
       shop: z.string().optional(),
+      hmac: z.string().min(1).optional(),
+      app_key: z.string().optional(),
+      sellerId: z.string().min(1).optional(),
+      clientId: z.string().optional(),
+      type: z.string().optional(),
     })
     .parse(req.query);
-  const decoded = decodeOAuthState(query.state);
-  const result = await adapter.handleCallback(query.code, decoded.tenantId);
-  const shop = normalizeShop(result.shop ?? query.shop ?? decoded.shop);
-  await pool.query(
-    `INSERT INTO channel_connections (tenant_id, channel, status, credentials, connected_at)
-     VALUES ($1, $2, 'connected', $3::jsonb, now())
-     ON CONFLICT (tenant_id, channel)
-     DO UPDATE SET status = 'connected', credentials = EXCLUDED.credentials, connected_at = now()`,
-    [decoded.tenantId, channel, JSON.stringify({ ...result.credentials, shop })],
+  const tenantId = channel === "shopify"
+    ? (() => {
+        if (!query.hmac || !verifyShopifyCallbackHmac(req.originalUrl)) throw new AppError(401, "Signature Shopify invalide", "INVALID_HMAC");
+        const decoded = decodeOAuthState(query.state);
+        if (query.shop && normalizeShop(query.shop) !== normalizeShop(decoded.shop)) {
+          throw new AppError(400, "La boutique Shopify ne correspond pas à la demande", "SHOP_MISMATCH");
+        }
+        return decoded.tenantId;
+      })()
+    : channel === "tiktok"
+      ? (() => {
+        if (query.app_key && env.TIKTOK_SHOP_APP_KEY && query.app_key !== env.TIKTOK_SHOP_APP_KEY) {
+          throw new AppError(400, "L’application TikTok Shop ne correspond pas à la demande", "TIKTOK_APP_MISMATCH");
+        }
+        return decodeTikTokOAuthState(query.state).tenantId;
+      })()
+      : (() => {
+        if (query.type !== "auth" || !query.sellerId || query.clientId !== env.WALMART_CLIENT_ID) {
+          throw new AppError(400, "La réponse d’autorisation Walmart est incomplète ou ne correspond pas à l’application", "WALMART_CALLBACK_INVALID");
+        }
+        return decodeWalmartOAuthState(query.state).tenantId;
+      })();
+  const pending = await pool.query(
+    `SELECT credentials FROM channel_connections WHERE tenant_id = $1 AND channel = $2 AND status = 'pending'`,
+    [tenantId, channel],
   );
-  res.json({ ok: true, shop, channel });
+  const pendingCredentials = (pending.rows[0]?.credentials ?? {}) as { state?: string };
+  if (!pendingCredentials.state || pendingCredentials.state !== query.state) {
+    throw new AppError(400, "Demande de connexion expirée ou déjà utilisée", "INVALID_STATE");
+  }
+  const result = await adapter.handleCallback(query.code, tenantId, query.sellerId);
+  const connectedLastSync = channel === "walmart" ? null : new Date().toISOString();
+  const shop = channel === "shopify"
+    ? normalizeShop(result.shop ?? query.shop ?? "")
+    : String(result.shop ?? "TikTok Shop");
+  await pool.query(
+    `INSERT INTO channel_connections (tenant_id, channel, status, credentials, connected_at, last_synced_at)
+     VALUES ($1, $2, 'connected', $3::jsonb, now(), $4)
+     ON CONFLICT (tenant_id, channel)
+     DO UPDATE SET status = 'connected', credentials = EXCLUDED.credentials, connected_at = now(), last_synced_at = EXCLUDED.last_synced_at`,
+    [tenantId, channel, JSON.stringify({ ...result.credentials, shop }), connectedLastSync],
+  );
+  res.redirect(303, `${env.APP_URL.replace(/\/$/, "")}/merchant/integrations?connected=${channel}&shop=${encodeURIComponent(shop)}&imported=${result.importedOrders ?? 0}`);
+  } catch (error) {
+    if (error instanceof AppError) {
+      res.redirect(303, `${env.APP_URL.replace(/\/$/, "")}/merchant/integrations?error=${encodeURIComponent(error.message)}`);
+      return;
+    }
+    next(error);
+  }
 });
 
 channelsRouter.delete("/:channel", requireAuth, async (req, res) => {
@@ -85,6 +149,36 @@ channelsRouter.delete("/:channel", requireAuth, async (req, res) => {
   const adapter = getChannelAdapter(channel);
   await adapter.disconnect(req.auth!.tenantId);
   res.status(204).end();
+});
+
+channelsRouter.post("/:channel/sync", requireAuth, async (req, res) => {
+  const channel = ChannelParam.parse(routeParam(req.params.channel));
+  const tenantId = req.auth!.tenantId;
+  const connected = await pool.query(
+    `SELECT credentials FROM channel_connections WHERE tenant_id = $1 AND channel = $2 AND status = 'connected' LIMIT 1`,
+    [tenantId, channel],
+  );
+  if (!connected.rows[0]) throw new AppError(409, `Connectez ${channel === "shopify" ? "Shopify" : "TikTok Shop"} avant de synchroniser les commandes.`, "CHANNEL_NOT_CONNECTED");
+  let syncedOrders: number;
+  if (channel === "tiktok") {
+    const credentials = await getFreshTikTokCredentials(tenantId);
+    syncedOrders = await syncRecentTikTokOrders(tenantId, credentials);
+  } else if (channel === "walmart") {
+    const credentials = await getFreshWalmartCredentials(tenantId);
+    syncedOrders = await syncRecentWalmartOrders(tenantId, credentials);
+  } else if (channel === "shopify") {
+    const credentials = connected.rows[0].credentials as { shop?: string; accessToken?: string };
+    if (!credentials?.shop || !credentials.accessToken) throw new AppError(409, "La connexion Shopify doit être réautorisée.", "SHOPIFY_REAUTH_REQUIRED");
+    syncedOrders = await syncRecentShopifyOrders(normalizeShop(credentials.shop), credentials.accessToken, tenantId);
+  } else {
+    throw new AppError(501, "La synchronisation Walmart sera disponible ultérieurement.", "CHANNEL_SYNC_NOT_IMPLEMENTED");
+  }
+  const lastSyncedAt = new Date().toISOString();
+  await pool.query(
+    `UPDATE channel_connections SET last_synced_at = $1 WHERE tenant_id = $2 AND channel = $3 AND status = 'connected'`,
+    [lastSyncedAt, tenantId, channel],
+  );
+  res.json({ data: { channel, syncedOrders, lastSyncedAt } });
 });
 
 export async function shopifyWebhookHandler(req: Request, res: Response) {
@@ -116,12 +210,39 @@ export async function shopifyWebhookHandler(req: Request, res: Response) {
   }
 
   const topic = headers["x-shopify-topic"] ?? "orders/create";
-  const claimed = await claimEvent(`shopify.${topic}`, order.externalOrderId, payload);
+  const eventType = `shopify.${topic}`;
+  const eventId = `${shop}:${order.externalOrderId}`;
+  const claimed = await claimEvent(eventType, eventId, payload);
   if (!claimed) {
     res.status(200).json({ ok: true, duplicate: true });
     return;
   }
 
-  const stored = await persistNormalizedOrder(tenantId, order);
-  res.status(201).json({ ok: true, orderId: stored.id });
+  try {
+    const stored = await persistNormalizedOrder(tenantId, order);
+    await pool.query(
+      `UPDATE channel_connections SET last_synced_at = now() WHERE tenant_id = $1 AND channel = 'shopify' AND status IN ('connected', 'pending')`,
+      [tenantId],
+    );
+    res.status(201).json({ ok: true, orderId: stored.id });
+  } catch (error) {
+    await pool.query(`DELETE FROM events WHERE type = $1 AND external_id = $2`, [eventType, eventId]);
+    throw error;
+  }
+}
+
+function verifyShopifyCallbackHmac(originalUrl: string) {
+  if (!env.SHOPIFY_API_SECRET || env.SHOPIFY_API_SECRET === "dev-shopify-secret") return false;
+  const queryString = originalUrl.split("?", 2)[1] ?? "";
+  const params = new URLSearchParams(queryString);
+  const supplied = params.get("hmac");
+  if (!supplied || !/^[a-f0-9]{64}$/i.test(supplied)) return false;
+  params.delete("hmac");
+  params.sort();
+  const message = [...params.entries()]
+    .map(([key, value]) => `${key}=${value}`)
+    .join("&");
+  const expected = createHmac("sha256", env.SHOPIFY_API_SECRET).update(message).digest();
+  const actual = Buffer.from(supplied, "hex");
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }

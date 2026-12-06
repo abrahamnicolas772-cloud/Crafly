@@ -9,31 +9,39 @@ export type IngestOrderInput = {
   lineItems: unknown;
   rawPayload: unknown;
   placedAt?: Date;
+  marketplaceStatus?: string;
 };
 
 export async function ingestOrder(input: IngestOrderInput) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    await assertQuota(client, input.tenantId);
+    const existing = await client.query(
+      `SELECT id FROM orders WHERE tenant_id = $1 AND platform = $2 AND external_order_id = $3 LIMIT 1`,
+      [input.tenantId, input.platform, input.externalOrderId],
+    );
+    if (!existing.rows[0]) await assertQuota(client, input.tenantId);
     const order = await client.query(
       `INSERT INTO orders
-        (tenant_id, platform, external_order_id, customer_email, line_items, raw_payload, placed_at)
-       VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7)
+        (tenant_id, platform, external_order_id, customer_email, line_items, raw_payload, placed_at, marketplace_status)
+       VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, $7, $8)
        ON CONFLICT (tenant_id, platform, external_order_id)
        DO UPDATE SET
-         customer_email = EXCLUDED.customer_email,
+         customer_email = COALESCE(EXCLUDED.customer_email, orders.customer_email),
          line_items = EXCLUDED.line_items,
-         raw_payload = EXCLUDED.raw_payload
+         raw_payload = EXCLUDED.raw_payload,
+         marketplace_status = COALESCE(EXCLUDED.marketplace_status, orders.marketplace_status),
+         status = CASE WHEN EXCLUDED.marketplace_status IN ('UNPAID', 'ON_HOLD', 'CANCELLED', 'PENDING', 'AUTHORIZED', 'EXPIRED', 'PARTIALLY_PAID', 'PARTIALLY_REFUNDED', 'REFUNDED', 'VOIDED') THEN 'received' ELSE orders.status END
        RETURNING *`,
       [
         input.tenantId,
         input.platform,
         input.externalOrderId,
-        input.customerEmail ?? null,
+        input.customerEmail || null,
         JSON.stringify(input.lineItems ?? []),
         JSON.stringify(input.rawPayload ?? {}),
         input.placedAt ?? new Date(),
+        input.marketplaceStatus ?? null,
       ],
     );
     await client.query("COMMIT");

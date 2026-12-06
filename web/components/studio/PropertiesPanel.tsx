@@ -86,9 +86,9 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
 
   if (selected.length > 1) {
     return (
-      <aside className="flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-xl md:p-5">
+      <aside className="flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.16)] backdrop-blur-xl md:p-5">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.properties}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
           <h2 className="mt-1 text-lg font-semibold">{t.studio.multiSelect}</h2>
         </div>
         <AlignRow />
@@ -123,9 +123,9 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
   if (selected[0] && (selected[0].kind === "image" || selected[0].kind === "clipart" || selected[0].kind === "shape")) {
     const layer = selected[0];
     return (
-      <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-xl md:p-5">
+      <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.16)] backdrop-blur-xl md:p-5">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.properties}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
           <h2 className="mt-1 text-lg font-semibold">{layer.kind === "clipart" ? t.studio.cliparts : t.studio.image}</h2>
         </div>
         {locked ? <p className="text-xs text-white/50">{t.studio.lockedHint}</p> : null}
@@ -201,7 +201,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
               type="checkbox"
               checked={layer.keepAspect}
               onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { keepAspect: event.target.checked }))}
-              className="accent-[#E11D48]"
+              className="accent-[#22c55e]"
             />
             {t.studio.keepRatio}
           </label>
@@ -217,7 +217,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
               value={layer.rotation}
               onPointerDown={onBeginHistory}
               onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { rotation: Number(event.target.value) }), false)}
-              className="mt-2 w-full accent-[#E11D48]"
+              className="mt-2 w-full accent-[#22c55e]"
             />
           </label>
         ) : null}
@@ -302,9 +302,9 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
       { id: "right", icon: AlignRight, label: t.studio.alignRight },
     ];
     return (
-      <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-xl md:p-5">
+      <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.16)] backdrop-blur-xl md:p-5">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.properties}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
           <h2 className="mt-1 text-lg font-semibold">{t.studio.text}</h2>
         </div>
         {overflow ? <p className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">{t.studio.overflowWarn}</p> : null}
@@ -317,7 +317,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
                 type="button"
                 disabled={locked}
                 onClick={() => onChange((current) => patchLayers(current, [layer.id], { fontId: font.id, customFontId: null }))}
-                className={cn("rounded-xl border px-3 py-2 text-left text-sm", layer.fontId === font.id && !layer.customFontId ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10")}
+                className={cn("rounded-xl border px-3 py-2 text-left text-sm", layer.fontId === font.id && !layer.customFontId ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10")}
               >
                 {font.label}
               </button>
@@ -334,7 +334,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
             value={layer.fontSize}
             onPointerDown={onBeginHistory}
             onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { fontSize: Number(event.target.value) }), false)}
-            className="mt-2 w-full accent-[#E11D48]"
+            className="mt-2 w-full accent-[#22c55e]"
           />
         </label>
         <label className="block text-sm">
@@ -351,7 +351,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
           <button
             type="button"
             disabled={locked}
-            className={cn("h-10 flex-1 rounded-xl border text-sm font-bold", layer.bold ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10")}
+            className={cn("h-10 flex-1 rounded-xl border text-sm font-bold", layer.bold ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10")}
             onClick={() => onChange((current) => patchLayers(current, [layer.id], { bold: !layer.bold }))}
           >
             B
@@ -359,7 +359,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
           <button
             type="button"
             disabled={locked}
-            className={cn("h-10 flex-1 rounded-xl border text-sm italic", layer.italic ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10")}
+            className={cn("h-10 flex-1 rounded-xl border text-sm italic", layer.italic ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10")}
             onClick={() => onChange((current) => patchLayers(current, [layer.id], { italic: !layer.italic }))}
           >
             I
@@ -374,7 +374,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
                 type="button"
                 disabled={locked}
                 aria-label={item.label}
-                className={cn("grid h-10 flex-1 place-items-center rounded-xl border", layer.align === item.id ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10")}
+                className={cn("grid h-10 flex-1 place-items-center rounded-xl border", layer.align === item.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10")}
                 onClick={() => onChange((current) => patchLayers(current, [layer.id], { align: item.id }))}
               >
                 <Icon className="h-4 w-4" />
@@ -392,7 +392,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
             value={layer.rotation}
             onPointerDown={onBeginHistory}
             onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { rotation: Number(event.target.value) }), false)}
-            className="mt-2 w-full accent-[#E11D48]"
+            className="mt-2 w-full accent-[#22c55e]"
           />
         </label>
         <AlignRow />
@@ -401,9 +401,9 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
   }
 
   return (
-    <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-xl md:p-5">
+    <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.16)] backdrop-blur-xl md:p-5">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.properties}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
         <h2 className="mt-1 text-lg font-semibold">{config.optionSet.name}</h2>
       </div>
       <dl className="space-y-3">
@@ -419,7 +419,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
               key={zone.id}
               className={cn(
                 "rounded-full border px-2.5 py-1 text-xs",
-                state.printSide === zone.id ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10 text-white/55",
+                state.printSide === zone.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10 text-white/55",
               )}
             >
               {zone.label}

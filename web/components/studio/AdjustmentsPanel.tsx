@@ -34,7 +34,7 @@ export function AdjustmentsPanel({ layer, onChange, onBeginHistory }: Props) {
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[#29292E] bg-[#161619] p-4">
+    <div className="space-y-4 rounded-2xl border border-[#243128] bg-[#101411] p-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">{t.studio.adjustments}</h3>
         <button
@@ -50,7 +50,7 @@ export function AdjustmentsPanel({ layer, onChange, onBeginHistory }: Props) {
           <button
             key={id}
             type="button"
-            className="rounded-lg border border-[#29292E] px-2.5 py-1 text-[11px] hover:border-[#E11D48]/40"
+            className="rounded-lg border border-[#243128] px-2.5 py-1 text-[11px] hover:border-[#22c55e]/40"
             onClick={() => onChange((current) => patchLayers(current, [layer.id], IMAGE_PRESETS[id]))}
           >
             {t.studio.presets[id]}
@@ -76,7 +76,7 @@ export function AdjustmentsPanel({ layer, onChange, onBeginHistory }: Props) {
               value={value}
               onPointerDown={onBeginHistory}
               onChange={(event) => setKey(key, Number(event.target.value))}
-              className="w-full accent-[#E11D48]"
+              className="w-full accent-[#22c55e]"
             />
             <button type="button" className={cn("mt-1 text-[10px] text-white/35")} onClick={() => setKey(key, key === "opacity" ? 1 : 0, true)}>
               {t.studio.resetOne}

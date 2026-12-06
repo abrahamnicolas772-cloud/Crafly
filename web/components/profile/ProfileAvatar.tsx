@@ -5,12 +5,6 @@ import type { Role } from "@/lib/mock-auth";
 import { Building2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-const PERSON_PHOTOS: Record<string, string> = {
-  "acheteur@test.local": "/brand/trust/01.jpg",
-  "admin1@hub.local": "/brand/trust/02.jpg",
-  "admin2@hub.local": "/brand/trust/04.jpg",
-};
-
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const letters = `${parts[0]?.[0] ?? ""}${parts[1]?.[0] ?? parts[0]?.[1] ?? ""}`;
@@ -46,11 +40,11 @@ export function ProfileAvatar({
     };
   }, [email]);
 
-  const photo = src ?? stored ?? (!enterprise ? PERSON_PHOTOS[email.toLowerCase()] ?? null : null);
+  const photo = src ?? stored;
 
   return (
     <span
-      className="relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full border border-white/15 bg-[#E11D48]/20 text-[11px] font-semibold tracking-wide text-white ring-2 ring-[#0a0002]"
+      className="relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full border border-white/15 bg-[#22c55e]/10 text-[11px] font-semibold tracking-wide text-[#dcfce7] ring-2 ring-[#08100b]"
       style={{ width: size, height: size }}
     >
       {photo ? (

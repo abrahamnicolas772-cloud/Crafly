@@ -1,23 +1,66 @@
 "use client";
 
 import { HardLink } from "@/components/landing/HardLink";
-import { HeroConsole } from "@/components/landing/HeroConsole";
-import { HeroTrust } from "@/components/landing/HeroTrust";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useLandingCopy } from "@/components/landing/LandingLocale";
-import { FadeIn } from "@/components/landing/motion";
+import { ArrowDown, ArrowUpRight, Image as ImageIcon, LayoutDashboard, PackageCheck, Search, Type } from "lucide-react";
 
-function HeroGlass() {
+function DashboardPreview() {
+  const navIcons = [LayoutDashboard, PackageCheck, ImageIcon, Type];
+
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 80% 70% at 50% 18%, rgba(225,29,72,0.38), transparent 58%), radial-gradient(ellipse 50% 45% at 12% 40%, rgba(190,18,60,0.28), transparent 55%), radial-gradient(ellipse 55% 50% at 88% 35%, rgba(225,29,72,0.22), transparent 52%)",
-        }}
-      />
-      <div className="hero-quadrille absolute inset-0" />
-      <div className="hero-noise absolute inset-0" />
+    <div
+      role="img"
+      aria-label="Aperçu de la console Crafly avec navigation et cartes de tableau de bord"
+      className="relative mx-auto w-full max-w-[1030px] overflow-hidden rounded-t-[18px] border border-white/[0.1] bg-[#101113] text-left shadow-[0_40px_120px_rgba(0,0,0,0.55),0_0_90px_rgba(34,197,94,0.08)] sm:rounded-t-[22px]"
+    >
+      <div className="grid h-11 grid-cols-[44px_1fr] border-b border-white/[0.06] bg-[#111214] sm:h-[54px] sm:grid-cols-[150px_1fr]">
+        <div className="flex items-center justify-center gap-2 border-r border-white/[0.06] sm:justify-start sm:px-4">
+          <BrandLogo heightClass="h-6" className="max-w-[90px]" />
+        </div>
+        <div className="flex items-center gap-3 px-3 sm:px-5">
+          <div className="flex h-6 min-w-0 flex-1 items-center gap-2 rounded-full bg-[#202123] px-3 sm:h-7 sm:max-w-[360px]">
+            <Search size={11} className="shrink-0 text-white/25" />
+            <span className="h-1.5 w-24 rounded-full bg-white/[0.08] sm:w-40" />
+          </div>
+          <div className="ml-auto flex items-center gap-2"><span className="h-4 w-4 rounded-full bg-white/[0.07] sm:h-[18px] sm:w-[18px]" /><span className="h-4 w-4 rounded-full bg-white/[0.07] sm:h-[18px] sm:w-[18px]" /><span className="h-5 w-10 rounded-full bg-[#202123] sm:h-6 sm:w-[58px]" /></div>
+        </div>
+      </div>
+
+      <div className="grid min-h-[244px] grid-cols-[44px_1fr] sm:min-h-[310px] sm:grid-cols-[150px_1fr]">
+        <aside className="border-r border-white/[0.06] bg-[#111214] px-1.5 py-4 sm:px-3">
+          <div className="mb-4 hidden h-5 w-[72px] rounded-full bg-white/[0.055] sm:block" />
+          <div className="space-y-2.5">
+            {navIcons.map((Icon, i) => (
+              <div key={i} className={`flex h-7 items-center justify-center gap-2 rounded-md sm:justify-start sm:px-2 ${i === 0 ? "bg-[#22c55e]/10 text-[#4ade80]" : "text-white/30"}`}>
+                <Icon size={12} />
+                <span className={`hidden h-1.5 rounded-full sm:block ${i === 0 ? "w-[62px] bg-[#4ade80]/35" : "w-[50px] bg-white/[0.09]"}`} />
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 hidden space-y-2 sm:block"><span className="block h-1.5 w-16 rounded-full bg-white/[0.05]" /><span className="block h-1.5 w-12 rounded-full bg-white/[0.05]" /></div>
+        </aside>
+
+        <div
+          className="relative min-w-0 overflow-hidden p-2.5 sm:p-4"
+          style={{
+            backgroundColor: "#0b0c0d",
+            backgroundImage: "linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px)",
+            backgroundSize: "36px 36px",
+          }}
+        >
+          <div className="relative grid grid-cols-3 gap-2 sm:gap-3">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className="min-h-[72px] rounded-lg border border-white/[0.045] bg-[#171819]/95 p-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.12)] sm:min-h-[102px] sm:rounded-xl sm:p-3.5">
+                <span className={`mb-2 block h-1.5 rounded-full bg-white/[0.14] ${index % 2 === 0 ? "w-1/2" : "w-2/5"}`} />
+                <span className="mb-1.5 block h-1.5 w-4/5 rounded-full bg-white/[0.08]" />
+                <span className="mb-1.5 block h-1.5 w-3/5 rounded-full bg-white/[0.07]" />
+                <span className="block h-1.5 w-2/5 rounded-full bg-white/[0.055]" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -25,35 +68,26 @@ function HeroGlass() {
 export function Hero() {
   const t = useLandingCopy();
   return (
-    <section className="relative overflow-hidden px-5 pb-16 pt-7 sm:pt-8">
-      <HeroGlass />
-      <HeroTrust />
-      <FadeIn immediate className="relative mx-auto mt-6 max-w-[980px] text-center sm:mt-8">
-        <h1 className="text-[2.7rem] font-medium leading-[1.04] tracking-[-0.045em] text-white sm:text-6xl lg:text-[4.85rem]">
-          {t.hero.line1}{" "}
-          <span className="whitespace-nowrap">{t.hero.line2}</span>{" "}
-          <span className="whitespace-nowrap text-[#E11D48]">{t.hero.line3}</span>.
-        </h1>
-        <p className="mx-auto mt-8 max-w-none text-lg leading-relaxed text-white/55 lg:whitespace-nowrap lg:text-xl">
-          {t.hero.sub1}
-          <br className="lg:hidden" /> {t.hero.sub2}
+    <section className="relative isolate overflow-hidden bg-[#070908] px-5 pt-3 sm:pt-4">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-35" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px)", backgroundSize: "72px 72px", maskImage: "linear-gradient(to bottom, black, transparent 95%)" }} />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[68%] opacity-45" style={{ backgroundImage: "linear-gradient(rgba(74,222,128,.075) 1px, transparent 1px), linear-gradient(90deg, rgba(74,222,128,.075) 1px, transparent 1px)", backgroundSize: "42px 42px", maskImage: "radial-gradient(ellipse 70% 72% at 50% 55%, black 12%, transparent 100%)" }} />
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-[290px] -z-10 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-[#16a34a]/15 blur-[150px]" />
+      <div className="mx-auto max-w-[1000px] text-center">
+        <p className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.035] px-3 py-1.5 text-[10px] font-medium text-white/65 shadow-[0_6px_24px_rgba(0,0,0,0.18)] sm:text-[11px]">
+          {t.hero.announcement}
         </p>
-        <div className="relative z-10 mx-auto mt-10 grid w-full max-w-[760px] grid-cols-3 gap-3">
-          <HardLink href="/signup" className="btn-glass btn-glass-secondary h-12 w-full px-4 text-[15px] font-medium">
-            <span>{t.hero.trial}</span>
-          </HardLink>
-          <HardLink href="/studio" className="btn-glass btn-glass-primary h-12 w-full px-4 text-[15px] font-semibold">
-            <span>{t.hero.studio}</span>
-          </HardLink>
-          <HardLink href="/#tarifs" className="btn-glass btn-glass-secondary h-12 w-full px-4 text-[15px] font-medium">
-            <span>{t.hero.prices}</span>
-          </HardLink>
+        <h1 className="mx-auto max-w-[1000px] text-[2.55rem] font-semibold leading-[1.02] tracking-[-0.055em] text-white sm:text-6xl lg:text-[4.35rem]">
+          <span className="block">{t.hero.line1}</span>
+          <span className="block">{t.hero.line2}</span>
+          <span className="block text-[#4ade80]">{t.hero.line3}.</span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-none text-[12px] leading-relaxed text-white/48 sm:text-[14px] lg:whitespace-nowrap">{t.hero.sub1} {t.hero.sub2}</p>
+        <div className="mt-5 flex flex-col justify-center gap-2.5 sm:flex-row">
+          <HardLink href="/signup" className="landing-cta inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-5 text-[12px] font-semibold"><span>{t.hero.trial}</span><ArrowUpRight size={14} /></HardLink>
+          <HardLink href="/studio" className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-white/[0.1] bg-white/[0.035] px-5 text-[12px] font-medium text-white/80 transition hover:bg-white/[0.07] hover:text-white"><span>{t.hero.studio}</span><ArrowDown size={13} /></HardLink>
         </div>
-      </FadeIn>
-
-      <FadeIn immediate delay={0.12} className="relative mx-auto mt-20">
-        <HeroConsole />
-      </FadeIn>
+      </div>
+      <div className="mx-auto mt-8 max-w-[1090px] px-0 sm:mt-9 sm:px-4"><DashboardPreview /></div>
     </section>
   );
 }

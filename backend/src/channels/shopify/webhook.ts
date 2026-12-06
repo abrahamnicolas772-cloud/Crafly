@@ -51,6 +51,7 @@ export function parseOrder(payload: unknown): NormalizedOrder | null {
     }
     return {
       externalProductId: String(row.product_id ?? row.sku ?? ""),
+      productTitle: String(row.title ?? "") || undefined,
       quantity: typeof row.quantity === "number" ? row.quantity : Number(row.quantity ?? 1) || 1,
       customization: {
         text: props.text ?? props.Text ?? props.custom_text,
@@ -64,6 +65,8 @@ export function parseOrder(payload: unknown): NormalizedOrder | null {
   return {
     externalOrderId,
     customerEmail,
+    marketplaceStatus: root.cancelled_at ? "CANCELLED" : String(root.financial_status ?? "").toUpperCase() || undefined,
+    placedAt: typeof root.created_at === "string" && !Number.isNaN(Date.parse(root.created_at)) ? new Date(root.created_at) : undefined,
     lineItems,
     raw: payload,
   };

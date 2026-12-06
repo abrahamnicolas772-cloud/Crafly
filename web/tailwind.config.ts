@@ -9,6 +9,13 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      colors: {
+        craftly: {
+          maroon: "#250104",
+          red: "#D71A05",
+          neon: "#CDF73D",
+        },
+      },
       fontFamily: {
         poppins: ["var(--font-poppins)", "ui-sans-serif", "system-ui", "sans-serif"],
       },

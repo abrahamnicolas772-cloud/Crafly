@@ -34,7 +34,7 @@ describe("POST /v1/webhooks/shopify", () => {
        DO UPDATE SET status = 'connected', credentials = EXCLUDED.credentials`,
       [tenantId, JSON.stringify({ shop })],
     );
-    await pool.query(`DELETE FROM events WHERE external_id = $1`, ["820982911946154508"]);
+    await pool.query(`DELETE FROM events WHERE external_id = $1`, [`${shop}:820982911946154508`]);
     await pool.query(`DELETE FROM orders WHERE external_order_id = $1`, ["820982911946154508"]);
 
     const app = createApp();
@@ -50,6 +50,7 @@ describe("POST /v1/webhooks/shopify", () => {
 
   after(async () => {
     await close();
+    await pool.end();
   });
 
   it("crée une Order après HMAC valide", async () => {

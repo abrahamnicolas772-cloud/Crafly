@@ -187,7 +187,7 @@ export type AdminSettingsData = z.infer<typeof adminSettingsSchema>;
 export const DEFAULT_MERCHANT_SETTINGS: MerchantSettingsData = {
   shopName: "Boutique Test",
   logoDataUrl: null,
-  brandColor: "#E11D48",
+  brandColor: "#22c55e",
   address: "1200 Rue Saint-Laurent",
   city: "Montréal",
   postalCode: "H2X 2S5",
@@ -196,7 +196,7 @@ export const DEFAULT_MERCHANT_SETTINGS: MerchantSettingsData = {
   currency: "USD",
   locale: "fr",
   timezone: "America/Toronto",
-  widgetColor: "#E11D48",
+  widgetColor: "#22c55e",
   widgetPosition: "bottom-right",
   printWidth: 30,
   printHeight: 40,

@@ -23,11 +23,12 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
   const t = useAppCopy();
   const [dragId, setDragId] = useState<string | null>(null);
   const rows = [...state.layers].reverse();
+  const hasSelection = state.selectedIds.length > 0;
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-xl">
+    <section className="flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.16)] backdrop-blur-xl">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.layers}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.layers}</p>
         <h2 className="mt-1 text-lg font-semibold">{t.studio.layersTitle}</h2>
       </div>
       <div className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-xs text-white/45">{t.studio.background}</div>
@@ -59,7 +60,7 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
                 }}
                 className={cn(
                   "flex items-center gap-2 rounded-xl border px-2 py-2 text-sm",
-                  selected ? "border-[#E11D48]/50 bg-[#E11D48]/15" : "border-white/10 bg-white/[0.03]",
+                  selected ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10 bg-white/[0.03]",
                 )}
               >
                 <input
@@ -82,8 +83,9 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
                 </button>
                 <button
                   type="button"
-                  className="grid h-8 w-8 place-items-center rounded-lg border border-white/10"
-                  aria-label={layer.locked || lockAll ? t.studio.unlock : t.studio.lock}
+                  disabled={lockAll}
+                  className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 disabled:cursor-not-allowed disabled:opacity-35"
+                  aria-label={layer.locked ? t.studio.unlock : t.studio.lock}
                   onClick={(event) => {
                     event.stopPropagation();
                     onChange((current) => patchLayers(current, [layer.id], { locked: !layer.locked }));
@@ -97,22 +99,23 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
         })}
       </ul>
       <div className="grid grid-cols-4 gap-1">
-        <button type="button" className="rounded-lg border border-white/10 py-2 text-[10px]" onClick={() => onChange((current) => zShift(current, current.selectedIds, "forward"))}>
+        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "forward"))}>
           {t.studio.forward}
         </button>
-        <button type="button" className="rounded-lg border border-white/10 py-2 text-[10px]" onClick={() => onChange((current) => zShift(current, current.selectedIds, "backward"))}>
+        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "backward"))}>
           {t.studio.backward}
         </button>
-        <button type="button" className="rounded-lg border border-white/10 py-2 text-[10px]" onClick={() => onChange((current) => zShift(current, current.selectedIds, "front"))}>
+        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "front"))}>
           {t.studio.toFront}
         </button>
-        <button type="button" className="rounded-lg border border-white/10 py-2 text-[10px]" onClick={() => onChange((current) => zShift(current, current.selectedIds, "back"))}>
+        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "back"))}>
           {t.studio.toBack}
         </button>
       </div>
       <div className="flex gap-2">
         <button
           type="button"
+          disabled={!hasSelection}
           className="inline-flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-white/10 text-xs"
           onClick={() => onChange((current) => duplicateLayers(current, current.selectedIds))}
         >
@@ -121,6 +124,7 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
         </button>
         <button
           type="button"
+          disabled={!hasSelection}
           className="inline-flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-red-400/20 text-xs text-red-200"
           onClick={() => onChange((current) => removeLayers(current, current.selectedIds))}
         >

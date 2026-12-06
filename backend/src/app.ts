@@ -6,13 +6,15 @@ import { env } from "./env.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { apiKeysRouter } from "./routes/apiKeys.js";
 import { authRouter } from "./routes/auth.js";
-import { channelsRouter, shopifyWebhookHandler } from "./routes/channels.js";
+import { channelsRouter, shopifyWebhookHandler, tikTokWebhookHandler } from "./routes/channels.js";
 import { customizationsRouter } from "./routes/customizations.js";
 import { healthRouter } from "./routes/health.js";
 import { ordersRouter } from "./routes/orders.js";
 import { platformsRouter } from "./routes/platforms.js";
 import { uploadsRouter } from "./routes/uploads.js";
 import { webhooksRouter } from "./routes/webhooks.js";
+import { walmartWebhookHandler } from "./channels/walmart/webhook.js";
+import { tenantConfigRouter } from "./routes/tenantConfig.js";
 
 export function createApp() {
   const app = express();
@@ -20,11 +22,17 @@ export function createApp() {
   app.use(
     cors({
       origin: true,
-      allowedHeaders: ["Content-Type", "X-Api-Key", "Authorization", "X-Shopify-Hmac-Sha256", "X-Shopify-Shop-Domain", "X-Shopify-Topic"],
+      allowedHeaders: ["Content-Type", "X-Api-Key", "Authorization", "X-Shopify-Hmac-Sha256", "X-Shopify-Shop-Domain", "X-Shopify-Topic", "X-Tt-Signature"],
     }),
   );
   app.post("/v1/webhooks/shopify", express.raw({ type: "*/*", limit: "2mb" }), (req, res, next) => {
     void shopifyWebhookHandler(req, res).catch(next);
+  });
+  app.post("/v1/webhooks/tiktok", express.raw({ type: "*/*", limit: "2mb" }), (req, res, next) => {
+    void tikTokWebhookHandler(req, res).catch(next);
+  });
+  app.post("/v1/webhooks/walmart", express.raw({ type: "*/*", limit: "2mb" }), (req, res, next) => {
+    void walmartWebhookHandler(req, res).catch(next);
   });
   app.use(express.json({ limit: "2mb" }));
   app.use("/uploads", express.static(path.resolve(env.UPLOAD_DIR)));
@@ -32,6 +40,7 @@ export function createApp() {
   app.use(healthRouter);
   app.use("/v1/auth", authRouter);
   app.use("/v1/api-keys", apiKeysRouter);
+  app.use("/v1/tenant-config", tenantConfigRouter);
   app.use("/v1/uploads", uploadsRouter);
   app.use("/v1/customizations", customizationsRouter);
   app.use("/v1/orders", ordersRouter);

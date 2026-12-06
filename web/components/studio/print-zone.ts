@@ -6,10 +6,10 @@ export const CANVAS_H = 1100;
 export type Rect = { x: number; y: number; w: number; h: number };
 
 export function productRect(img: HTMLImageElement): Rect {
-  const scale = Math.min(CANVAS_W / img.naturalWidth, CANVAS_H / img.naturalHeight);
+  const scale = Math.min(CANVAS_W / img.naturalWidth, CANVAS_H / img.naturalHeight) * 0.88;
   const w = img.naturalWidth * scale;
   const h = img.naturalHeight * scale;
-  return { x: (CANVAS_W - w) / 2, y: (CANVAS_H - h) / 2, w, h };
+  return { x: (CANVAS_W - w) / 2, y: Math.max(8, (CANVAS_H - h) / 2 - CANVAS_H * 0.035), w, h };
 }
 
 export function printBox(product: Rect, zone: StoredOptionSet): Rect {

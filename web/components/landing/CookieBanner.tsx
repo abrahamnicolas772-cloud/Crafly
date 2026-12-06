@@ -31,7 +31,7 @@ export function CookieBanner() {
         className="pointer-events-auto mx-auto flex max-w-[1120px] flex-col gap-4 rounded-2xl border border-white/10 bg-[#0a0002]/88 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:flex-row sm:items-center sm:gap-6 sm:p-5"
       >
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#E11D48]/35 bg-[#E11D48]/15 text-[#E11D48]">
+          <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-[#22c55e]/35 bg-[#22c55e]/15 text-[#4ade80]">
             <Cookie className="h-4 w-4" aria-hidden />
           </span>
           <div>

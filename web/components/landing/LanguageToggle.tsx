@@ -2,32 +2,23 @@
 
 import { LANDING_LOCALES } from "@/lib/locale";
 import { useLandingLocale } from "@/components/landing/LandingLocale";
+import { ChevronDown, Globe2 } from "lucide-react";
 
 export function LanguageToggle() {
   const { locale, setLocale } = useLandingLocale();
 
   return (
-    <div
-      className="flex h-8 items-center rounded-full border border-white/10 bg-white/[0.04] p-0.5 backdrop-blur-md"
-      role="group"
-      aria-label={locale === "fr" ? "Langue" : "Language"}
-    >
-      {LANDING_LOCALES.map((code) => {
-        const active = locale === code;
-        return (
-          <button
-            key={code}
-            type="button"
-            onClick={() => setLocale(code)}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide transition ${
-              active ? "bg-white/15 text-white" : "text-white/45 hover:text-white/80"
-            }`}
-            aria-pressed={active}
-          >
-            {code.toUpperCase()}
-          </button>
-        );
-      })}
-    </div>
+    <label className="inline-flex h-9 items-center gap-1.5 text-white/55 transition hover:text-white">
+      <Globe2 size={15} strokeWidth={1.7} aria-hidden />
+      <select
+        value={locale}
+        onChange={(event) => setLocale(event.target.value as (typeof LANDING_LOCALES)[number])}
+        aria-label={locale === "fr" ? "Langue" : "Language"}
+        className="cursor-pointer appearance-none bg-transparent pr-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-inherit outline-none [&>option]:bg-[#101311] [&>option]:text-white"
+      >
+        {LANDING_LOCALES.map((code) => <option key={code} value={code}>{code}</option>)}
+      </select>
+      <ChevronDown size={11} strokeWidth={1.8} aria-hidden />
+    </label>
   );
 }

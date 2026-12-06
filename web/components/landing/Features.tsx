@@ -15,21 +15,43 @@ export function Features() {
     { kicker: t.features.fileKicker, title: t.features.fileTitle, body: t.features.fileBody, visual: "file" },
   ];
   return (
-    <section id="fonctionnalites" className="relative scroll-mt-20 overflow-hidden py-20 lg:py-28">
-      <SectionWash intensity={0.13} at="18% 40%" />
-      <div className="relative mx-auto max-w-[1120px] px-5 text-center">
-        <FadeIn className="mx-auto mb-16 max-w-2xl">
-          <h2 className="font-poppins text-[2rem] font-bold tracking-tight text-white sm:text-[2.5rem]">
+    <section id="fonctionnalites" className="relative scroll-mt-20 overflow-hidden py-20 sm:py-24 lg:py-28">
+      <SectionWash intensity={0.05} at="18% 40%" />
+      <div className="relative mx-auto max-w-[1120px] px-5 sm:px-8">
+        <FadeIn className="mx-auto mb-10 max-w-[560px] text-center sm:mb-12">
+          <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4ade80]">{t.features.kicker}</p>
+          <h2 className="font-poppins text-[1.85rem] font-semibold leading-tight tracking-[-0.04em] text-white sm:text-[2.35rem]">
             {t.features.title}
           </h2>
+          <p className="mx-auto mt-3 max-w-lg text-[12px] leading-relaxed text-white/45 sm:text-[13px]">{t.features.channelsBody}</p>
         </FadeIn>
-        <div className="grid gap-5 lg:grid-cols-3">
+
+        <div className="mb-3 grid gap-3 md:grid-cols-2">
+          <FadeIn className="h-full">
+            <article className="relative flex min-h-[220px] h-full flex-col justify-between overflow-hidden border border-[#44e789]/25 bg-[#07552f] p-6 sm:min-h-[250px] sm:p-8">
+              <div aria-hidden className="absolute inset-0 opacity-30" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.14) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px)", backgroundSize: "40px 40px", maskImage: "linear-gradient(120deg,black,transparent 80%)" }} />
+              <span className="relative w-fit rounded-full border border-white/15 bg-black/15 px-2.5 py-1 text-[9px] font-medium text-white/80">{t.features.widgetKicker}</span>
+              <div className="relative mt-8 max-w-[400px]">
+                <h3 className="text-[1.4rem] font-semibold leading-tight tracking-[-0.035em] text-white sm:text-[1.7rem]">{t.features.widgetTitle}</h3>
+                <p className="mt-2 max-w-sm text-[11px] leading-relaxed text-white/65 sm:text-[12px]">{t.features.widgetBody}</p>
+              </div>
+            </article>
+          </FadeIn>
+          <FadeIn delay={0.04} className="h-full">
+            <article className="relative flex min-h-[220px] h-full flex-col justify-end overflow-hidden border border-white/[0.08] bg-[#151515] p-5 sm:min-h-[250px] sm:p-7" style={{ backgroundImage: "linear-gradient(0deg,rgba(5,7,6,.88),rgba(5,7,6,.04) 82%),url('/brand/steps-bg.jpg')", backgroundSize: "cover", backgroundPosition: "center" }}>
+              <span className="mb-2 w-fit rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-[9px] text-white/75 backdrop-blur">{t.features.fileKicker}</span>
+              <h3 className="text-lg font-semibold tracking-tight text-white sm:text-xl">{t.features.fileTitle}</h3>
+            </article>
+          </FadeIn>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, i) => (
             <FadeIn key={item.title} delay={i * 0.04}>
-              <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.03] text-left shadow-[0_20px_50px_rgba(0,0,0,0.28)]">
+              <article className="group flex h-full flex-col overflow-hidden border border-white/[0.1] bg-[linear-gradient(180deg,#0d1410_0%,#090f0c_100%)] text-left shadow-[0_18px_60px_rgba(0,0,0,0.22)] transition duration-300 hover:-translate-y-1 hover:border-[#4ade80]/25">
                 <FeatureVisual kind={item.visual} />
                 <div className="flex flex-1 flex-col px-5 pb-6 pt-5">
-                  <p className="mb-2 text-[11px] uppercase tracking-[0.18em] text-[#E11D48]">{item.kicker}</p>
+                  <p className="mb-2 text-[10px] uppercase tracking-[0.18em] text-[#4ade80]">{item.kicker}</p>
                   <h3 className="mb-2 font-poppins text-lg font-medium text-white">{item.title}</h3>
                   <p className="text-[14px] leading-relaxed text-white/45">{item.body}</p>
                 </div>
@@ -69,7 +91,7 @@ function PreviewMock() {
               <span className="text-[11px] text-white/70">Script · Emma</span>
             </div>
           </div>
-          <div className="h-7 rounded-full bg-[#E11D48]/90 text-center text-[10px] font-semibold leading-7 text-white">
+          <div className="h-7 rounded-full bg-[#22c55e]/90 text-center text-[10px] font-semibold leading-7 text-[#04120a]">
             Ajouter
           </div>
         </div>
@@ -100,7 +122,7 @@ function ChannelsMock() {
           </div>
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] ${
-              channel.ready ? "bg-[#E11D48]/15 text-[#fb7185]" : "bg-white/[0.06] text-white/40"
+              channel.ready ? "bg-[#22c55e]/15 text-[#4ade80]" : "bg-white/[0.06] text-white/40"
             }`}
           >
             {channel.ready ? <Check className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
@@ -120,7 +142,7 @@ function FileMock() {
         <div className="absolute -top-2 left-3 right-3 h-full rounded-lg border border-white/[0.05] bg-white/[0.04]" />
         <div className="relative rounded-xl border border-white/[0.1] bg-[#161618] p-4 shadow-[0_12px_30px_rgba(0,0,0,0.35)]">
           <div className="mb-3 flex items-center gap-2">
-            <div className="grid h-9 w-9 place-items-center rounded-lg bg-[#E11D48]/20 text-[#fb7185]">
+            <div className="grid h-9 w-9 place-items-center rounded-lg bg-[#22c55e]/15 text-[#4ade80]">
               <FileText className="h-4 w-4" />
             </div>
             <div className="min-w-0">

@@ -1,7 +1,7 @@
 "use client";
 
 import { getSession, homeForRole } from "@/lib/mock-auth";
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import { useSignedIn } from "./auth-hint";
 
 export const LOGIN_HREF = "/login";
@@ -32,11 +32,13 @@ export function HardLink({
   className,
   children,
   ariaLabel,
+  onClick,
 }: {
   href?: string;
   className?: string;
   children: ReactNode;
   ariaLabel?: string;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
 }) {
   useSignedIn();
   const target = appHref(href);
@@ -46,6 +48,8 @@ export function HardLink({
       className={className}
       aria-label={ariaLabel}
       onClick={(event) => {
+        onClick?.(event);
+        if (event.defaultPrevented) return;
         event.preventDefault();
         window.location.assign(target);
       }}

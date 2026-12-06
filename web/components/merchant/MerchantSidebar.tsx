@@ -1,6 +1,5 @@
 "use client";
 
-import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { MerchantLogout } from "@/components/merchant/MerchantLogout";
 import { MERCHANT_PROFILE } from "@/lib/mock-merchant";
@@ -39,14 +38,11 @@ export function MerchantSidebar({
       ) : null}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-white/[0.06] bg-[#0c0c0f] px-3 py-4 transition-transform md:static md:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-white/[0.08] bg-[#07130c] px-3 py-4 transition-transform md:static md:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="mb-6 flex items-center justify-between px-2">
-          <Link href="/merchant/dashboard" className="flex min-w-0 items-center gap-2" onClick={onClose}>
-            <BrandLogo heightClass="h-7" />
-          </Link>
+        <div className="mb-4 flex items-center justify-end px-2 md:hidden">
           <button type="button" className="rounded-md p-1 text-white/70 md:hidden" onClick={onClose}>
             <X className="h-4 w-4" />
           </button>
@@ -63,13 +59,13 @@ export function MerchantSidebar({
                 onClick={onClose}
                 className={cn(
                   "flex items-center gap-2.5 rounded-lg px-2 py-2 text-[13px] font-medium",
-                  active ? "bg-[#E11D48]/12 text-white" : "text-white/55 hover:bg-white/[0.04] hover:text-white",
+                  active ? "bg-[#20a464]/20 text-white" : "text-white/65 hover:bg-white/[0.06] hover:text-white",
                 )}
               >
                 <span
                   className={cn(
                     "grid h-8 w-8 place-items-center rounded-lg",
-                    active ? "bg-[#E11D48]/20 text-[#E11D48]" : "bg-white/[0.04] text-white/45",
+                    active ? "bg-[#20a464]/25 text-[#69e69c]" : "bg-white/[0.05] text-white/55",
                   )}
                 >
                   <Icon className="h-4 w-4" />

@@ -20,10 +20,13 @@ export type OrderStatus =
 
 export type Customization = {
   id: string;
+  product_id?: string | null;
   customer_text: string | null;
   font: string | null;
   extra: {
     imageUrl?: string;
+    extraFields?: Record<string, string>;
+    quantity?: number;
     textX?: number;
     textY?: number;
   } | null;
@@ -31,15 +34,29 @@ export type Customization = {
   status: string;
 };
 
+export type OrderLineItem = {
+  externalProductId?: string;
+  productTitle?: string;
+  quantity?: number;
+  customization?: {
+    text?: string;
+    font?: string;
+    imageUrl?: string;
+    extraFields?: Record<string, string>;
+  };
+};
+
 export type Order = {
   id: string;
   platform: string;
   external_order_id: string;
   status: OrderStatus;
-  customer_name: string;
+  marketplace_status?: string | null;
+  customer_name?: string;
   customer_email: string | null;
+  line_items?: OrderLineItem[];
   placed_at: string;
-  placed_label: string;
+  placed_label?: string;
   created_at: string;
   customizations: Customization[] | null;
 };

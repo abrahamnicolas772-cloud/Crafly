@@ -17,7 +17,45 @@ body {
 }
 
 .font-poppins {
-  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
+.landing-shell {
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+
+.landing-shell .btn-glass-primary {
+  color: #04120a;
+  border-color: rgba(100, 255, 166, 0.72);
+  background: linear-gradient(180deg, #6af5a3 0%, #31d978 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 28px rgba(34, 197, 94, 0.22);
+}
+
+.landing-shell .btn-glass {
+  border-radius: 10px;
+}
+
+.landing-shell .btn-glass-primary::before,
+.landing-shell .btn-glass-primary::after {
+  opacity: 0.18;
+}
+
+.landing-shell .btn-glass-primary:hover {
+  background: linear-gradient(180deg, #83f8b2 0%, #42e586 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 36px rgba(34, 197, 94, 0.3);
+}
+
+.landing-cta {
+  color: #04120a;
+  background: linear-gradient(180deg, #6af5a3 0%, #31d978 100%);
+  box-shadow: 0 8px 28px rgba(34, 197, 94, 0.2);
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.landing-cta:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #83f8b2 0%, #42e586 100%);
+  box-shadow: 0 12px 36px rgba(34, 197, 94, 0.28);
 }
 
 .hero-quadrille {
@@ -52,9 +90,41 @@ body {
 
 .hub-studio {
   background:
-    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(225, 29, 72, 0.28), transparent 58%),
-    radial-gradient(ellipse 40% 30% at 50% 100%, rgba(225, 29, 72, 0.18), transparent 55%),
-    #070707;
+    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(215, 26, 5, 0.25), transparent 58%),
+    radial-gradient(ellipse 40% 30% at 50% 100%, rgba(37, 1, 4, 0.8), transparent 55%),
+    #0A0A0A;
+}
+
+.studio-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.studio-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.studio-scroll-visible {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.studio-scroll-visible::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+
+.studio-scroll-visible::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-scroll-visible::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.studio-scroll-visible::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.58);
 }
 
 .btn-glass {
@@ -148,4 +218,14 @@ body {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 24px 80px -40px rgba(225, 29, 72, 0.35);
+}
+
+/* Marquee Animation pou Ticker (Nouvo) */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 20s linear infinite;
+  width: max-content;
 }

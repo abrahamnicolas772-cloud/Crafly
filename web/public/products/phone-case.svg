@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800">
+  <defs>
+    <linearGradient id="case" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39414a"/><stop offset=".45" stop-color="#15191e"/><stop offset="1" stop-color="#58616b"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#202832"/><stop offset="1" stop-color="#080b10"/></linearGradient>
+    <filter id="shadow" x="-.3" y="-.2" width="1.6" height="1.5"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <ellipse cx="322" cy="720" rx="176" ry="24" fill="#000" opacity=".42" filter="url(#shadow)"/>
+  <rect x="159" y="77" width="322" height="660" rx="58" fill="#080a0d" stroke="#77818b" stroke-width="8"/>
+  <rect x="171" y="90" width="298" height="634" rx="49" fill="url(#case)" stroke="#303942" stroke-width="4"/>
+  <rect x="188" y="108" width="263" height="592" rx="37" fill="url(#glass)"/>
+  <rect x="203" y="124" width="139" height="147" rx="31" fill="#11161c" stroke="#747e89" stroke-width="4"/>
+  <circle cx="243" cy="165" r="26" fill="#080b10" stroke="#66717c" stroke-width="7"/><circle cx="305" cy="165" r="26" fill="#080b10" stroke="#66717c" stroke-width="7"/>
+  <circle cx="243" cy="228" r="26" fill="#080b10" stroke="#66717c" stroke-width="7"/><circle cx="314" cy="228" r="9" fill="#e4d5b4"/>
+  <path d="M459 310v130" stroke="#79838e" stroke-width="5" stroke-linecap="round"/>
+  <path d="M180 300v250" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>
+</svg>

@@ -3,7 +3,7 @@
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { LanguageToggle } from "@/components/landing/LanguageToggle";
-import { useAppCopy } from "@/components/landing/LandingLocale";
+import { useAppCopy, useLandingCopy } from "@/components/landing/LandingLocale";
 import { CheckoutLegal } from "@/components/studio/CheckoutLegal";
 import { getStudioPlan } from "@/lib/studio-plans";
 import { Check } from "lucide-react";
@@ -13,7 +13,10 @@ import { Suspense } from "react";
 
 function CheckoutInner() {
   const t = useAppCopy();
-  const plan = getStudioPlan(useSearchParams().get("plan") ?? undefined);
+  const landing = useLandingCopy();
+  const searchParams = useSearchParams();
+  const plan = getStudioPlan(searchParams.get("plan") ?? undefined);
+  const annual = searchParams.get("billing") === "annual";
   if (!plan) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#0a0002] text-white">
@@ -51,8 +54,8 @@ function CheckoutInner() {
             <p className="text-xs text-white/40">{t.checkout.recap}</p>
             <h2 className="mt-2 text-xl font-semibold">{plan.name}</h2>
             <p className="mt-1 text-[2rem] tracking-tight">
-              ${plan.price}
-              <span className="text-sm text-white/35"> {t.checkout.month}</span>
+              {annual ? `$${Number(plan.price) * 12}` : `$${plan.price}`}
+              <span className="text-sm text-white/35"> {annual ? landing.pricing.annualTotal : t.checkout.month}</span>
             </p>
             <p className="mt-1 text-sm text-white/45">{detail}</p>
             <ul className="mt-6 space-y-2 text-sm text-white/55">
@@ -68,7 +71,7 @@ function CheckoutInner() {
             <h2 className="text-lg font-semibold">{t.checkout.payment}</h2>
             <p className="mt-1 text-sm text-white/45">{t.checkout.testCard}</p>
             <div className="mt-6">
-              <CheckoutForm plan={plan} accountName="" />
+              <CheckoutForm plan={plan} accountName="" annual={annual} />
               <CheckoutLegal />
             </div>
           </section>

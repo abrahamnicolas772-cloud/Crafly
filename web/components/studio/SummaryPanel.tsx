@@ -3,13 +3,14 @@
 import { containsForbidden, fieldOf, productionFileName, studioTotalFor, type StudioConfig } from "@/components/studio/studio-config";
 import { writeStudioDraft } from "@/components/studio/studio-draft";
 import { STUDIO_FONTS, STUDIO_OPTIONS, type StudioState } from "@/components/studio/types";
+import { addCartLine } from "@/lib/studio-cart";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { Check, Loader2 } from "lucide-react";
 import { useState } from "react";
 
 type CartState = "idle" | "loading" | "success";
 
-export function SummaryPanel({ state, config }: { state: StudioState; config: StudioConfig }) {
+export function SummaryPanel({ state, config, captureSnapshot }: { state: StudioState; config: StudioConfig; captureSnapshot: () => string | null }) {
   const t = useAppCopy();
   const [cart, setCart] = useState<CartState>("idle");
   const [draft, setDraft] = useState<string | null>(null);
@@ -39,10 +40,28 @@ export function SummaryPanel({ state, config }: { state: StudioState; config: St
       return;
     }
     setCart("loading");
-    window.setTimeout(() => {
+    try {
+      const side = state.printSide === "back" ? t.studio.back : state.printSide === "sleeve" ? t.studio.sleeve : t.studio.front;
+      const optionLabel = choice?.label ?? option?.label ?? "";
+      addCartLine({
+        productId: config.optionSet.id,
+        title: config.optionSet.name,
+        photo: config.optionSet.mockupSrc,
+        overlay: captureSnapshot() || state.imageSrc,
+        text: state.text,
+        font: font?.label ?? "",
+        finish: [optionLabel, side].filter(Boolean).join(" · "),
+        giftWrap: false,
+        total,
+        currency: config.settings.currency,
+      });
       setCart("success");
-      window.setTimeout(() => setCart("idle"), 1600);
-    }, 900);
+      window.setTimeout(() => setCart("idle"), 1800);
+    } catch {
+      setCart("idle");
+      setDraft(t.studio.cartError);
+      window.setTimeout(() => setDraft(null), 2600);
+    }
   }
 
   function saveDraft() {
@@ -52,9 +71,9 @@ export function SummaryPanel({ state, config }: { state: StudioState; config: St
   }
 
   return (
-    <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 backdrop-blur-xl md:p-5">
+    <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.2)] backdrop-blur-xl md:p-5">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.recap}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.recap}</p>
         <h2 className="mt-1 text-lg font-semibold">{t.studio.creation}</h2>
       </div>
 
@@ -126,7 +145,7 @@ export function SummaryPanel({ state, config }: { state: StudioState; config: St
         type="button"
         onClick={addToCart}
         disabled={cart !== "idle"}
-        className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#E11D48] text-sm font-semibold text-white shadow-[0_0_28px_rgba(225,29,72,0.35)] disabled:opacity-90"
+        className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#6af5a3] to-[#31d978] text-sm font-semibold text-[#06120a] shadow-[0_8px_28px_rgba(34,197,94,.22)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_36px_rgba(34,197,94,.3)] disabled:opacity-70"
       >
         {cart === "loading" ? (
           <>

@@ -12,6 +12,7 @@ export type StudioCartLine = {
   finish: string;
   giftWrap: boolean;
   total: number;
+  currency?: "USD" | "EUR" | "CAD";
   qty: number;
 };
 
@@ -44,6 +45,7 @@ function writeCart(lines: StudioCartLine[]) {
 export function addCartLine(line: Omit<StudioCartLine, "id" | "qty">) {
   const next: StudioCartLine = {
     ...line,
+    photo: line.photo.startsWith("data:") ? persistableSrc(line.photo) ?? "/products/tee.svg" : line.photo,
     overlay: persistableSrc(line.overlay),
     id: `cart_${Date.now()}`,
     qty: 1,

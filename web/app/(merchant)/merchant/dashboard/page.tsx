@@ -1,5 +1,7 @@
 import { MerchantDashboardView } from "@/components/merchant/MerchantDashboardView";
+import { requireSession } from "@/lib/require-session";
 
 export default function MerchantDashboardPage() {
-  return <MerchantDashboardView />;
+  const session = requireSession("merchant");
+  return <MerchantDashboardView merchantName={session.name} />;
 }

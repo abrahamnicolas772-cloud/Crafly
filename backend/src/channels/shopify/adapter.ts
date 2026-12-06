@@ -1,6 +1,6 @@
 import { pool } from "../../db/pool.js";
 import type { ChannelAdapter } from "../types.js";
-import { buildAuthUrl, handleCallback } from "./oauth.js";
+import { buildAuthUrl, handleCallback, removeOrdersWebhook } from "./oauth.js";
 import { parseOrder, verifyHmac } from "./webhook.js";
 
 export const shopifyAdapter: ChannelAdapter = {
@@ -10,6 +10,15 @@ export const shopifyAdapter: ChannelAdapter = {
   verifyWebhook: verifyHmac,
   parseOrder,
   async disconnect(tenantId: string) {
+    const row = await pool.query(
+      `SELECT credentials FROM channel_connections WHERE tenant_id = $1 AND channel = 'shopify'`,
+      [tenantId],
+    );
+    const credentials = (row.rows[0]?.credentials ?? {}) as { shop?: string; accessToken?: string; ordersWebhookId?: string; ordersWebhookIds?: string[] };
+    const webhookIds = credentials.ordersWebhookIds ?? (credentials.ordersWebhookId ? [credentials.ordersWebhookId] : []);
+    if (credentials.shop && credentials.accessToken) {
+      for (const webhookId of webhookIds) await removeOrdersWebhook(credentials.shop, credentials.accessToken, webhookId);
+    }
     await pool.query(
       `UPDATE channel_connections
        SET status = 'disconnected', credentials = '{}'::jsonb, connected_at = NULL

@@ -9,7 +9,7 @@ import { Plus, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 const inputClass =
-  "mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none focus:border-[#E11D48]/50";
+  "mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none focus:border-[#22c55e]/50 focus:ring-2 focus:ring-[#22c55e]/10";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -43,7 +43,7 @@ export function MerchantAdvancedSettings({ form, patch, onFileError }: Props) {
 
   return (
     <>
-      <section className="rounded-2xl border border-white/[0.10] bg-white/[0.045] p-5 backdrop-blur-xl">
+      <section className="rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.14)] transition hover:border-[#22c55e]/15">
         <h2 className="text-lg font-semibold">Widget & webhooks</h2>
         <div className="mt-4 grid gap-4">
           <Field label="Domaines autorisés (un par ligne)">
@@ -59,19 +59,19 @@ export function MerchantAdvancedSettings({ form, patch, onFileError }: Props) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/[0.10] bg-white/[0.045] p-5 backdrop-blur-xl">
+      <section className="rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.14)] transition hover:border-[#22c55e]/15">
         <h2 className="text-lg font-semibold">Zones & fichier atelier</h2>
         <div className="mt-3 flex flex-wrap gap-4 text-sm">
           <label className="flex items-center gap-2">
-            <input type="checkbox" className="accent-[#E11D48]" checked={form.printFront} onChange={(e) => patch("printFront", e.target.checked)} />
+            <input type="checkbox" className="accent-[#22c55e]" checked={form.printFront} onChange={(e) => patch("printFront", e.target.checked)} />
             Recto
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" className="accent-[#E11D48]" checked={form.printBack} onChange={(e) => patch("printBack", e.target.checked)} />
+            <input type="checkbox" className="accent-[#22c55e]" checked={form.printBack} onChange={(e) => patch("printBack", e.target.checked)} />
             Verso
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" className="accent-[#E11D48]" checked={form.printSleeve} onChange={(e) => patch("printSleeve", e.target.checked)} />
+            <input type="checkbox" className="accent-[#22c55e]" checked={form.printSleeve} onChange={(e) => patch("printSleeve", e.target.checked)} />
             Manche
           </label>
         </div>
@@ -88,7 +88,7 @@ export function MerchantAdvancedSettings({ form, patch, onFileError }: Props) {
           <Field label="Rétention">
             <select className={inputClass} value={form.retentionDays} onChange={(e) => patch("retentionDays", Number(e.target.value) as MerchantSettingsData["retentionDays"])}>
               {RETENTION_DAYS.map((days) => (
-                <option key={days} value={days} className="bg-[#140308]">
+                <option key={days} value={days} className="bg-[#101411]">
                   {days} jours
                 </option>
               ))}
@@ -101,7 +101,7 @@ export function MerchantAdvancedSettings({ form, patch, onFileError }: Props) {
         <p className="mt-2 text-xs text-white/40">Exemple : {filePreview}</p>
       </section>
 
-      <section className="rounded-2xl border border-white/[0.10] bg-white/[0.045] p-5 backdrop-blur-xl">
+      <section className="rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.14)] transition hover:border-[#22c55e]/15">
         <h2 className="text-lg font-semibold">Polices & cliparts</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="Police TTF / OTF / WOFF">
@@ -164,11 +164,11 @@ export function MerchantAdvancedSettings({ form, patch, onFileError }: Props) {
         </ul>
       </section>
 
-      <section className="rounded-2xl border border-white/[0.10] bg-white/[0.045] p-5 backdrop-blur-xl">
+      <section className="rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.14)] transition hover:border-[#22c55e]/15">
         <h2 className="text-lg font-semibold">Modération</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" className="accent-[#E11D48]" checked={form.manualReview} onChange={(e) => patch("manualReview", e.target.checked)} />
+            <input type="checkbox" className="accent-[#22c55e]" checked={form.manualReview} onChange={(e) => patch("manualReview", e.target.checked)} />
             Revue manuelle avant prod
           </label>
           <Field label="Seuil alerte quota %">
@@ -183,17 +183,17 @@ export function MerchantAdvancedSettings({ form, patch, onFileError }: Props) {
         </div>
         <div className="mt-4 flex flex-wrap gap-4 text-sm">
           <label className="flex items-center gap-2">
-            <input type="checkbox" className="accent-[#E11D48]" checked={form.transparentBg} onChange={(e) => patch("transparentBg", e.target.checked)} />
+            <input type="checkbox" className="accent-[#22c55e]" checked={form.transparentBg} onChange={(e) => patch("transparentBg", e.target.checked)} />
             Fond transparent
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" className="accent-[#E11D48]" checked={form.watermarkPreview} onChange={(e) => patch("watermarkPreview", e.target.checked)} />
+            <input type="checkbox" className="accent-[#22c55e]" checked={form.watermarkPreview} onChange={(e) => patch("watermarkPreview", e.target.checked)} />
             Filigrane aperçu
           </label>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/[0.10] bg-white/[0.045] p-5 backdrop-blur-xl">
+      <section className="rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.14)] transition hover:border-[#22c55e]/15">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Équipe</h2>
           <button
@@ -231,7 +231,7 @@ export function MerchantAdvancedSettings({ form, patch, onFileError }: Props) {
                 }
               >
                 {TEAM_ROLES.map((role) => (
-                  <option key={role} value={role} className="bg-[#140308]">
+                  <option key={role} value={role} className="bg-[#101411]">
                     {role}
                   </option>
                 ))}
@@ -244,7 +244,7 @@ export function MerchantAdvancedSettings({ form, patch, onFileError }: Props) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-white/[0.10] bg-white/[0.045] p-5 backdrop-blur-xl">
+      <section className="rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.14)] transition hover:border-[#22c55e]/15">
         <h2 className="text-lg font-semibold">Légal</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <Field label="URL CGV">

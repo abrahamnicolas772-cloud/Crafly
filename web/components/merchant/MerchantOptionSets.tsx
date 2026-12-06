@@ -2,10 +2,10 @@
 
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { OPTION_FIELD_TYPES, type OptionFieldType, type OptionSet } from "@/lib/mock-merchant";
+import { OPTION_FIELD_TYPES, OPTION_SETS, PRODUCT_MOCKUPS, type OptionFieldType, type OptionSet } from "@/lib/mock-merchant";
 import { cn } from "@/lib/cn";
 import { defaultField, FILE_FORMATS, FONT_IDS, OPTION_SET_EXTRAS, type OptionFieldConfig } from "@/lib/settings-schema";
-import { loadOptionSets, saveOptionSets } from "@/lib/tenant-config";
+import { getTenantConfigAction, saveTenantConfigAction } from "@/lib/tenant-config-actions";
 import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MerchantToast, useMerchantToast } from "./MerchantToast";
@@ -67,26 +67,47 @@ function fieldLabel(id: OptionFieldType) {
   return OPTION_FIELD_TYPES.find((field) => field.id === id)?.label ?? id;
 }
 
-const fieldInput = "mt-1.5 h-10 w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm outline-none focus:border-[#E11D48]/50";
+const fieldInput = "mt-1.5 h-10 w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm outline-none focus:border-[#22c55e]/50 focus:ring-2 focus:ring-[#22c55e]/10";
 
 export function MerchantOptionSets() {
   const [sets, setSets] = useState<OptionSet[]>([]);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
   const { message, toast } = useMerchantToast();
   const t = useAppCopy();
 
   useEffect(() => {
-    setSets(loadOptionSets());
+    let active = true;
+    void getTenantConfigAction<OptionSet[]>("option_sets").then((result) => {
+      if (!active) return;
+      if (result.error) {
+        setError(result.error);
+        setSets(OPTION_SETS);
+      } else {
+        setSets(result.data ?? OPTION_SETS);
+      }
+    });
+    return () => { active = false; };
   }, []);
 
-  function persist(next: OptionSet[]) {
+  async function persist(next: OptionSet[]) {
+    setSaving(true);
+    setError(null);
+    const result = await saveTenantConfigAction("option_sets", next);
+    if (result.error) {
+      setError(result.error);
+      setSaving(false);
+      return false;
+    }
     setSets(next);
-    saveOptionSets(next);
+    setSaving(false);
+    return true;
   }
 
   const title = draft.id ? t.optionSets.edit : t.optionSets.create;
+  const selectedMockup = PRODUCT_MOCKUPS.find((model) => model.src === draft.mockupSrc);
 
   function openCreate() {
     setDraft(emptyDraft);
@@ -141,7 +162,7 @@ export function MerchantOptionSets() {
     }));
   }
 
-  function save() {
+  async function save() {
     const parsed = parseOptionSet(draft);
     if (!parsed.success) {
       setError(parsed.error);
@@ -149,8 +170,9 @@ export function MerchantOptionSets() {
     }
     const value = parsed.data;
     const fieldTypes = value.fields.map((field) => field.type);
+    let persisted = false;
     if (draft.id) {
-      persist(
+      persisted = await persist(
         sets.map((set) =>
           set.id === draft.id
             ? {
@@ -182,9 +204,9 @@ export function MerchantOptionSets() {
             : set,
         ),
       );
-      toast("Option Set mis à jour");
+      if (persisted) toast("Option Set mis à jour");
     } else {
-      persist([
+      persisted = await persist([
         {
           id: `os-${sets.length + 1}`,
           name: value.name,
@@ -215,13 +237,13 @@ export function MerchantOptionSets() {
         },
         ...sets,
       ]);
-      toast("Option Set créé");
+      if (persisted) toast("Option Set créé");
     }
-    setOpen(false);
+    if (persisted) setOpen(false);
   }
 
-  function duplicate(set: OptionSet) {
-    persist([
+  async function duplicate(set: OptionSet) {
+    const saved = await persist([
       {
         ...set,
         id: `${set.id}-copy`,
@@ -231,25 +253,24 @@ export function MerchantOptionSets() {
       },
       ...sets,
     ]);
-    toast("Option Set dupliqué");
+    if (saved) toast("Option Set dupliqué");
   }
 
-  function remove(id: string) {
-    persist(sets.filter((set) => set.id !== id));
-    toast("Option Set supprimé");
+  async function remove(id: string) {
+    if (await persist(sets.filter((set) => set.id !== id))) toast("Option Set supprimé");
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.optionSets.kicker}</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4ade80]">{t.optionSets.kicker}</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight">{t.optionSets.title}</h1>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#E11D48] px-5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(225,29,72,0.35)]"
+          className="landing-cta inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-[#06120a]"
         >
           <Plus className="h-4 w-4" />
           {t.optionSets.create}
@@ -258,7 +279,7 @@ export function MerchantOptionSets() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {sets.map((set) => (
-          <article key={set.id} className="rounded-2xl border border-white/[0.10] bg-white/[0.045] p-5 backdrop-blur-xl">
+          <article key={set.id} className="rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.14)] transition hover:border-[#22c55e]/20">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-semibold">{set.name}</h2>
@@ -276,8 +297,8 @@ export function MerchantOptionSets() {
             </div>
             <p className="mt-4 text-sm text-white/70">{t.optionSets.fields(set.fields.length)}</p>
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {set.fieldTypes.map((field) => (
-                <span key={field} className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-white/70">
+                {set.fieldTypes.map((field) => (
+                <span key={field} className="rounded-full border border-[#22c55e]/15 bg-[#22c55e]/[0.06] px-2 py-0.5 text-[11px] text-[#a7f3c1]">
                   {fieldLabel(field)}
                 </span>
               ))}
@@ -287,11 +308,11 @@ export function MerchantOptionSets() {
                 <Pencil className="h-3.5 w-3.5" />
                 {t.optionSets.editBtn}
               </button>
-              <button type="button" onClick={() => duplicate(set)} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs hover:bg-white/10">
+              <button type="button" disabled={saving} onClick={() => void duplicate(set)} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs hover:bg-white/10 disabled:opacity-45">
                 <Copy className="h-3.5 w-3.5" />
                 {t.optionSets.duplicate}
               </button>
-              <button type="button" onClick={() => remove(set.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-red-400/20 px-3 py-1.5 text-xs text-red-200 hover:bg-red-500/10">
+              <button type="button" disabled={saving} onClick={() => void remove(set.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-red-400/20 px-3 py-1.5 text-xs text-red-200 hover:bg-red-500/10 disabled:opacity-45">
                 <Trash2 className="h-3.5 w-3.5" />
                 {t.optionSets.remove}
               </button>
@@ -301,7 +322,7 @@ export function MerchantOptionSets() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent title={title} className="max-h-[90vh] max-w-2xl overflow-y-auto">
+        <DialogContent title={title} className="max-h-[90vh] max-w-2xl overflow-y-auto border-white/[0.08] bg-[#101411]/95 shadow-[0_40px_120px_rgba(0,0,0,.65)]">
           <div className="space-y-4">
             {error ? <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-100">{error}</p> : null}
             <label className="block text-sm">
@@ -314,8 +335,19 @@ export function MerchantOptionSets() {
                 <input value={draft.sku} onChange={(event) => setDraft((current) => ({ ...current, sku: event.target.value }))} className={fieldInput} />
               </label>
               <label className="block text-sm">
-                Mockup (URL)
-                <input value={draft.mockupSrc} onChange={(event) => setDraft((current) => ({ ...current, mockupSrc: event.target.value }))} className={fieldInput} />
+                Modèle du produit
+                <select
+                  value={selectedMockup?.id ?? "custom"}
+                  onChange={(event) => {
+                    const model = PRODUCT_MOCKUPS.find((item) => item.id === event.target.value);
+                    if (model) setDraft((current) => ({ ...current, mockupSrc: model.src, printX: model.x, printY: model.y, printW: model.w, printH: model.h }));
+                  }}
+                  className={fieldInput}
+                >
+                  {PRODUCT_MOCKUPS.map((model) => <option key={model.id} value={model.id}>{model.label}</option>)}
+                  <option value="custom">Image personnalisée</option>
+                </select>
+                {!selectedMockup ? <input aria-label="URL du mockup personnalisé" value={draft.mockupSrc} onChange={(event) => setDraft((current) => ({ ...current, mockupSrc: event.target.value }))} className={fieldInput} /> : null}
               </label>
             </div>
             <fieldset>
@@ -381,15 +413,15 @@ export function MerchantOptionSets() {
             </label>
             <div className="flex flex-wrap gap-4 text-sm">
               <label className="flex items-center gap-2">
-                <input type="checkbox" className="accent-[#E11D48]" checked={draft.rotateEnabled} onChange={(event) => setDraft((current) => ({ ...current, rotateEnabled: event.target.checked }))} />
+                <input type="checkbox" className="accent-[#22c55e]" checked={draft.rotateEnabled} onChange={(event) => setDraft((current) => ({ ...current, rotateEnabled: event.target.checked }))} />
                 Rotation
               </label>
               <label className="flex items-center gap-2">
-                <input type="checkbox" className="accent-[#E11D48]" checked={draft.lockLayers} onChange={(event) => setDraft((current) => ({ ...current, lockLayers: event.target.checked }))} />
+                <input type="checkbox" className="accent-[#22c55e]" checked={draft.lockLayers} onChange={(event) => setDraft((current) => ({ ...current, lockLayers: event.target.checked }))} />
                 Calques verrouillés
               </label>
               <label className="flex items-center gap-2">
-                <input type="checkbox" className="accent-[#E11D48]" checked={draft.curvedText} onChange={(event) => setDraft((current) => ({ ...current, curvedText: event.target.checked }))} />
+                <input type="checkbox" className="accent-[#22c55e]" checked={draft.curvedText} onChange={(event) => setDraft((current) => ({ ...current, curvedText: event.target.checked }))} />
                 Texte courbe
               </label>
             </div>
@@ -398,7 +430,7 @@ export function MerchantOptionSets() {
               <div className="mt-2 grid gap-2">
                 {OPTION_FIELD_TYPES.map((field) => (
                   <label key={field.id} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm">
-                    <input type="checkbox" checked={draft.fields.some((item) => item.type === field.id)} onChange={() => toggleField(field.id)} className="accent-[#E11D48]" />
+                    <input type="checkbox" checked={draft.fields.some((item) => item.type === field.id)} onChange={() => toggleField(field.id)} className="accent-[#22c55e]" />
                     {field.label}
                   </label>
                 ))}
@@ -412,7 +444,7 @@ export function MerchantOptionSets() {
                 type="checkbox"
                 checked={draft.active}
                 onChange={(event) => setDraft((current) => ({ ...current, active: event.target.checked }))}
-                className="accent-[#E11D48]"
+                className="accent-[#22c55e]"
               />
               Actif
             </label>
@@ -420,8 +452,8 @@ export function MerchantOptionSets() {
               <button type="button" onClick={() => setOpen(false)} className="h-10 rounded-xl border border-white/10 px-4 text-sm">
                 Annuler
               </button>
-              <button type="button" onClick={save} className="h-10 rounded-xl bg-[#E11D48] px-4 text-sm font-semibold">
-                Enregistrer
+              <button type="button" disabled={saving} onClick={() => void save()} className="landing-cta h-10 rounded-xl px-4 text-sm font-semibold text-[#06120a] disabled:opacity-50">
+                {saving ? "Enregistrement…" : "Enregistrer"}
               </button>
             </div>
           </div>
@@ -438,7 +470,7 @@ function FieldRules({ field, onChange }: { field: OptionFieldConfig; onChange: (
       <p className="text-sm font-medium">{fieldLabel(field.type)}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" className="accent-[#E11D48]" checked={field.required} onChange={(e) => onChange({ ...field, required: e.target.checked })} />
+          <input type="checkbox" className="accent-[#22c55e]" checked={field.required} onChange={(e) => onChange({ ...field, required: e.target.checked })} />
           Obligatoire
         </label>
         <label className="block text-xs text-white/50">
@@ -458,7 +490,7 @@ function FieldRules({ field, onChange }: { field: OptionFieldConfig; onChange: (
                   <label key={font} className="flex items-center gap-1">
                     <input
                       type="checkbox"
-                      className="accent-[#E11D48]"
+                      className="accent-[#22c55e]"
                       checked={selected}
                       onChange={() => {
                         const current = field.fonts ?? [];
@@ -486,7 +518,7 @@ function FieldRules({ field, onChange }: { field: OptionFieldConfig; onChange: (
                   <label key={format} className="flex items-center gap-1">
                     <input
                       type="checkbox"
-                      className="accent-[#E11D48]"
+                      className="accent-[#22c55e]"
                       checked={selected}
                       onChange={() => {
                         const current = field.fileTypes ?? [];

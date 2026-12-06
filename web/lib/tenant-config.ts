@@ -2,6 +2,7 @@ import { OPTION_SETS, type OptionSet } from "./mock-merchant";
 import { readStore, writeStore } from "./browser-store";
 import {
   adminSettingsSchema,
+  defaultField,
   DEFAULT_ADMIN_SETTINGS,
   DEFAULT_MERCHANT_SETTINGS,
   merchantSettingsSchema,
@@ -53,7 +54,51 @@ export function toStoredSets(sets: OptionSet[]): StoredOptionSet[] {
 }
 
 export function loadOptionSets(): StoredOptionSet[] {
-  return readStore(OPTION_SETS_KEY, toStoredSets(OPTION_SETS), parseSets);
+  const defaults = toStoredSets(OPTION_SETS);
+  const stored = readStore(OPTION_SETS_KEY, defaults, parseSets);
+  const known = new Set(stored.map((set) => set.id));
+  const legacyAreas: Record<string, number[]> = {
+    "os-hoodie": [0.28, 0.3, 0.22, 0.28],
+    "os-mug": [0.32, 0.34, 0.18, 0.2],
+    "os-tote": [0.25, 0.28, 0.3, 0.32],
+  };
+  const upgraded = stored.map((set) => {
+    const preset = defaults.find((item) => item.id === set.id);
+    if (!preset || set.mockupSrc !== "/products/tee.svg") return set;
+    const legacyArea = legacyAreas[set.id];
+    const wasPlaceholder = legacyArea?.every((value, index) => value === [set.printX, set.printY, set.printW, set.printH][index]);
+    const legacyTote = set.id === "os-tote" && set.name === "Tote bag (brouillon)";
+    let fields = set.fields;
+    let fieldTypes = set.fieldTypes;
+    if (legacyTote && fieldTypes.join(",") === "text,checkbox") {
+      fields = [defaultField("image"), ...fields];
+      fieldTypes = ["image", ...fieldTypes];
+    }
+    if (["os-hoodie", "os-tote"].includes(set.id) && !fields.some((field) => field.type === "dropdown")) {
+      const variants = preset.fields.find((field) => field.type === "dropdown");
+      if (variants) {
+        fields = [...fields, variants];
+        fieldTypes = [...fieldTypes, "dropdown"];
+      }
+    }
+    if (set.id === "os-mug") {
+      const variantPreset = preset.fields.find((field) => field.type === "dropdown");
+      fields = fields.map((field) =>
+        field.type === "dropdown" && field.choices?.map((choice) => choice.label).join(",") === "Coupe classique,Oversize,Ajusté" && variantPreset?.type === "dropdown"
+          ? { ...field, choices: variantPreset.choices }
+          : field,
+      );
+    }
+    return {
+      ...set,
+      ...(legacyTote ? { name: "Tote bag personnalisé", active: true } : {}),
+      fieldTypes,
+      fields,
+      mockupSrc: preset.mockupSrc,
+      ...(wasPlaceholder ? { printX: preset.printX, printY: preset.printY, printW: preset.printW, printH: preset.printH } : {}),
+    };
+  });
+  return [...upgraded, ...defaults.filter((set) => !known.has(set.id))];
 }
 
 export function saveOptionSets(sets: StoredOptionSet[]) {

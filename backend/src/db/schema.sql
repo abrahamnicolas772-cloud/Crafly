@@ -8,6 +8,14 @@ CREATE TABLE IF NOT EXISTS tenants (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS tenant_configs (
+  tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  config_key TEXT NOT NULL CHECK (config_key IN ('merchant_settings', 'option_sets')),
+  value JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (tenant_id, config_key)
+);
+
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
@@ -53,12 +61,15 @@ CREATE TABLE IF NOT EXISTS orders (
   status TEXT NOT NULL DEFAULT 'received'
     CHECK (status IN ('received', 'customizing', 'ready', 'sent_to_workshop', 'fulfilled', 'error')),
   customer_email TEXT,
+  marketplace_status TEXT,
   line_items JSONB NOT NULL DEFAULT '[]'::jsonb,
   raw_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
   placed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (tenant_id, platform, external_order_id)
 );
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS marketplace_status TEXT;
 
 CREATE TABLE IF NOT EXISTS customizations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -110,8 +121,11 @@ CREATE TABLE IF NOT EXISTS channel_connections (
   status TEXT NOT NULL DEFAULT 'pending',
   credentials JSONB NOT NULL DEFAULT '{}'::jsonb,
   connected_at TIMESTAMPTZ,
+    last_synced_at TIMESTAMPTZ,
   UNIQUE (tenant_id, channel)
 );
+
+  ALTER TABLE channel_connections ADD COLUMN IF NOT EXISTS last_synced_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

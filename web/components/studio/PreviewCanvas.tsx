@@ -18,7 +18,7 @@ import { boxToLayer, layerWorldBox, snapLayer, type Guide } from "@/components/s
 import { fontFamily, STUDIO_PRODUCT_SRC, VIEW_ZOOM_MAX, VIEW_ZOOM_MIN, type StudioLayer, type StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { Maximize2, Redo2, RotateCcw, Undo2, ZoomIn, ZoomOut } from "lucide-react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type MutableRefObject } from "react";
 
 type Props = {
   state: StudioState;
@@ -29,6 +29,7 @@ type Props = {
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
+  snapshotRef: MutableRefObject<(() => string | null) | null>;
 };
 
 type Handle = "nw" | "ne" | "sw" | "se" | "rot";
@@ -42,7 +43,7 @@ type DragMode =
 
 const HANDLE = 8;
 
-export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo, onRedo, canUndo, canRedo }: Props) {
+export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo, onRedo, canUndo, canRedo, snapshotRef }: Props) {
   const t = useAppCopy();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const productRef = useRef<HTMLImageElement | null>(null);
@@ -58,6 +59,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
   stateRef.current = state;
   const configRef = useRef(config);
   configRef.current = config;
+  const exportModeRef = useRef(false);
 
   const ensureSize = useCallback((ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => {
     const dpr = window.devicePixelRatio || 1;
@@ -125,10 +127,10 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
       ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
     }
     const zone = product ? printBox(product, cfg.optionSet) : null;
-    if (zone) {
+    if (zone && !exportModeRef.current) {
       ctx.save();
       ctx.setLineDash([8, 6]);
-      ctx.strokeStyle = current.selectedIds.length ? "rgba(255,255,255,0.35)" : "rgba(225,29,72,0.7)";
+      ctx.strokeStyle = current.selectedIds.length ? "rgba(255,255,255,0.35)" : "rgba(34,197,94,0.7)";
       ctx.lineWidth = 2;
       ctx.strokeRect(zone.x, zone.y, zone.w, zone.h);
       ctx.restore();
@@ -195,9 +197,9 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
         }
         ctx.restore();
 
-        if (selected || overflow) {
+        if (!exportModeRef.current && (selected || overflow)) {
           ctx.save();
-          ctx.strokeStyle = overflow ? "#F59E0B" : "#E11D48";
+          ctx.strokeStyle = overflow ? "#F59E0B" : "#22c55e";
           ctx.lineWidth = 2;
           ctx.strokeRect(box.x, box.y, box.w, box.h);
           if (selected && !layer.locked && !cfg.optionSet.lockLayers) {
@@ -224,7 +226,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
             }
             ctx.beginPath();
             ctx.arc(box.x + box.w / 2, box.y + box.h / 2, 3, 0, Math.PI * 2);
-            ctx.fillStyle = "#E11D48";
+            ctx.fillStyle = "#22c55e";
             ctx.fill();
           }
           ctx.restore();
@@ -232,7 +234,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
       }
     }
 
-    for (const guide of guidesRef.current) {
+    for (const guide of exportModeRef.current ? [] : guidesRef.current) {
       ctx.save();
       ctx.strokeStyle = "rgba(56,189,248,0.85)";
       ctx.setLineDash([5, 4]);
@@ -249,18 +251,18 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
     }
 
     const drag = dragRef.current;
-    if (drag.type === "marquee") {
+    if (!exportModeRef.current && drag.type === "marquee") {
       const x = Math.min(drag.x, drag.cx);
       const y = Math.min(drag.y, drag.cy);
       ctx.save();
-      ctx.strokeStyle = "rgba(225,29,72,0.8)";
-      ctx.fillStyle = "rgba(225,29,72,0.12)";
+      ctx.strokeStyle = "rgba(34,197,94,0.8)";
+      ctx.fillStyle = "rgba(34,197,94,0.12)";
       ctx.strokeRect(x, y, Math.abs(drag.cx - drag.x), Math.abs(drag.cy - drag.y));
       ctx.fillRect(x, y, Math.abs(drag.cx - drag.x), Math.abs(drag.cy - drag.y));
       ctx.restore();
     }
 
-    if (cfg.settings.watermarkPreview) {
+    if (!exportModeRef.current && cfg.settings.watermarkPreview) {
       ctx.save();
       ctx.translate(CANVAS_W * 0.72, CANVAS_H * 0.82);
       ctx.rotate(-0.4);
@@ -271,6 +273,41 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
     }
     ctx.restore();
   }, [ensureSize, t.studio.preview]);
+
+  const captureSnapshot = useCallback(() => {
+    const source = canvasRef.current;
+    if (!source) return null;
+    const previousState = stateRef.current;
+    const previousGuides = guidesRef.current;
+    const previousConfig = configRef.current;
+    try {
+      stateRef.current = { ...previousState, selectedIds: [] };
+      guidesRef.current = [];
+      configRef.current = { ...previousConfig, settings: { ...previousConfig.settings, watermarkPreview: false } };
+      exportModeRef.current = true;
+      draw();
+      const preview = document.createElement("canvas");
+      preview.width = 360;
+      preview.height = 440;
+      const context = preview.getContext("2d");
+      return context ? (context.drawImage(source, 0, 0, preview.width, preview.height), preview.toDataURL("image/jpeg", 0.55)) : null;
+    } catch {
+      return null;
+    } finally {
+      stateRef.current = previousState;
+      guidesRef.current = previousGuides;
+      configRef.current = previousConfig;
+      exportModeRef.current = false;
+      draw();
+    }
+  }, [draw]);
+
+  useEffect(() => {
+    snapshotRef.current = captureSnapshot;
+    return () => {
+      snapshotRef.current = null;
+    };
+  }, [captureSnapshot, snapshotRef]);
 
   useEffect(() => {
     const img = new Image();
@@ -611,16 +648,16 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
     return !containsRect(zone, layerWorldBox(zone, layer), 2);
   });
 
-  const toolBtn = "grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] disabled:opacity-35";
+  const toolBtn = "grid h-9 w-9 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.025] text-white/65 transition hover:border-[#22c55e]/30 hover:bg-[#22c55e]/[0.06] hover:text-white disabled:opacity-30";
 
   return (
-    <section className="flex min-w-0 flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.studio.preview}</p>
-          <h2 className="text-lg font-semibold">{config.optionSet.name}</h2>
+    <section className="flex min-w-0 flex-col gap-2 xl:min-h-0 xl:flex-1 xl:justify-center">
+      <div className="flex min-h-10 items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-[#4ade80] shadow-[0_0_12px_rgba(74,222,128,.55)]" />
+          <p className="text-xs font-medium text-white/65">{t.studio.preview}</p>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-1">
           <button type="button" className={toolBtn} onClick={onUndo} disabled={!canUndo} aria-label={t.studio.undo}>
             <Undo2 className="h-4 w-4" />
           </button>
@@ -644,7 +681,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
           <button
             type="button"
             onClick={() => onChange((current) => ({ ...current, zoom: 1 }))}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm"
+            className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.025] px-2.5 text-xs text-white/65 transition hover:bg-white/[0.06]"
             aria-label={t.studio.resetZoom}
           >
             <RotateCcw className="h-4 w-4" />
@@ -655,13 +692,14 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
       <div
         role="application"
         aria-label={t.studio.canvasAria}
-        className="overflow-hidden rounded-2xl border border-white/[0.08] bg-black/40 shadow-[0_30px_80px_rgba(0,0,0,0.45)]"
+        className="relative isolate mx-auto grid aspect-square w-full max-w-full place-items-center overflow-hidden rounded-2xl border border-white/[0.07] bg-[radial-gradient(ellipse_at_50%_48%,#1a211d_0%,#101411_62%,#0c0f0d_100%)] shadow-[0_28px_70px_rgba(0,0,0,0.32)] before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(rgba(255,255,255,.028)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.028)_1px,transparent_1px)] before:bg-[size:36px_36px] before:opacity-40 xl:flex-1 xl:shrink"
+        style={{ width: "min(100%, calc(100dvh - 190px))" }}
       >
         <canvas
           ref={canvasRef}
           width={CANVAS_W}
           height={CANVAS_H}
-          className="block h-auto w-full max-h-[min(72vh,820px)] cursor-grab touch-none active:cursor-grabbing"
+          className="relative z-10 mx-auto block h-full min-h-0 w-auto min-w-0 max-h-full max-w-full cursor-grab touch-none active:cursor-grabbing"
           onMouseDown={(event) => startDrag(event)}
           onMouseMove={(event) => {
             if (event.buttons === 1) moveDrag(event.clientX, event.clientY, event.shiftKey);
@@ -671,7 +709,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
         />
       </div>
       {overflow ? <p className="text-center text-xs text-amber-200">{t.studio.overflowWarn}</p> : null}
-      <p className="text-center text-xs text-white/40">{t.studio.dragHint}</p>
+      <p className="hidden text-center text-xs text-white/40 sm:block">{t.studio.dragHint}</p>
     </section>
   );
 }

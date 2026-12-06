@@ -1,8 +1,6 @@
 "use client";
 
 import { FadeIn } from "@/components/landing/motion";
-import { useLandingCopy } from "@/components/landing/LandingLocale";
-import { SectionWash } from "@/components/landing/SectionWash";
 
 const brands = [
   { name: "Shopify", src: "/logos/shopify.svg" },
@@ -11,18 +9,15 @@ const brands = [
 ];
 
 export function TrustBar() {
-  const t = useLandingCopy();
   return (
-    <section className="relative overflow-hidden py-16">
-      <SectionWash intensity={0.16} />
-      <FadeIn className="relative mx-auto max-w-[1120px] px-5 text-center">
-        <p className="mb-12 text-[15px] text-white/45">{t.trust}</p>
-        <div className="flex flex-wrap items-center justify-center gap-x-16 gap-y-10 sm:gap-x-28">
+    <section id="canaux" className="relative z-10 -mt-5 overflow-hidden border-y border-white/[0.07] bg-[#080a09]/95 py-5 backdrop-blur-xl">
+      <FadeIn className="relative mx-auto max-w-[1000px] px-5 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 sm:gap-x-16">
           {brands.map((brand) => (
-            <div key={brand.name} className="flex items-center gap-5 text-white/80">
+            <div key={brand.name} className="flex items-center gap-3 text-white/55">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={brand.src} alt="" className="h-16 w-16 invert sm:h-20 sm:w-20" />
-              <span className="text-2xl font-medium tracking-tight sm:text-3xl">{brand.name}</span>
+              <img src={brand.src} alt="" className="h-6 w-6 invert opacity-65 sm:h-7 sm:w-7" />
+              <span className="text-sm font-medium tracking-tight text-white/50 sm:text-base">{brand.name}</span>
             </div>
           ))}
         </div>

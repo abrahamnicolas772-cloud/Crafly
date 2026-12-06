@@ -15,9 +15,9 @@ const TONE: Record<
   { accent: string; glow: string; badgeClass: string }
 > = {
   merchant: {
-    accent: "#E11D48",
-    glow: "rgba(225,29,72,0.14)",
-    badgeClass: "border-[#E11D48]/30 bg-[#E11D48]/15 text-rose-100",
+    accent: "#20a464",
+    glow: "rgba(34,197,94,0.12)",
+    badgeClass: "border-[#22c55e]/25 bg-[#22c55e]/10 text-[#86efac]",
   },
   admin: {
     accent: "#B45309",
@@ -37,12 +37,14 @@ export function DashFrame({
   sidebar,
   title,
   children,
+  lightContent = false,
 }: {
   user: SessionUser;
   tone: DashTone;
   sidebar: (args: { open: boolean; onClose: () => void }) => ReactNode;
   title: string;
   children: ReactNode;
+  lightContent?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const t = TONE[tone];
@@ -50,7 +52,7 @@ export function DashFrame({
   const badge = tone === "admin" ? copy.dash.admin : tone === "merchant" ? copy.dash.merchant : copy.dash.client;
 
   return (
-    <div className="relative flex min-h-screen bg-[#08080a] text-white">
+    <div className={cn("relative flex min-h-screen", lightContent ? "bg-[#f2f5f1] text-[#18251d]" : "bg-[#08080a] text-white")}>
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-72"
@@ -58,10 +60,10 @@ export function DashFrame({
       />
       {sidebar({ open, onClose: () => setOpen(false) })}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-white/[0.06] bg-[#08080a]/80 px-4 backdrop-blur-xl md:px-6">
+        <header className={cn("sticky top-0 z-20 flex h-14 items-center gap-3 border-b px-4 backdrop-blur-xl md:px-6", lightContent ? "border-[#dfe7e0] bg-white/90" : "border-white/[0.06] bg-[#08080a]/80")}>
           <button
             type="button"
-            className="rounded-lg border border-white/10 p-2 md:hidden"
+            className={cn("rounded-lg border p-2 md:hidden", lightContent ? "border-[#d7e0d8] text-[#26352b]" : "border-white/10")}
             onClick={() => setOpen(true)}
             aria-label={copy.dash.openMenu}
           >
@@ -69,18 +71,18 @@ export function DashFrame({
           </button>
           <p className="font-poppins hidden text-sm font-semibold tracking-tight md:block">{title}</p>
           <label className="relative ml-auto hidden min-w-0 max-w-xs flex-1 md:block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/35" />
+            <Search className={cn("pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2", lightContent ? "text-[#88958a]" : "text-white/35")} />
             <input
               type="search"
               placeholder={copy.dash.search}
-              className="h-9 w-full rounded-lg border border-white/[0.08] bg-white/[0.04] pl-9 pr-3 text-[13px] outline-none placeholder:text-white/30 focus:border-white/20"
+              className={cn("h-9 w-full rounded-lg border pl-9 pr-3 text-[13px] outline-none", lightContent ? "border-[#dfe7e0] bg-[#f7f9f7] placeholder:text-[#98a39a] focus:border-[#16834c]" : "border-white/[0.08] bg-white/[0.04] placeholder:text-white/30 focus:border-white/20")}
             />
           </label>
           <span className={cn("rounded-full border px-2 py-0.5 text-[10px] font-bold tracking-wide", t.badgeClass)}>
             {badge}
           </span>
-          <LanguageToggle />
-          <button type="button" className="relative rounded-lg border border-white/10 p-2 text-white/60" aria-label={copy.dash.notifications}>
+          <div className={lightContent ? "[&_label]:text-[#56665a]" : ""}><LanguageToggle /></div>
+          <button type="button" className={cn("relative rounded-lg border p-2", lightContent ? "border-[#dfe7e0] text-[#56665a]" : "border-white/10 text-white/60")} aria-label={copy.dash.notifications}>
             <Bell className="h-4 w-4" />
             <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full" style={{ background: t.accent }} />
           </button>
@@ -88,11 +90,11 @@ export function DashFrame({
             <ProfileAvatar email={user.email} name={user.name} role={user.role} size={32} />
             <div className="hidden min-w-0 sm:block">
               <p className="truncate text-[13px] font-medium leading-none">{user.name}</p>
-              <p className="mt-1 truncate text-[11px] text-white/40">{user.email}</p>
+              <p className={cn("mt-1 truncate text-[11px]", lightContent ? "text-[#78847a]" : "text-white/40")}>{user.email}</p>
             </div>
           </div>
         </header>
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        <main className={cn("flex-1 p-4 md:p-7", lightContent ? "bg-[#f2f5f1]" : "")}>{children}</main>
       </div>
     </div>
   );

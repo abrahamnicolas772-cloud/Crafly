@@ -1,49 +1,207 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { Check, ExternalLink, LoaderCircle, PlugZap, RefreshCw, Store, Unplug } from "lucide-react";
 import { useAppCopy } from "@/components/landing/LandingLocale";
-import { CHANNELS } from "@/lib/mock-merchant";
-import { Cable } from "lucide-react";
+import { disconnectChannelAction, getChannelConnectionsAction, startShopifyConnectionAction, startTikTokShopConnectionAction, startWalmartConnectionAction, syncChannelOrdersAction } from "@/lib/integration-actions";
 import { MerchantToast, useMerchantToast } from "./MerchantToast";
 
+type Connection = { id: "shopify" | "tiktok" | "walmart"; status: string; connectedAt: string | null; lastSyncedAt: string | null; shop: string | null };
+
 export function MerchantIntegrations() {
-  const { message, toast } = useMerchantToast();
   const t = useAppCopy();
+  const { message, toast } = useMerchantToast();
+  const [connections, setConnections] = useState<Connection[]>([]);
+  const [shop, setShop] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      const result = await getChannelConnectionsAction();
+      if (result.error) setError(result.error);
+      else {
+        setError(null);
+        setConnections(result.data?.data ?? []);
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Impossible de rafraîchir les intégrations.");
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  useEffect(() => {
+    void refresh();
+    const params = new URLSearchParams(window.location.search);
+    const connectedParam = params.get("connected");
+    if (connectedParam === "shopify") toast(t.merchantIntegrations.connectedWithImport(Number(params.get("imported")) || 0));
+    if (connectedParam === "tiktok") toast(t.merchantIntegrations.connectedWithImport(Number(params.get("imported")) || 0));
+    if (connectedParam === "walmart") toast("Boutique Walmart connectée. Vous pouvez synchroniser les commandes.");
+    if (params.get("error")) setError(params.get("error")?.endsWith("_denied") ? "La connexion a été annulée." : params.get("error"));
+  // A callback URL is only consumed once when the page is opened.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function connect(channel: "shopify" | "tiktok" | "walmart") {
+    setError(null);
+    setLoading(true);
+    try {
+      const result = channel === "shopify"
+        ? await startShopifyConnectionAction(shop)
+        : channel === "tiktok"
+          ? await startTikTokShopConnectionAction()
+          : await startWalmartConnectionAction();
+      if (result.error) setError(result.error);
+      else if (result.data?.url) window.location.assign(result.data.url);
+      else setError(`${channel === "shopify" ? "Shopify" : "TikTok Shop"} n’a pas renvoyé son URL de connexion.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Impossible de démarrer la connexion.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function disconnect(channel: "shopify" | "tiktok" | "walmart") {
+    setError(null);
+    setLoading(true);
+    try {
+      const result = await disconnectChannelAction(channel);
+      if (result.error) setError(result.error);
+      else {
+        toast(channel === "shopify" ? "Boutique Shopify déconnectée" : channel === "tiktok" ? "TikTok Shop déconnecté" : "Boutique Walmart déconnectée");
+        await refresh();
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Impossible de déconnecter cette boutique.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function syncOrders(channel: "shopify" | "tiktok" | "walmart") {
+    setError(null);
+    setLoading(true);
+    try {
+      const result = await syncChannelOrdersAction(channel);
+      if (result.error) setError(result.error);
+      else {
+        const name = channel === "shopify" ? "Shopify" : channel === "tiktok" ? "TikTok Shop" : "Walmart";
+        toast(`${result.data?.data.syncedOrders ?? 0} commande(s) ${name} synchronisée(s)`);
+        await refresh();
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "La synchronisation des commandes a échoué.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const shopify = connections.find((connection) => connection.id === "shopify");
+  const tiktok = connections.find((connection) => connection.id === "tiktok");
+  const walmart = connections.find((connection) => connection.id === "walmart");
+  const shopifyConnected = shopify?.status === "connected";
+  const tiktokConnected = tiktok?.status === "connected";
+  const walmartConnected = walmart?.status === "connected";
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{t.merchantIntegrations.kicker}</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">{t.merchantIntegrations.title}</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4ade80]">Canaux de vente</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight">Intégrations</h1>
+          <p className="mt-2 max-w-2xl text-sm text-white/55">Reliez votre boutique pour recevoir les commandes personnalisées directement dans Crafly.</p>
+        </div>
+        <button type="button" disabled={refreshing || loading} onClick={() => void refresh()} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/[0.09] bg-white/[0.025] px-3.5 text-xs font-medium text-white/65 transition hover:border-[#4ade80]/25 hover:text-white disabled:cursor-wait disabled:opacity-50">
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} /> Actualiser
+        </button>
       </div>
+      {error ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.07] px-4 py-3 text-sm text-rose-200">{error}</p> : null}
       <div className="grid gap-4 md:grid-cols-3">
-        {CHANNELS.map((channel) => (
-          <article key={channel.id} className="rounded-2xl border border-white/[0.10] bg-white/[0.045] p-5 backdrop-blur-xl">
+        {[
+          { id: "shopify", name: "Shopify", ready: true, detail: "Import automatique des commandes et des personnalisations." },
+          { id: "tiktok", name: "TikTok Shop", ready: true, detail: "Commandes et personnalisations synchronisées depuis votre boutique TikTok Shop." },
+          { id: "walmart", name: "Walmart", ready: true, detail: "Connectez votre compte vendeur pour importer les commandes." },
+        ].map((channel) => (
+          <article key={channel.id} className="rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.14)] transition hover:border-[#22c55e]/20">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#E11D48]/15 text-[#E11D48]">
-                  <Cable className="h-4 w-4" />
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#22c55e]/10 text-[#4ade80]">
+                  <Store className="h-4 w-4" />
                 </span>
                 <h2 className="text-lg font-semibold">{channel.name}</h2>
               </div>
               <span
                 className={
-                  channel.connected
+                  (channel.id === "shopify" && shopifyConnected) || (channel.id === "tiktok" && tiktokConnected) || (channel.id === "walmart" && walmartConnected)
                     ? "rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-xs text-emerald-100"
                     : "rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-white/55"
                 }
               >
-                {channel.connected ? t.merchantDash.connected : t.merchantDash.disconnected}
+                {channel.id === "shopify" ? shopifyConnected ? "Connecté" : "Non connecté" : channel.id === "tiktok" ? tiktokConnected ? "Connecté" : "Non connecté" : walmartConnected ? "Connecté" : "Non connecté"}
               </span>
             </div>
-            <p className="mt-6 text-sm text-white/55">{t.merchantIntegrations.orders}</p>
-            <p className="mt-1 text-3xl font-semibold">{channel.orders}</p>
-            <button
-              type="button"
-              onClick={() => toast(t.merchantIntegrations.soon)}
-              className="mt-6 h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] text-sm font-medium hover:bg-white/[0.08]"
-            >
-              {t.merchantIntegrations.connect}
-            </button>
+            <p className="mt-5 min-h-10 text-sm leading-5 text-white/55">{channel.detail}</p>
+            {channel.id === "shopify" ? (
+              shopifyConnected ? (
+                <div className="mt-5 space-y-3">
+                  <p className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 text-sm text-white/75"><Check className="h-4 w-4 text-[#4ade80]" />{shopify?.shop}</p>
+                  <p className="text-xs text-white/45">Dernière synchronisation : {shopify?.lastSyncedAt ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(shopify.lastSyncedAt)) : "Aucune"}</p>
+                  <button type="button" disabled={loading} onClick={() => void syncOrders("shopify")} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#22c55e]/20 bg-[#22c55e]/[0.06] text-sm font-medium text-[#a7f3c1] transition hover:bg-[#22c55e]/[0.12] disabled:opacity-50">
+                    {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Synchroniser les commandes
+                  </button>
+                  <button type="button" disabled={loading} onClick={() => disconnect("shopify")} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/10 text-sm text-white/75 transition hover:border-rose-400/30 hover:text-rose-200 disabled:opacity-50">
+                    {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Unplug className="h-4 w-4" />} Déconnecter
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-5 space-y-2.5">
+                  <label className="block text-xs text-white/50" htmlFor="shopify-domain">Domaine de la boutique</label>
+                  <input id="shopify-domain" value={shop} onChange={(event) => setShop(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void connect("shopify"); }} placeholder="ma-boutique.myshopify.com" className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none transition placeholder:text-white/25 focus:border-[#22c55e]/45" />
+                  <button type="button" disabled={loading || !shop.trim()} onClick={() => void connect("shopify")} className="landing-cta inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-[#06120a] disabled:cursor-not-allowed disabled:opacity-50">
+                    {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <><PlugZap className="h-4 w-4" /> Connecter Shopify <ExternalLink className="h-3.5 w-3.5" /></>}
+                  </button>
+                </div>
+              )
+            ) : channel.id === "tiktok" ? (
+              tiktokConnected ? (
+                <div className="mt-5 space-y-3">
+                  <p className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 text-sm text-white/75"><Check className="h-4 w-4 text-[#4ade80]" />{tiktok?.shop}</p>
+                  <p className="text-xs text-white/45">Dernière synchronisation : {tiktok?.lastSyncedAt ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(tiktok.lastSyncedAt)) : "Aucune"}</p>
+                  <button type="button" disabled={loading} onClick={() => void syncOrders("tiktok")} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#22c55e]/20 bg-[#22c55e]/[0.06] text-sm font-medium text-[#a7f3c1] transition hover:bg-[#22c55e]/[0.12] disabled:opacity-50">
+                    {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Synchroniser les commandes
+                  </button>
+                  <button type="button" disabled={loading} onClick={() => disconnect("tiktok")} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/10 text-sm text-white/75 transition hover:border-rose-400/30 hover:text-rose-200 disabled:opacity-50">
+                    {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Unplug className="h-4 w-4" />} Déconnecter
+                  </button>
+                </div>
+              ) : (
+                <button type="button" disabled={loading} onClick={() => void connect("tiktok")} className="landing-cta mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-[#06120a] disabled:opacity-50">
+                  {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <><PlugZap className="h-4 w-4" /> Connecter TikTok Shop <ExternalLink className="h-3.5 w-3.5" /></>}
+                </button>
+              )
+            ) : channel.id === "walmart" ? (
+              walmartConnected ? (
+                <div className="mt-5 space-y-3">
+                  <p className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 text-sm text-white/75"><Check className="h-4 w-4 text-[#4ade80]" />{walmart?.shop}</p>
+                  <p className="text-xs text-white/45">Dernière synchronisation : {walmart?.lastSyncedAt ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(walmart.lastSyncedAt)) : "Aucune"}</p>
+                  <button type="button" disabled={loading} onClick={() => void syncOrders("walmart")} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#22c55e]/20 bg-[#22c55e]/[0.06] text-sm font-medium text-[#a7f3c1] transition hover:bg-[#22c55e]/[0.12] disabled:opacity-50">
+                    {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Synchroniser les commandes
+                  </button>
+                  <button type="button" disabled={loading} onClick={() => void disconnect("walmart")} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/10 text-sm text-white/75 transition hover:border-rose-400/30 hover:text-rose-200 disabled:opacity-50">
+                    {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Unplug className="h-4 w-4" />} Déconnecter
+                  </button>
+                </div>
+              ) : (
+                <button type="button" disabled={loading} onClick={() => void connect("walmart")} className="landing-cta mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-[#06120a] disabled:opacity-50">
+                  {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <><PlugZap className="h-4 w-4" /> Connecter Walmart <ExternalLink className="h-3.5 w-3.5" /></>}
+                </button>
+              )
+            ) : (
+              <button type="button" disabled className="mt-5 h-10 w-full cursor-not-allowed rounded-xl border border-white/[0.07] bg-white/[0.025] text-sm text-white/35">Disponible prochainement</button>
+            )}
           </article>
         ))}
       </div>

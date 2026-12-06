@@ -119,7 +119,7 @@ export const INITIAL_STUDIO: StudioState = {
   optionId: "classic",
   choiceIndex: 0,
   extraPrint: false,
-  color: "#E11D48",
+  color: "#22c55e",
   fontId: "script",
   customFontId: null,
   textX: 0.5,

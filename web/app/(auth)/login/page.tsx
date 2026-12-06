@@ -11,6 +11,7 @@ function LoginInner() {
   const from = useSearchParams().get("from") ?? undefined;
   return (
     <AuthPanel
+      variant="login"
       kicker={t.auth.loginKicker}
       title={t.auth.loginTitle}
       asideLead={t.auth.loginLeadAside}

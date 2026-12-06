@@ -1,6 +1,5 @@
-import { OPTION_SETS } from "@/lib/mock-merchant";
-import type { MerchantSettingsData, OptionFieldConfig, StoredOptionSet } from "@/lib/settings-schema";
-import { loadMerchantSettings, loadOptionSets } from "@/lib/tenant-config";
+import { OPTION_SETS, type OptionSet } from "@/lib/mock-merchant";
+import { DEFAULT_MERCHANT_SETTINGS, optionSetSchema, type MerchantSettingsData, type OptionFieldConfig, type StoredOptionSet } from "@/lib/settings-schema";
 import { STUDIO_BASE_PRICE, STUDIO_EXTRA_PRINT, STUDIO_FONTS, STUDIO_OPTIONS, type StudioFontId, type StudioState } from "./types";
 
 export type StudioConfig = {
@@ -12,11 +11,13 @@ export function fieldOf(config: StudioConfig, type: OptionFieldConfig["type"]): 
   return config.optionSet.fields.find((field) => field.type === type);
 }
 
-export function loadStudioConfig(setId?: string | null): StudioConfig {
-  const settings = loadMerchantSettings();
-  const sets = loadOptionSets();
-  const optionSet = sets.find((item) => item.id === setId && item.active) ?? sets.find((item) => item.active) ?? sets[0] ?? OPTION_SETS[0];
+export function createStudioConfig(settings: MerchantSettingsData, sets: OptionSet[], setId?: string | null): StudioConfig {
+  const optionSet = sets.find((item) => item.id === setId) ?? sets.find((item) => item.active) ?? sets[0] ?? OPTION_SETS[0];
   return { settings, optionSet };
+}
+
+export function loadStudioConfig(setId?: string | null): StudioConfig {
+  return createStudioConfig(DEFAULT_MERCHANT_SETTINGS, OPTION_SETS.map((set) => optionSetSchema.parse(set)), setId);
 }
 
 export function allowedFonts(config: StudioConfig): StudioFontId[] {
