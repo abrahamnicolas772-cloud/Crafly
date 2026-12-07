@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "start": "tsx src/index.ts",
-    "migrate": "tsx src/db/migrate.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "migrate": "node dist/db/migrate.js",
     "seed": "tsx src/db/seed.ts",
     "test": "tsx --test src/channels/shopify/parse-order.test.ts",
     "test:webhook": "tsx --test src/channels/shopify/webhook.http.test.ts"
