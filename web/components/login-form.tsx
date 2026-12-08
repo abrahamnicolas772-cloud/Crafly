@@ -40,7 +40,6 @@ export function LoginForm({ from }: { from?: string }) {
           type="email"
           autoComplete="email"
           required
-          defaultValue="demo@hub.local"
           placeholder={t.auth.email}
           className={fieldClass}
         />
@@ -60,7 +59,6 @@ export function LoginForm({ from }: { from?: string }) {
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
-            defaultValue="demo12345"
             placeholder={t.auth.password}
             className={`${fieldClass} pr-11`}
           />
@@ -77,9 +75,9 @@ export function LoginForm({ from }: { from?: string }) {
 
       {state.error ? (
         <p className="text-center text-sm text-[#fb7185]">{state.error}</p>
-      ) : (
+      ) : process.env.NODE_ENV !== "production" ? (
         <p className="whitespace-pre-line text-center text-[11px] leading-relaxed text-white/40">{t.auth.demo}</p>
-      )}
+      ) : null}
 
       <Submit />
 

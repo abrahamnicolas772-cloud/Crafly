@@ -3,7 +3,6 @@
 import { DashPageHeading } from "@/components/dash/DashFrame";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { ProfileAvatar } from "@/components/profile/ProfileAvatar";
-import { CLIENT_PROFILE } from "@/lib/mock-client";
 import type { SessionUser } from "@/lib/mock-auth";
 
 export function ClientSettings({ user }: { user: SessionUser }) {
@@ -22,7 +21,7 @@ export function ClientSettings({ user }: { user: SessionUser }) {
         <dl className="mt-6 grid gap-4 sm:grid-cols-2">
           <div>
             <dt className="text-[11px] uppercase tracking-wide text-white/40">{t.clientAccount.plan}</dt>
-            <dd className="mt-1 text-sm">{CLIENT_PROFILE.plan}</dd>
+            <dd className="mt-1 text-sm">{user.studioPlan ?? t.clientAccount.noPlan}</dd>
           </div>
           <div>
             <dt className="text-[11px] uppercase tracking-wide text-white/40">{t.clientAccount.role}</dt>

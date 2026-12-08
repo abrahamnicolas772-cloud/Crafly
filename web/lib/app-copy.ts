@@ -204,6 +204,8 @@ const copy = {
       recent: "Créations récentes",
       myOrders: "Mes commandes",
       seeAll: "Voir tout",
+      noCreations: "Vos créations apparaîtront ici lorsque vous en aurez enregistré dans le Studio.",
+      noOrders: "Aucune commande n’est encore associée à ce compte.",
     },
     clientOrders: {
       kicker: "Client",
@@ -213,6 +215,7 @@ const copy = {
       date: "Date",
       status: "Statut",
       total: "Total",
+      empty: "Aucune commande n’est encore associée à ce compte.",
     },
     clientAccount: {
       kicker: "Client",
@@ -220,6 +223,7 @@ const copy = {
       plan: "Plan",
       role: "Rôle",
       roleValue: "Client",
+      noPlan: "Aucun forfait Studio actif",
     },
     clientStatus: {
       ready: "Prêt",
@@ -402,7 +406,7 @@ const copy = {
       newPassword: "Nouveau mot de passe",
       confirmPassword: "Confirmer le mot de passe",
       demo:
-        "Boutique API : demo@hub.local / demo12345\nDémo locale : client@test.local / Client123!\nAdmin : admin1@hub.local / Admin123!",
+        "Démo marchand locale : client@test.local / Client123!\nDémo client locale : acheteur@test.local / Acheteur123!\nAdmin local : admin1@hub.local / Admin123!",
     },
     studio: {
       loading: "Chargement du Studio…",
@@ -865,6 +869,8 @@ const copy = {
       recent: "Recent creations",
       myOrders: "My orders",
       seeAll: "See all",
+      noCreations: "Your saved Studio creations will appear here.",
+      noOrders: "No orders are linked to this account yet.",
     },
     clientOrders: {
       kicker: "Client",
@@ -874,6 +880,7 @@ const copy = {
       date: "Date",
       status: "Status",
       total: "Total",
+      empty: "No orders are linked to this account yet.",
     },
     clientAccount: {
       kicker: "Client",
@@ -881,6 +888,7 @@ const copy = {
       plan: "Plan",
       role: "Role",
       roleValue: "Client",
+      noPlan: "No active Studio plan",
     },
     clientStatus: {
       ready: "Ready",
@@ -1063,7 +1071,7 @@ const copy = {
       newPassword: "New password",
       confirmPassword: "Confirm password",
       demo:
-        "API merchant: demo@hub.local / demo12345\nLocal demo: client@test.local / Client123!\nAdmin: admin1@hub.local / Admin123!",
+        "Local merchant demo: client@test.local / Client123!\nLocal customer demo: acheteur@test.local / Acheteur123!\nLocal admin: admin1@hub.local / Admin123!",
     },
     studio: {
       loading: "Loading Studio…",
