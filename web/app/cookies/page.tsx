@@ -23,7 +23,7 @@ function CookiesContent() {
         }}
       />
       <div className="relative mx-auto max-w-[720px] px-5 py-8">
-        <Link href="/" className="inline-flex items-center" aria-label="Crafly">
+        <Link href="/" className="inline-flex items-center" aria-label="CustomifyPro">
           <BrandLogo heightClass="h-8" />
         </Link>
         <h1 className="font-poppins mt-12 text-[2rem] font-bold tracking-tight">{t.cookies.pageTitle}</h1>

@@ -15,12 +15,12 @@ const geist = localFont({
 export async function generateMetadata(): Promise<Metadata> {
   const locale = parseLandingLocale(cookies().get(LANDING_LOCALE_KEY)?.value) ?? "fr";
   return {
-    title: "Crafly",
+    title: "CustomifyPro",
     description:
       locale === "en"
         ? "Product personalization for Shopify, TikTok Shop and Walmart."
         : "Personnalisation produit pour Shopify, TikTok Shop et Walmart.",
-    icons: { icon: "/brand/crafly-icon.png" },
+    icons: { icon: "/brand/customifypro-icon.svg" },
   };
 }
 

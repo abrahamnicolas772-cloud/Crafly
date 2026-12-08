@@ -203,8 +203,8 @@ export const DEFAULT_MERCHANT_SETTINGS: MerchantSettingsData = {
   minFontPx: 18,
   quotaAlertPercent: 80,
   team: [{ id: "tm-owner", name: "Boutique Test", email: "client@test.local", role: "owner" }],
-  termsUrl: "https://crafly.app/cgv",
-  privacyUrl: "https://crafly.app/confidentialite",
+  termsUrl: "https://customifypro.com/cgv",
+  privacyUrl: "https://customifypro.com/confidentialite",
   transparentBg: false,
   watermarkPreview: true,
 };
@@ -216,7 +216,7 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettingsData = {
     { id: "scale", orderQuota: 0 },
   ],
   maintenanceMode: false,
-  supportEmail: "support@crafly.app",
+  supportEmail: "support@customifypro.com",
 };
 
 export const OPTION_SET_EXTRAS = {

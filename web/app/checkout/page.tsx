@@ -42,7 +42,7 @@ function CheckoutInner() {
       />
       <div className="relative mx-auto max-w-4xl">
         <div className="mb-8 flex items-center justify-between">
-          <Link href="/pricing" className="inline-flex items-center" aria-label="Crafly">
+          <Link href="/pricing" className="inline-flex items-center" aria-label="CustomifyPro">
             <BrandLogo heightClass="h-8" />
           </Link>
           <LanguageToggle />

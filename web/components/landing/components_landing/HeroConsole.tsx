@@ -166,7 +166,7 @@ export function HeroConsole() {
             <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
           </div>
-          <p className="text-[12px] font-medium">Crafly</p>
+          <p className="text-[12px] font-medium">CustomifyPro</p>
           <div className="ml-4 hidden items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-0.5 text-[11px] sm:flex">
             {(
               [

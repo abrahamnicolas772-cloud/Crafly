@@ -50,7 +50,7 @@ export function NavbarQuickMenu({ user, locale }: { user: SessionUser | null; lo
         : [
             { href: "/#fonctionnalites", label: fr ? "Fonctionnalités" : "Features", description: fr ? "Découvrez la plateforme" : "Explore the platform", icon: Grid2X2 },
             { href: "/#tarifs", label: fr ? "Tarifs" : "Pricing", description: fr ? "Choisissez votre offre" : "Choose your plan", icon: CreditCard },
-            { href: "/#docs", label: fr ? "Guide" : "Guide", description: fr ? "Démarrez avec Crafly" : "Get started with Crafly", icon: LayoutDashboard },
+          { href: "/#docs", label: fr ? "Guide" : "Guide", description: fr ? "Démarrez avec CustomifyPro" : "Get started with CustomifyPro", icon: LayoutDashboard },
             { href: "/#contact", label: fr ? "Contact" : "Contact", description: fr ? "Parlons de votre projet" : "Talk about your project", icon: Cable },
           ];
 
@@ -69,7 +69,7 @@ export function NavbarQuickMenu({ user, locale }: { user: SessionUser | null; lo
       </button>
       {open ? (
         <div id="navbar-quick-links" className="absolute left-0 top-[calc(100%+12px)] z-50 w-[290px] overflow-hidden rounded-xl border border-white/[0.1] bg-[#0c100e]/[0.98] p-1.5 shadow-[0_22px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
-          <p className="px-2.5 pb-1.5 pt-2 text-[9px] font-semibold uppercase tracking-[0.15em] text-white/30">{user ? (fr ? "Accès à votre espace" : "Your workspace") : (fr ? "Explorer Crafly" : "Explore Crafly")}</p>
+          <p className="px-2.5 pb-1.5 pt-2 text-[9px] font-semibold uppercase tracking-[0.15em] text-white/30">{user ? (fr ? "Accès à votre espace" : "Your workspace") : (fr ? "Explorer CustomifyPro" : "Explore CustomifyPro")}</p>
           {links.map(({ href, label, description, icon: Icon }) => (
             <HardLink key={href} href={href} onClick={() => setOpen(false)} className="group flex items-center gap-3 rounded-lg px-2.5 py-2.5 transition hover:bg-white/[0.055]">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#4ade80]/10 bg-[#4ade80]/[0.06] text-[#70df98] transition group-hover:border-[#4ade80]/20 group-hover:bg-[#4ade80]/[0.1]"><Icon size={15} strokeWidth={1.7} /></span>

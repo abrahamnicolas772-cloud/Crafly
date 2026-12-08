@@ -19,7 +19,7 @@ export default function PricingPage() {
         }}
       />
       <div className="relative mx-auto flex max-w-[1120px] items-center justify-between px-5 py-6">
-        <Link href="/" className="inline-flex items-center" aria-label="Crafly">
+        <Link href="/" className="inline-flex items-center" aria-label="CustomifyPro">
           <BrandLogo heightClass="h-8" />
         </Link>
         <div className="flex items-center gap-3">

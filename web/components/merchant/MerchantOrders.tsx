@@ -90,7 +90,7 @@ export function MerchantOrders() {
     const link = document.createElement("a");
     const safeId = order.external_order_id.replace(/[^a-zA-Z0-9_-]/g, "-");
     link.href = url;
-    link.download = `crafly-production-${safeId}.json`;
+    link.download = `customifypro-production-${safeId}.json`;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast(t.merchantOrders.toast);

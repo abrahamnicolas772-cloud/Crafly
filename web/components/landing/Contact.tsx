@@ -41,7 +41,7 @@ export function Contact() {
             <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-[300px] w-[300px] rounded-full border-[24px] border-[#4ade80]/10" />
             <div aria-hidden className="pointer-events-none absolute bottom-[-170px] left-[-130px] h-[350px] w-[350px] rounded-full bg-[#22c55e]/10 blur-[90px]" />
             <div className="relative">
-              <BrandLogo heightClass="h-8" className="max-w-[125px]" />
+              <BrandLogo heightClass="h-8" className="max-w-[190px]" />
               <p className="mt-8 max-w-[420px] text-[10px] font-medium uppercase tracking-[0.17em] text-[#9de6b1]">{t.contact.title}</p>
               <h2 className="mt-3 max-w-[480px] font-poppins text-[2.2rem] font-semibold leading-[1.04] tracking-[-0.045em] text-white sm:text-[2.8rem]">{t.contact.lead}</h2>
               <p className="mt-4 max-w-[440px] text-[12px] leading-relaxed text-white/60 sm:text-[13px]">{t.contact.p1}</p>

@@ -303,7 +303,7 @@ export function StudioWorkspace() {
           <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.03] transition hover:border-[#22c55e]/35 hover:bg-[#22c55e]/10 hover:text-[#86efac]">
             <House size={16} />
           </Link>
-          <div className="hidden min-w-0 sm:block"><p className="text-xs font-semibold tracking-tight text-white">Crafly Studio</p><p className="max-w-32 truncate text-[10px] text-white/40">{config.settings.shopName}</p></div>
+          <div className="hidden min-w-0 sm:block"><p className="text-xs font-semibold tracking-tight text-white">CustomifyPro Studio</p><p className="max-w-32 truncate text-[10px] text-white/40">{config.settings.shopName}</p></div>
           <span className="hidden h-6 w-px bg-white/10 sm:block" />
           <button type="button" onClick={() => setProductPickerOpen(true)} aria-label={t.studio.productPickerTitle} className="group inline-flex h-10 min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-left transition hover:border-[#22c55e]/35 hover:bg-[#22c55e]/[0.06] sm:gap-3 sm:px-3">
             <span className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg border border-white/[0.08] bg-[#202723]">
@@ -429,7 +429,7 @@ export function StudioWorkspace() {
           <button type="button" className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" aria-label={t.studio.closePanel} onClick={() => setCartOpen(false)} />
           <aside role="dialog" aria-modal="true" aria-label={t.studio.cartTitle} className="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/10 bg-[#0d110e] shadow-[-24px_0_80px_rgba(0,0,0,.45)]">
             <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
-              <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4ade80]">Crafly Studio</p><h2 className="mt-1 text-lg font-semibold">{t.studio.cartTitle}<span className="ml-2 text-sm font-medium text-white/40">{t.studio.cartCount(cartCount(cartLines))}</span></h2></div>
+              <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4ade80]">CustomifyPro Studio</p><h2 className="mt-1 text-lg font-semibold">{t.studio.cartTitle}<span className="ml-2 text-sm font-medium text-white/40">{t.studio.cartCount(cartCount(cartLines))}</span></h2></div>
               <button type="button" className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 text-white/65 transition hover:bg-white/[0.06]" onClick={() => setCartOpen(false)} aria-label={t.studio.closePanel}><X size={16} /></button>
             </div>
             {cartLines.length ? <>

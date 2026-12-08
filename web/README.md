@@ -1,4 +1,4 @@
-# Customization Hub — Web
+# CustomifyPro — Web
 
 Landing page + merchant SaaS app (Next.js 14).
 

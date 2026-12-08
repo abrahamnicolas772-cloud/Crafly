@@ -28,7 +28,7 @@ export function Hero() {
       <HeroTrust />
       <FadeIn immediate className="relative mx-auto mt-6 max-w-[980px] text-center sm:mt-8">
         <h1 className="text-[2.7rem] font-medium leading-[1.04] tracking-[-0.045em] text-white sm:text-6xl lg:text-[4.85rem]">
-          Crafly est votre agent{" "}
+          CustomifyPro est votre agent{" "}
           <span className="whitespace-nowrap">de production pour les</span>{" "}
           <span className="whitespace-nowrap text-[#E11D48]">produits personnalisés</span>.
         </h1>

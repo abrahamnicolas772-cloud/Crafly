@@ -15,7 +15,7 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
     { id: "pro", orderQuota: 1500 },
     { id: "scale", orderQuota: 0 },
   ],
-  supportEmail: "support@crafly.app",
+  supportEmail: "support@customifypro.com",
   maintenanceMode: false,
 };
 
@@ -34,7 +34,10 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
   await ensureTable();
   const result = await pool.query(`SELECT value FROM platform_settings WHERE setting_key = 'core' LIMIT 1`);
   const parsed = platformSettingsSchema.safeParse(result.rows[0]?.value);
-  return parsed.success ? parsed.data : DEFAULT_PLATFORM_SETTINGS;
+  if (!parsed.success) return DEFAULT_PLATFORM_SETTINGS;
+  return parsed.data.supportEmail === "support@crafly.app"
+    ? { ...parsed.data, supportEmail: DEFAULT_PLATFORM_SETTINGS.supportEmail }
+    : parsed.data;
 }
 
 export async function savePlatformSettings(settings: PlatformSettings): Promise<PlatformSettings> {

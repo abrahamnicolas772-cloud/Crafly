@@ -43,7 +43,7 @@ export default function PayPage() {
       />
       <div className="relative w-full max-w-lg rounded-3xl border border-white/[0.08] bg-white/[0.03] p-8 shadow-[0_40px_120px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
         <div className="mb-8 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center" aria-label="Crafly">
+          <Link href="/" className="inline-flex items-center" aria-label="CustomifyPro">
             <BrandLogo heightClass="h-8" />
           </Link>
           <LanguageToggle />

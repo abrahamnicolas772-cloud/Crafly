@@ -53,10 +53,10 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.45fr_repeat(4,minmax(0,1fr))] lg:gap-10">
           <div>
             <Link href="/" className="inline-flex items-center gap-2 text-[15px] font-medium tracking-tight text-white">
-              <span className="grid h-7 w-7 place-items-center rounded-md border border-[#E11D48]/40 bg-[#E11D48]/20 text-[11px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
-                H
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#22c55e] text-[11px] font-bold text-[#07120a] shadow-[0_0_18px_rgba(34,197,94,.2)]">
+                C
               </span>
-              Crafly
+              CustomifyPro
             </Link>
             <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-white/40">
               Middleware B2B pour automatiser la personnalisation. Chaque commande Shopify, TikTok Shop ou Walmart
@@ -90,7 +90,7 @@ export function Footer() {
           id="legal"
           className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-[12px] text-white/35 sm:flex-row sm:items-center"
         >
-          <p>© 2026 Customization Hub. Tous droits réservés.</p>
+          <p>© 2026 CustomifyPro. Tous droits réservés.</p>
           <a
             href="https://nicolabs.space"
             target="_blank"

@@ -20,7 +20,7 @@ const copy = {
     },
     hero: {
       announcement: "La personnalisation, de la commande à l’atelier",
-      line1: "Crafly est votre agent",
+      line1: "CustomifyPro est votre agent",
       line2: "de production pour les",
       line3: "produits personnalisés",
       sub1: "Shopify, TikTok Shop, Walmart.",
@@ -32,7 +32,7 @@ const copy = {
     },
     trust: "Connecté à vos canaux de vente",
     features: {
-      kicker: "La plateforme Crafly",
+      kicker: "La plateforme CustomifyPro",
       title: "Des commandes personnalisées, sans le chaos opérationnel.",
       widgetKicker: "Widget",
       widgetTitle: "Le widget personnalise.",
@@ -91,7 +91,7 @@ const copy = {
           channel: "Shopify",
         },
         {
-          quote: "TikTok nous envoyait 80 commandes le soir. Crafly les aligne déjà avec photo et police.",
+          quote: "TikTok nous envoyait 80 commandes le soir. CustomifyPro les aligne déjà avec photo et police.",
           name: "Marc Nguyen",
           role: "PrintLab · impression",
           channel: "TikTok Shop",
@@ -114,7 +114,7 @@ const copy = {
     finalCta: {
       badge: "Passez à la personnalisation simplifiée",
       title: "Prêt à mieux gérer vos commandes personnalisées ?",
-      body: "Démarrez avec Crafly et reliez l’expérience client au travail de votre atelier.",
+      body: "Démarrez avec CustomifyPro et reliez l’expérience client au travail de votre atelier.",
     },
     contact: {
       title: "Un projet de personnalisation ?",
@@ -146,7 +146,7 @@ const copy = {
       productItems: ["Fonctionnalités", "Tarifs", "Console marchand", "Essai gratuit"],
       resourceItems: ["Documentation", "Démo widget", "Questions fréquentes", "Plans & limites"],
       companyItems: ["Contact", "Cookies"],
-      copyright: "© 2026 Crafly. Tous droits réservés.",
+      copyright: "© 2026 CustomifyPro. Tous droits réservés.",
       developed: "Développé par NicoLabs",
     },
     cookies: {
@@ -157,7 +157,7 @@ const copy = {
       more: "En savoir plus",
       pageTitle: "Politique cookies",
       pageBody:
-        "Crafly n’utilise que des cookies utiles au produit. Vous pouvez tout accepter, ou garder uniquement le strict nécessaire.",
+        "CustomifyPro n’utilise que des cookies utiles au produit. Vous pouvez tout accepter, ou garder uniquement le strict nécessaire.",
       sessionName: "Session",
       sessionBody: "Reste connecté à votre espace marchand, studio ou admin.",
       langName: "Langue",
@@ -186,7 +186,7 @@ const copy = {
     },
     hero: {
       announcement: "Personalization, from checkout to the workshop",
-      line1: "Crafly is your",
+      line1: "CustomifyPro is your",
       line2: "production agent for",
       line3: "personalized products",
       sub1: "Shopify, TikTok Shop, Walmart.",
@@ -198,7 +198,7 @@ const copy = {
     },
     trust: "Connected to your sales channels",
     features: {
-      kicker: "The Crafly platform",
+      kicker: "The CustomifyPro platform",
       title: "Personalized orders, without operational chaos.",
       widgetKicker: "Widget",
       widgetTitle: "The widget personalizes.",
@@ -256,7 +256,7 @@ const copy = {
           channel: "Shopify",
         },
         {
-          quote: "TikTok sent 80 orders at night. Crafly already lines them up with photo and font.",
+          quote: "TikTok sent 80 orders at night. CustomifyPro already lines them up with photo and font.",
           name: "Marc Nguyen",
           role: "PrintLab · print",
           channel: "TikTok Shop",
@@ -279,7 +279,7 @@ const copy = {
     finalCta: {
       badge: "A simpler way to personalize",
       title: "Ready to streamline personalized orders?",
-      body: "Get started with Crafly and connect the customer experience to your workshop workflow.",
+      body: "Get started with CustomifyPro and connect the customer experience to your workshop workflow.",
     },
     contact: {
       title: "A personalization project?",
@@ -311,7 +311,7 @@ const copy = {
       productItems: ["Features", "Pricing", "Merchant console", "Free trial"],
       resourceItems: ["Documentation", "Widget demo", "FAQ", "Plans & limits"],
       companyItems: ["Contact", "Cookies"],
-      copyright: "© 2026 Crafly. All rights reserved.",
+      copyright: "© 2026 CustomifyPro. All rights reserved.",
       developed: "Developed by NicoLabs",
     },
     cookies: {
@@ -321,7 +321,7 @@ const copy = {
       reject: "Necessary only",
       more: "Learn more",
       pageTitle: "Cookie policy",
-      pageBody: "Crafly only uses cookies that help the product. You can accept all, or keep the strictly necessary ones.",
+      pageBody: "CustomifyPro only uses cookies that help the product. You can accept all, or keep the strictly necessary ones.",
       sessionName: "Session",
       sessionBody: "Keeps you signed in to merchant, studio or admin.",
       langName: "Language",

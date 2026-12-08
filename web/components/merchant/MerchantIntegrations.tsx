@@ -112,7 +112,7 @@ export function MerchantIntegrations() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#4ade80]">Canaux de vente</p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight">Intégrations</h1>
-          <p className="mt-2 max-w-2xl text-sm text-white/55">Reliez votre boutique pour recevoir les commandes personnalisées directement dans Crafly.</p>
+          <p className="mt-2 max-w-2xl text-sm text-white/55">Reliez votre boutique pour recevoir les commandes personnalisées directement dans CustomifyPro.</p>
         </div>
         <button type="button" disabled={refreshing || loading} onClick={() => void refresh()} className="inline-flex h-10 items-center gap-2 rounded-xl border border-white/[0.09] bg-white/[0.025] px-3.5 text-xs font-medium text-white/65 transition hover:border-[#4ade80]/25 hover:text-white disabled:cursor-wait disabled:opacity-50">
           <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} /> Actualiser

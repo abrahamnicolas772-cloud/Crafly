@@ -3,5 +3,5 @@ import { env } from "./env.js";
 
 const app = createApp();
 app.listen(env.PORT, () => {
-  console.log(`Customization Hub API listening on http://localhost:${env.PORT}`);
+  console.log(`CustomifyPro API listening on http://localhost:${env.PORT}`);
 });

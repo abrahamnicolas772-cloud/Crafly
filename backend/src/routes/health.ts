@@ -5,5 +5,5 @@ export const healthRouter = Router();
 
 healthRouter.get("/health", async (_req, res) => {
   await pool.query("SELECT 1");
-  res.json({ ok: true, service: "customization-hub-api" });
+  res.json({ ok: true, service: "customifypro-api" });
 });

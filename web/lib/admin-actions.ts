@@ -98,10 +98,10 @@ export async function saveAdminSettingsAction(settings: AdminSettingsData) {
 export async function getPlatformStatusAction() {
   try {
     const response = await fetch(`${API_URL}/v1/platform/status`, { cache: "no-store" });
-    if (!response.ok) return { data: { maintenanceMode: false, supportEmail: "support@crafly.app" } };
+    if (!response.ok) return { data: { maintenanceMode: false, supportEmail: "support@customifypro.com" } };
     const body = await response.json() as { data: PlatformStatus };
     return { data: body.data };
   } catch {
-    return { data: { maintenanceMode: false, supportEmail: "support@crafly.app" } };
+    return { data: { maintenanceMode: false, supportEmail: "support@customifypro.com" } };
   }
 }

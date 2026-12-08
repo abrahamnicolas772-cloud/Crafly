@@ -1,4 +1,4 @@
-# Customization Hub
+# CustomifyPro
 
 B2B multi-tenant SaaS for personalized product orders across Shopify, TikTok Shop, and Walmart.
 
@@ -40,10 +40,10 @@ SHOPIFY_API_SECRET=your-shopify-client-secret
 SHOPIFY_SCOPES=read_orders
 SHOPIFY_API_VERSION=2026-10
 PUBLIC_URL=https://your-public-api-domain
-APP_URL=https://your-crafly-app-domain
+APP_URL=https://customifypro.com
 ```
 
-Add `${PUBLIC_URL}/v1/channels/shopify/callback` to the Shopify app's allowed redirect URLs and request the `read_orders` scope. After approval, Crafly imports up to 50 recently updated orders Shopify makes available to the app, then registers `ORDERS_CREATE`, `ORDERS_UPDATED`, and `ORDERS_CANCELLED` webhooks at `${PUBLIC_URL}/v1/webhooks/shopify`. Merchants can repeat that sync from **Merchant → Integrations → Shopify → Synchroniser les commandes**; the page displays the last successful sync time. Shopify orders that are cancelled, unpaid, or refunded and TikTok orders marked `UNPAID`, `ON_HOLD`, or `CANCELLED` cannot be moved to production or exported. Shopify exposes the most recent 60 days by default; older orders require separate approval. For local development, Shopify must be able to reach the API through an HTTPS tunnel; `localhost` is not a public callback URL.
+Add `${PUBLIC_URL}/v1/channels/shopify/callback` to the Shopify app's allowed redirect URLs and request the `read_orders` scope. After approval, CustomifyPro imports up to 50 recently updated orders Shopify makes available to the app, then registers `ORDERS_CREATE`, `ORDERS_UPDATED`, and `ORDERS_CANCELLED` webhooks at `${PUBLIC_URL}/v1/webhooks/shopify`. Merchants can repeat that sync from **Merchant → Integrations → Shopify → Synchroniser les commandes**; the page displays the last successful sync time. Shopify orders that are cancelled, unpaid, or refunded and TikTok orders marked `UNPAID`, `ON_HOLD`, or `CANCELLED` cannot be moved to production or exported. Shopify exposes the most recent 60 days by default; older orders require separate approval. For local development, Shopify must be able to reach the API through an HTTPS tunnel; `localhost` is not a public callback URL.
 
 ### TikTok Shop setup
 
@@ -55,7 +55,7 @@ TIKTOK_SHOP_APP_SECRET=your-app-secret
 TIKTOK_SHOP_AUTH_URL=https://services.<region>.tiktokshop.com/open/authorize?service_id=your-service-id
 ```
 
-TikTok Shop requires signed API calls, authorized shop ciphers, and an `ORDER_STATUS_CHANGE` webhook. Crafly imports or reconciles up to 50 eligible orders updated in the most recent 30 days during initial authorization or manual synchronization. Merchants can repeat synchronization from **Merchant → Integrations → TikTok Shop → Synchroniser les commandes**; the integrations page displays its last successful sync time, and webhook updates continue between manual synchronizations. Orders marked `UNPAID`, `ON_HOLD`, or `CANCELLED` are blocked from production export or ready/fulfilled statuses. A real TikTok test shop is still required to validate Partner Center approval, region authorization, and live webhook delivery.
+TikTok Shop requires signed API calls, authorized shop ciphers, and an `ORDER_STATUS_CHANGE` webhook. CustomifyPro imports or reconciles up to 50 eligible orders updated in the most recent 30 days during initial authorization or manual synchronization. Merchants can repeat synchronization from **Merchant → Integrations → TikTok Shop → Synchroniser les commandes**; the integrations page displays its last successful sync time, and webhook updates continue between manual synchronizations. Orders marked `UNPAID`, `ON_HOLD`, or `CANCELLED` are blocked from production export or ready/fulfilled statuses. A real TikTok test shop is still required to validate Partner Center approval, region authorization, and live webhook delivery.
 
 ## Merchant dashboard
 

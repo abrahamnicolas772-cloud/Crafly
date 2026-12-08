@@ -11,12 +11,12 @@ function DashboardPreview() {
   return (
     <div
       role="img"
-      aria-label="Aperçu de la console Crafly avec navigation et cartes de tableau de bord"
+      aria-label="Aperçu de la console CustomifyPro avec navigation et cartes de tableau de bord"
       className="relative mx-auto w-full max-w-[1030px] overflow-hidden rounded-t-[18px] border border-white/[0.1] bg-[#101113] text-left shadow-[0_40px_120px_rgba(0,0,0,0.55),0_0_90px_rgba(34,197,94,0.08)] sm:rounded-t-[22px]"
     >
       <div className="grid h-11 grid-cols-[44px_1fr] border-b border-white/[0.06] bg-[#111214] sm:h-[54px] sm:grid-cols-[150px_1fr]">
         <div className="flex items-center justify-center gap-2 border-r border-white/[0.06] sm:justify-start sm:px-4">
-          <BrandLogo heightClass="h-6" className="max-w-[90px]" />
+          <BrandLogo heightClass="h-6" compact />
         </div>
         <div className="flex items-center gap-3 px-3 sm:px-5">
           <div className="flex h-6 min-w-0 flex-1 items-center gap-2 rounded-full bg-[#202123] px-3 sm:h-7 sm:max-w-[360px]">

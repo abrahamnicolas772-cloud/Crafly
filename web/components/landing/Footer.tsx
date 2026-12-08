@@ -64,7 +64,7 @@ export function Footer() {
 
         <div id="legal" className="relative z-10 mt-10 flex flex-col gap-3 border-t border-white/[0.10] pt-6 text-[11px] text-white/40 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/" className="inline-flex items-center" aria-label="Crafly"><BrandLogo heightClass="h-7" className="max-w-[115px]" /></Link>
+            <Link href="/" className="inline-flex items-center" aria-label="CustomifyPro"><BrandLogo heightClass="h-7" className="max-w-[190px]" /></Link>
             <span>{t.footer.copyright}</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
