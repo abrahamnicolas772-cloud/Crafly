@@ -1,6 +1,6 @@
 "use client";
 
-import { getSession, homeForRole } from "@/lib/mock-auth";
+import { getBrowserRole } from "@/lib/browser-auth";
 import type { MouseEventHandler, ReactNode } from "react";
 import { useSignedIn } from "./auth-hint";
 
@@ -11,8 +11,11 @@ export const ADMIN_HREF = "/admin/dashboard";
 const AUTH_HREFS = new Set(["/login", "/signup", "/forgot", "/reset"]);
 
 function sessionHome() {
-  const user = getSession();
-  return user ? homeForRole(user) : LOGIN_HREF;
+  const role = getBrowserRole();
+  if (role === "admin") return ADMIN_HREF;
+  if (role === "merchant") return APP_HREF;
+  if (role === "client") return "/client/dashboard";
+  return LOGIN_HREF;
 }
 
 function appHref(href: string) {

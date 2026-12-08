@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { canAccessStudio, getSession, homeForRole, SESSION_COOKIE } from "./lib/mock-auth";
+import { canAccessStudio, homeForRole, SESSION_COOKIE } from "./lib/session-model";
+import { getEdgeSession } from "./lib/session-edge";
 
 const AUTH_PREFIXES = ["/login", "/signup", "/forgot", "/reset"];
 
@@ -12,9 +13,9 @@ function isLegacyDashboard(pathname: string) {
   return pathname === "/dashboard" || pathname === "/app" || pathname === "/app/dashboard" || pathname.startsWith("/app/");
 }
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const session = getSession(request.cookies.get(SESSION_COOKIE)?.value);
+  const session = await getEdgeSession(request.cookies.get(SESSION_COOKIE)?.value);
 
   if (isAuthPath(pathname)) {
     return NextResponse.next();

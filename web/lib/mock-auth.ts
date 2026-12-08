@@ -1,16 +1,7 @@
-export const SESSION_COOKIE = "craftly_session";
-export const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
-
-export type Role = "admin" | "merchant" | "client";
-
-export type SessionUser = {
-  email: string;
-  role: Role;
-  name: string;
-  tenantId?: string;
-  studioPaid?: boolean;
-  studioPlan?: "starter" | "pro" | "scale";
-};
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { isValidRole, SESSION_COOKIE } from "./session-model";
+import type { SessionUser } from "./session-model";
+export * from "./session-model";
 
 const ACCOUNTS: Array<SessionUser & { password: string }> = [
   { email: "admin1@hub.local", password: "Admin123!", role: "admin", name: "Admin 1" },
@@ -30,23 +21,6 @@ const ACCOUNTS: Array<SessionUser & { password: string }> = [
   },
 ];
 
-export function isValidRole(role: string): role is Role {
-  return role === "admin" || role === "merchant" || role === "client";
-}
-
-export function canAccessStudio(user: SessionUser | null) {
-  if (!user) return false;
-  if (user.role === "admin") return true;
-  return Boolean(user.studioPaid);
-}
-
-export function homeForRole(user: SessionUser | Role) {
-  const role = typeof user === "string" ? user : user.role;
-  if (role === "admin") return "/admin/dashboard";
-  if (role === "merchant") return "/merchant/dashboard";
-  return "/client/dashboard";
-}
-
 export function login(email: string, password: string): SessionUser | null {
   const normalized = email.trim().toLowerCase();
   const account = ACCOUNTS.find((item) => item.email.toLowerCase() === normalized && item.password === password);
@@ -61,21 +35,22 @@ export function login(email: string, password: string): SessionUser | null {
 }
 
 export function encodeSession(user: SessionUser) {
-  return encodeURIComponent(JSON.stringify(user));
+  const payload = Buffer.from(JSON.stringify(user)).toString("base64url");
+  const signature = createHmac("sha256", sessionSecret()).update(payload).digest("base64url");
+  return `${payload}.${signature}`;
 }
 
 export function getSession(raw?: string | null): SessionUser | null {
-  const value = raw ?? (typeof document === "undefined" ? null : readBrowserCookie(SESSION_COOKIE));
-  if (!value) return null;
+  if (!raw) return null;
   try {
-    const decoded = value.startsWith("%") ? decodeURIComponent(value) : value;
-    return parseUser(decoded);
+    const [payload, suppliedSignature, extra] = raw.split(".");
+    if (!payload || !suppliedSignature || extra) return null;
+    const expectedSignature = createHmac("sha256", sessionSecret()).update(payload).digest();
+    const supplied = Buffer.from(suppliedSignature, "base64url");
+    if (supplied.length !== expectedSignature.length || !timingSafeEqual(supplied, expectedSignature)) return null;
+    return parseUser(Buffer.from(payload, "base64url").toString("utf8"));
   } catch {
-    try {
-      return parseUser(decodeURIComponent(value));
-    } catch {
-      return null;
-    }
+    return null;
   }
 }
 
@@ -91,7 +66,9 @@ export function logout() {
   document.cookie = `${SESSION_COOKIE}=; path=/; max-age=0; samesite=lax`;
 }
 
-function readBrowserCookie(name: string) {
-  const match = document.cookie.split("; ").find((row) => row.startsWith(`${name}=`));
-  return match ? match.slice(name.length + 1) : null;
+function sessionSecret() {
+  const secret = process.env.SESSION_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV !== "production") return "crafly-local-development-session-secret";
+  throw new Error("SESSION_SECRET must be configured in production");
 }

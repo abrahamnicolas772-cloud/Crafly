@@ -21,7 +21,7 @@ function clearAuthCookies() {
 export async function loginAction(_prev: AuthState, formData: FormData) {
   const email = String(formData.get("email") || "");
   const password = String(formData.get("password") || "");
-  const localUser = login(email, password);
+  const localUser = process.env.NODE_ENV === "production" ? null : login(email, password);
   let user = localUser;
   let token: string | null = null;
 
@@ -38,7 +38,7 @@ export async function loginAction(_prev: AuthState, formData: FormData) {
         token = String(body.token);
         user = {
           email: String(body.user.email || email),
-          role: "merchant",
+          role: body.user.role === "admin" ? "admin" : "merchant",
           name: String(body.user.name || email.split("@")[0]),
           tenantId: String(body.user.tenantId),
         };
@@ -64,6 +64,8 @@ export async function loginAction(_prev: AuthState, formData: FormData) {
     path: "/",
     maxAge: SESSION_MAX_AGE,
     sameSite: "lax",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
   });
   cookies().set(ROLE_COOKIE, user.role, {
     path: "/",
@@ -117,7 +119,13 @@ export async function registerAction(prev: AuthState, formData: FormData) {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
     });
-    cookies().set(SESSION_COOKIE, encodeSession(user), { path: "/", maxAge: SESSION_MAX_AGE, sameSite: "lax" });
+    cookies().set(SESSION_COOKIE, encodeSession(user), {
+      path: "/",
+      maxAge: SESSION_MAX_AGE,
+      sameSite: "lax",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+    });
     cookies().set(ROLE_COOKIE, user.role, { path: "/", maxAge: SESSION_MAX_AGE, sameSite: "lax" });
     cookies().set(AUTH_HINT_COOKIE, "1", { path: "/", maxAge: SESSION_MAX_AGE, sameSite: "lax" });
   } catch {
@@ -203,6 +211,8 @@ export async function payStudioAction(_prev: PayState, formData: FormData) {
     path: "/",
     maxAge: SESSION_MAX_AGE,
     sameSite: "lax",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
   });
   redirect("/studio");
 }
