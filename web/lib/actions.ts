@@ -191,10 +191,14 @@ export async function logoutAction() {
 export type PayState = { error: string | null };
 
 export async function payStudioAction(_prev: PayState, formData: FormData) {
+  const isProduction = process.env.NODE_ENV === "production";
   const session = getSession(cookies().get(SESSION_COOKIE)?.value);
   const planHint = String(formData.get("plan") || "");
   const checkoutFrom = isStudioPlanId(planHint) ? `/checkout?plan=${planHint}` : "/pricing";
   if (!session) redirect(`/login?from=${encodeURIComponent(checkoutFrom)}`);
+  if (isProduction) {
+    return { error: "Le paiement en ligne n’est pas encore activé. Aucun forfait n’a été facturé." };
+  }
   const parsed = checkoutSchema.safeParse({
     plan: formData.get("plan"),
     cardName: formData.get("cardName"),
@@ -212,7 +216,7 @@ export async function payStudioAction(_prev: PayState, formData: FormData) {
     maxAge: SESSION_MAX_AGE,
     sameSite: "lax",
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isProduction,
   });
   redirect("/studio");
 }
