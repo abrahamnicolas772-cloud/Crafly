@@ -4,11 +4,21 @@ import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
 import { routeParam } from "../http.js";
 import { requireAdmin } from "../middleware/auth.js";
+import { getPlatformSettings, platformSettingsSchema, savePlatformSettings } from "../services/platform-settings.js";
 
 export const adminRouter = Router();
 adminRouter.use(requireAdmin);
 
 const TenantStatus = z.enum(["active", "suspended"]);
+
+adminRouter.get("/settings", async (_req, res) => {
+  res.json({ data: await getPlatformSettings() });
+});
+
+adminRouter.put("/settings", async (req, res) => {
+  const settings = platformSettingsSchema.parse(req.body);
+  res.json({ data: await savePlatformSettings(settings) });
+});
 
 adminRouter.get("/overview", async (_req, res) => {
   const [tenantCounts, orderCounts, channelCounts, planCounts, monthlyOrders] = await Promise.all([

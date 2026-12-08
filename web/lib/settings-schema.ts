@@ -151,35 +151,12 @@ export const adminPlanSchema = z.object({
 });
 
 export const adminSettingsSchema = z.object({
-  plans: z.array(adminPlanSchema).length(3),
-  smtpHost: z.string().trim().max(120),
-  smtpPort: z.number().int().min(1).max(65535),
-  smtpFrom: z.string().email(),
-  storageDriver: z.enum(STORAGE_DRIVERS),
-  s3Bucket: z.string().trim().max(80),
-  flags: z.object({
-    tiktok: z.boolean(),
-    walmart: z.boolean(),
-    studioPaywall: z.boolean(),
-    emails: z.boolean(),
-  }),
-  trialDays: z.number().int().min(0).max(90),
+  plans: z.array(z.object({
+    id: z.enum(["starter", "pro", "scale"]),
+    orderQuota: z.number().int().min(0).max(100000),
+  })).length(3),
   maintenanceMode: z.boolean(),
   supportEmail: z.string().email(),
-  invoicePrefix: z.string().trim().min(1).max(12),
-  platformVat: z.number().min(0).max(30),
-  apiRateLimit: z.number().int().min(10).max(10000),
-  logRetentionDays: z.number().int().min(1).max(365),
-  ipAllowlist: z.string().max(400),
-  merchantFlags: z.array(
-    z.object({
-      merchantId: z.string(),
-      tiktok: z.boolean(),
-      walmart: z.boolean(),
-      studioPaywall: z.boolean(),
-      emails: z.boolean(),
-    }),
-  ),
 });
 
 export type AdminSettingsData = z.infer<typeof adminSettingsSchema>;
@@ -234,34 +211,12 @@ export const DEFAULT_MERCHANT_SETTINGS: MerchantSettingsData = {
 
 export const DEFAULT_ADMIN_SETTINGS: AdminSettingsData = {
   plans: [
-    { id: "starter", name: "Starter", price: 29, orderQuota: 300, commissionPercent: 8 },
-    { id: "pro", name: "Pro", price: 59, orderQuota: 1500, commissionPercent: 5 },
-    { id: "scale", name: "Scale", price: 119, orderQuota: 0, commissionPercent: 3 },
+    { id: "starter", orderQuota: 300 },
+    { id: "pro", orderQuota: 1500 },
+    { id: "scale", orderQuota: 0 },
   ],
-  smtpHost: "smtp.crafly.local",
-  smtpPort: 587,
-  smtpFrom: "hello@crafly.app",
-  storageDriver: "disk",
-  s3Bucket: "crafly-prod-files",
-  flags: {
-    tiktok: true,
-    walmart: true,
-    studioPaywall: true,
-    emails: false,
-  },
-  trialDays: 14,
   maintenanceMode: false,
   supportEmail: "support@crafly.app",
-  invoicePrefix: "CRF",
-  platformVat: 0,
-  apiRateLimit: 120,
-  logRetentionDays: 90,
-  ipAllowlist: "",
-  merchantFlags: [
-    { merchantId: "m-boutique-test", tiktok: false, walmart: false, studioPaywall: true, emails: true },
-    { merchantId: "m-print-atelier", tiktok: true, walmart: false, studioPaywall: true, emails: true },
-    { merchantId: "m-nordik", tiktok: true, walmart: true, studioPaywall: true, emails: false },
-  ],
 };
 
 export const OPTION_SET_EXTRAS = {

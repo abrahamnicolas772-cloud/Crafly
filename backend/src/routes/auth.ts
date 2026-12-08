@@ -8,6 +8,7 @@ import { env } from "../env.js";
 import { AppError } from "../errors.js";
 import { requireStaff } from "../middleware/auth.js";
 import { storeUpload } from "../services/storage.js";
+import { getPlatformSettings } from "../services/platform-settings.js";
 
 export const authRouter = Router();
 const avatarUpload = multer({
@@ -35,15 +36,17 @@ authRouter.post("/register", async (req, res) => {
   const body = RegisterSchema.parse(req.body);
   const slug = slugify(body.tenantName);
   const passwordHash = await bcrypt.hash(body.password, 12);
+  const settings = await getPlatformSettings();
+  const starterQuota = settings.plans.find((plan) => plan.id === "starter")?.orderQuota ?? 300;
 
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
     const tenant = await client.query(
       `INSERT INTO tenants (name, slug, plan, monthly_order_quota)
-       VALUES ($1, $2, 'starter', 300)
+       VALUES ($1, $2, 'starter', $3)
        RETURNING *`,
-      [body.tenantName, slug],
+      [body.tenantName, slug, starterQuota],
     );
     const user = await client.query(
       `INSERT INTO users (tenant_id, email, password_hash, role)

@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { API_URL, TOKEN_COOKIE } from "./constants";
+import type { AdminSettingsData } from "./settings-schema";
 
 export type AdminTenantStatus = "active" | "suspended";
 
@@ -30,6 +31,8 @@ export type AdminTenantDetailData = AdminTenantRow & {
   users: Array<{ email: string; role: string; created_at: string }>;
   channels: Array<{ channel: string; status: string; connected_at: string | null; last_synced_at: string | null }>;
 };
+
+export type PlatformStatus = { maintenanceMode: boolean; supportEmail: string };
 
 type ActionResult<T> = { data?: T; error?: string };
 
@@ -75,4 +78,30 @@ export async function updateAdminTenantStatusAction(id: string, status: AdminTen
   );
   if (result.error) return { error: result.error };
   return { data: result.data?.data };
+}
+
+export async function getAdminSettingsAction() {
+  const result = await request<{ data: AdminSettingsData }>("/v1/admin/settings");
+  if (result.error) return { error: result.error };
+  return { data: result.data?.data };
+}
+
+export async function saveAdminSettingsAction(settings: AdminSettingsData) {
+  const result = await request<{ data: AdminSettingsData }>("/v1/admin/settings", {
+    method: "PUT",
+    body: JSON.stringify(settings),
+  });
+  if (result.error) return { error: result.error };
+  return { data: result.data?.data };
+}
+
+export async function getPlatformStatusAction() {
+  try {
+    const response = await fetch(`${API_URL}/v1/platform/status`, { cache: "no-store" });
+    if (!response.ok) return { data: { maintenanceMode: false, supportEmail: "support@crafly.app" } };
+    const body = await response.json() as { data: PlatformStatus };
+    return { data: body.data };
+  } catch {
+    return { data: { maintenanceMode: false, supportEmail: "support@crafly.app" } };
+  }
 }

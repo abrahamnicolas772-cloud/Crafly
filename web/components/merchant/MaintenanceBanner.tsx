@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppCopy } from "@/components/landing/LandingLocale";
-import { loadAdminSettings } from "@/lib/tenant-config";
+import { getPlatformStatusAction } from "@/lib/admin-actions";
 import { useEffect, useState } from "react";
 
 export function MaintenanceBanner() {
@@ -10,9 +10,13 @@ export function MaintenanceBanner() {
   const t = useAppCopy();
 
   useEffect(() => {
-    const settings = loadAdminSettings();
-    setVisible(settings.maintenanceMode);
-    setSupport(settings.supportEmail);
+    let active = true;
+    void getPlatformStatusAction().then(({ data }) => {
+      if (!active) return;
+      setVisible(data.maintenanceMode);
+      setSupport(data.supportEmail);
+    });
+    return () => { active = false; };
   }, []);
 
   if (!visible) return null;

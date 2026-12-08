@@ -16,6 +16,7 @@ import { webhooksRouter } from "./routes/webhooks.js";
 import { walmartWebhookHandler } from "./channels/walmart/webhook.js";
 import { tenantConfigRouter } from "./routes/tenantConfig.js";
 import { adminRouter } from "./routes/admin.js";
+import { platformSettingsRouter } from "./routes/platformSettings.js";
 
 export function createApp() {
   const app = express();
@@ -41,6 +42,7 @@ export function createApp() {
   app.use(healthRouter);
   app.use("/v1/auth", authRouter);
   app.use("/v1/admin", adminRouter);
+  app.use("/v1/platform", platformSettingsRouter);
   app.use("/v1/api-keys", apiKeysRouter);
   app.use("/v1/tenant-config", tenantConfigRouter);
   app.use("/v1/uploads", uploadsRouter);
