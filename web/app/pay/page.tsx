@@ -27,6 +27,7 @@ function Submit() {
 
 export default function PayPage() {
   const t = useAppCopy();
+  const paymentsEnabled = process.env.NODE_ENV !== "production";
   const [state, action] = useFormState(payStudioAction, initial);
   const details = { starter: t.pay.starter, pro: t.pay.pro, scale: t.pay.scale };
 
@@ -48,6 +49,7 @@ export default function PayPage() {
           <LanguageToggle />
         </div>
         <h1 className="text-2xl font-semibold tracking-tight">{t.pay.title}</h1>
+        {paymentsEnabled ? <>
         <p className="mt-2 text-sm text-white/50">{t.pay.lead}</p>
         <form action={action} className="mt-8 space-y-3">
           {state.error ? (
@@ -71,6 +73,10 @@ export default function PayPage() {
           <Submit />
         </form>
         <p className="mt-4 text-center text-xs text-white/35">{t.pay.mock}</p>
+        </> : <>
+          <p className="mt-3 text-sm leading-6 text-white/55">{t.pay.notActiveLead}</p>
+          <Link href="/pricing" className="mt-6 inline-flex h-11 items-center rounded-xl border border-white/15 px-4 text-sm font-medium hover:bg-white/[0.06]">{t.pay.backPricing}</Link>
+        </>}
       </div>
     </main>
   );
