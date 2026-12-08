@@ -19,10 +19,10 @@ import { cn } from "@/lib/cn";
 import { DEFAULT_MERCHANT_SETTINGS, merchantSettingsSchema, optionSetSchema, type StoredOptionSet } from "@/lib/settings-schema";
 import { getTenantConfigAction } from "@/lib/tenant-config-actions";
 import { getStudioDraftAction } from "@/lib/studio-draft-actions";
-import { getStudioCartAction, saveStudioCartAction } from "@/lib/studio-cart-actions";
+import { createStudioOrderAction, getStudioCartAction, saveStudioCartAction } from "@/lib/studio-cart-actions";
 import { OPTION_SETS } from "@/lib/mock-merchant";
 import { ChevronDown, House, Layers3, LayoutList, Minus, Plus, Settings2, ShoppingBag, SlidersHorizontal, Trash2, X } from "lucide-react";
-import { CART_EVENT, cartCount, cartTotal, readCart, replaceCart, updateQty, type StudioCartLine } from "@/lib/studio-cart";
+import { CART_EVENT, cartCount, cartTotal, clearCart, readCart, replaceCart, updateQty, type StudioCartLine } from "@/lib/studio-cart";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -56,6 +56,10 @@ export function StudioWorkspace() {
   const [cartOpen, setCartOpen] = useState(false);
   const [cartLines, setCartLines] = useState<StudioCartLine[]>([]);
   const [cartSyncState, setCartSyncState] = useState<"idle" | "saving" | "saved" | "local" | "error">("idle");
+  const [orderSaving, setOrderSaving] = useState(false);
+  const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const orderRequestKey = useRef<string | null>(null);
   const cartServerReady = useRef(false);
   const cartChangedBeforeHydration = useRef(false);
   const replaceRef = useRef<HTMLInputElement>(null);
@@ -69,6 +73,7 @@ export function StudioWorkspace() {
     const sync = () => {
       const lines = readCart();
       setCartLines(lines);
+      orderRequestKey.current = null;
       if (applyingServerCart.current) return;
       if (cartServerReady.current) scheduleSave(lines);
       else cartChangedBeforeHydration.current = true;
@@ -124,6 +129,23 @@ export function StudioWorkspace() {
       window.removeEventListener("hub-cart-open", open);
     };
   }, []);
+
+  async function createCartOrder() {
+    if (orderSaving || cartSyncState !== "saved" || !cartLines.length) return;
+    setOrderSaving(true);
+    setOrderError(null);
+    orderRequestKey.current ??= globalThis.crypto.randomUUID();
+    const result = await createStudioOrderAction(orderRequestKey.current);
+    if (result.data) {
+      orderRequestKey.current = null;
+      setOrderNumber(result.data.external_order_id);
+      setOrderError(null);
+      clearCart();
+    } else {
+      setOrderError(result.error ?? t.studio.orderCreateError);
+    }
+    setOrderSaving(false);
+  }
 
   useEffect(() => {
     let active = true;
@@ -421,8 +443,16 @@ export function StudioWorkspace() {
                   </div>
                 </li>)}
               </ul>
-              <div className="border-t border-white/[0.08] p-5"><div className="flex items-center justify-between"><span className="text-sm text-white/50">{t.studio.cartTotal}</span><strong className="text-lg">{cartTotal(cartLines).toFixed(2)} <span className="text-xs font-medium text-white/40">{cartLines[0]?.currency === "EUR" ? "€" : cartLines[0]?.currency === "CAD" ? "CA$" : "$"}</span></strong></div><p role="status" className={cn("mt-2 text-[11px] leading-relaxed", cartSyncState === "error" ? "text-rose-200" : "text-white/35")}>{cartSyncState === "saving" ? t.studio.cartSyncing : cartSyncState === "saved" ? t.studio.cartSynced : cartSyncState === "error" ? t.studio.cartSyncError : t.studio.cartSavedLocal}</p><button type="button" onClick={() => setCartOpen(false)} className="mt-4 h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] text-sm font-medium text-white/75 transition hover:bg-white/[0.08]">{t.studio.cartContinue}</button></div>
-            </> : <div className="flex flex-1 flex-col items-center justify-center px-8 text-center"><span className="grid h-14 w-14 place-items-center rounded-2xl border border-[#22c55e]/15 bg-[#22c55e]/[0.06] text-[#4ade80]"><ShoppingBag size={22} /></span><p className="mt-4 max-w-[230px] text-sm text-white/45">{t.studio.cartEmpty}</p><button type="button" onClick={() => setCartOpen(false)} className="mt-5 rounded-xl border border-white/10 px-4 py-2 text-xs text-white/65 hover:bg-white/[0.05]">{t.studio.cartContinue}</button></div>}
+              <div className="border-t border-white/[0.08] p-5">
+                <div className="flex items-center justify-between"><span className="text-sm text-white/50">{t.studio.cartTotal}</span><strong className="text-lg">{cartTotal(cartLines).toFixed(2)} <span className="text-xs font-medium text-white/40">{cartLines[0]?.currency === "EUR" ? "€" : cartLines[0]?.currency === "CAD" ? "CA$" : "$"}</span></strong></div>
+                <p role="status" className={cn("mt-2 text-[11px] leading-relaxed", cartSyncState === "error" ? "text-rose-200" : "text-white/35")}>{cartSyncState === "saving" ? t.studio.cartSyncing : cartSyncState === "saved" ? t.studio.cartSynced : cartSyncState === "error" ? t.studio.cartSyncError : t.studio.cartSavedLocal}</p>
+                <p className="mt-2 text-[11px] leading-relaxed text-amber-100/60">{t.studio.orderPendingPayment}</p>
+                {orderError ? <p role="alert" className="mt-2 rounded-lg border border-rose-400/20 bg-rose-400/[0.07] px-3 py-2 text-xs text-rose-200">{orderError}</p> : null}
+                {orderNumber ? <p role="status" className="mt-2 rounded-lg border border-[#22c55e]/20 bg-[#22c55e]/[0.07] px-3 py-2 text-xs text-[#a7f3c1]">{t.studio.orderCreated(orderNumber)} <Link href="/merchant/orders" onClick={() => setCartOpen(false)} className="ml-1 underline underline-offset-2">{t.merchantOrders.title}</Link></p> : null}
+                <button type="button" onClick={() => void createCartOrder()} disabled={orderSaving || cartSyncState !== "saved"} className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#22c55e] text-sm font-semibold text-[#06120a] transition hover:bg-[#4ade80] disabled:cursor-not-allowed disabled:opacity-45">{orderSaving ? t.studio.placingOrder : t.studio.placeOrder}</button>
+                <button type="button" onClick={() => setCartOpen(false)} className="mt-2 h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] text-sm font-medium text-white/75 transition hover:bg-white/[0.08]">{t.studio.cartContinue}</button>
+              </div>
+            </> : <div className="flex flex-1 flex-col items-center justify-center px-8 text-center"><span className="grid h-14 w-14 place-items-center rounded-2xl border border-[#22c55e]/15 bg-[#22c55e]/[0.06] text-[#4ade80]"><ShoppingBag size={22} /></span><p className="mt-4 max-w-[260px] text-sm text-white/45">{orderNumber ? t.studio.orderCreated(orderNumber) : t.studio.cartEmpty}</p>{orderNumber ? <Link href="/merchant/orders" onClick={() => setCartOpen(false)} className="mt-3 text-xs font-medium text-[#86efac] underline underline-offset-2">{t.merchantOrders.title}</Link> : null}<button type="button" onClick={() => setCartOpen(false)} className="mt-5 rounded-xl border border-white/10 px-4 py-2 text-xs text-white/65 hover:bg-white/[0.05]">{t.studio.cartContinue}</button></div>}
           </aside>
         </div>
       ) : null}

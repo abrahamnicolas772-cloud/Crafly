@@ -1,6 +1,8 @@
 import { Router } from "express";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { pool } from "../db/pool.js";
+import { AppError } from "../errors.js";
 import { requireStaff } from "../middleware/auth.js";
 
 export const studioCartRouter = Router();
@@ -27,7 +29,13 @@ async function ensureTable() {
     tenant_id UUID PRIMARY KEY REFERENCES tenants(id) ON DELETE CASCADE,
     lines JSONB NOT NULL DEFAULT '[]'::jsonb,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-  )`);
+  );
+  ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_tenant_idempotency
+    ON orders (tenant_id, idempotency_key) WHERE idempotency_key IS NOT NULL;`).catch((error) => {
+    tableReady = undefined;
+    throw error;
+  });
   await tableReady;
 }
 
@@ -51,4 +59,108 @@ studioCartRouter.put("/", async (req, res) => {
     [req.auth!.tenantId, JSON.stringify(body.lines)],
   );
   res.json({ data: true });
+});
+
+studioCartRouter.post("/order", async (req, res) => {
+  await ensureTable();
+  const body = z.object({ idempotencyKey: z.string().uuid() }).parse(req.body);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const existing = await client.query(
+      `SELECT id, external_order_id, status, marketplace_status, placed_at
+       FROM orders WHERE tenant_id = $1 AND idempotency_key = $2 LIMIT 1`,
+      [req.auth!.tenantId, body.idempotencyKey],
+    );
+    if (existing.rows[0]) {
+      await client.query("COMMIT");
+      res.json({ data: existing.rows[0], idempotent: true });
+      return;
+    }
+
+    const tenant = await client.query(
+      `SELECT status, monthly_order_quota FROM tenants WHERE id = $1 FOR UPDATE`,
+      [req.auth!.tenantId],
+    );
+    const tenantRow = tenant.rows[0] as { status: string; monthly_order_quota: number | null } | undefined;
+    if (!tenantRow) throw new AppError(404, "Boutique introuvable.", "NOT_FOUND");
+    if (tenantRow.status !== "active") throw new AppError(403, "Cette boutique est suspendue.", "TENANT_SUSPENDED");
+
+    // Recheck after locking the tenant so simultaneous retries share the same order.
+    const retry = await client.query(
+      `SELECT id, external_order_id, status, marketplace_status, placed_at
+       FROM orders WHERE tenant_id = $1 AND idempotency_key = $2 LIMIT 1`,
+      [req.auth!.tenantId, body.idempotencyKey],
+    );
+    if (retry.rows[0]) {
+      await client.query("COMMIT");
+      res.json({ data: retry.rows[0], idempotent: true });
+      return;
+    }
+
+    const cartResult = await client.query(
+      `SELECT lines FROM studio_carts WHERE tenant_id = $1 FOR UPDATE`,
+      [req.auth!.tenantId],
+    );
+    const lines = z.array(CartLine).min(1).max(30).parse(cartResult.rows[0]?.lines ?? []);
+    if (new Set(lines.map((line) => line.currency ?? "USD")).size > 1) {
+      throw new AppError(400, "Le panier doit utiliser une seule devise.", "MIXED_CURRENCIES");
+    }
+    if (tenantRow.monthly_order_quota != null) {
+      const used = await client.query(
+        `SELECT count(*)::int AS n FROM orders WHERE tenant_id = $1 AND placed_at >= date_trunc('month', now())`,
+        [req.auth!.tenantId],
+      );
+      if (used.rows[0].n >= tenantRow.monthly_order_quota) {
+        throw new AppError(402, "Le quota mensuel de commandes est atteint.", "QUOTA_EXCEEDED");
+      }
+    }
+
+    const id = randomUUID();
+    const orderNumber = `ST-${id.slice(0, 8).toUpperCase()}`;
+    const total = lines.reduce((sum, line) => sum + line.total * line.qty, 0);
+    const currency = lines[0].currency ?? "USD";
+    const lineItems = lines.map((line) => ({
+      externalProductId: line.productId,
+      productTitle: line.title,
+      quantity: line.qty,
+      unitPrice: line.total,
+      currency: line.currency ?? "USD",
+      customization: { text: line.text, font: line.font, imageUrl: line.overlay ?? line.photo },
+    }));
+    const userResult = req.auth!.userId
+      ? await client.query(`SELECT email FROM users WHERE id = $1 AND tenant_id = $2`, [req.auth!.userId, req.auth!.tenantId])
+      : null;
+    const orderResult = await client.query(
+      `INSERT INTO orders
+        (id, tenant_id, platform, external_order_id, idempotency_key, customer_email,
+         marketplace_status, line_items, raw_payload, placed_at)
+       VALUES ($1, $2, 'manual', $3, $4, $5, 'PAYMENT_PENDING', $6::jsonb, $7::jsonb, now())
+       RETURNING id, external_order_id, status, marketplace_status, placed_at`,
+      [
+        id, req.auth!.tenantId, orderNumber, body.idempotencyKey,
+        userResult?.rows[0]?.email ?? null,
+        JSON.stringify(lineItems),
+        JSON.stringify({ source: "studio", total, currency, paymentStatus: "pending", paymentProvider: null }),
+      ],
+    );
+    for (const line of lines) {
+      await client.query(
+        `INSERT INTO customizations (tenant_id, order_id, product_id, product_title, customer_text, font, extra)
+         VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
+        [
+          req.auth!.tenantId, id, line.productId, line.title, line.text || null, line.font || null,
+          JSON.stringify({ quantity: line.qty, imageUrl: line.overlay ?? line.photo, photo: line.photo, finish: line.finish, giftWrap: line.giftWrap, unitPrice: line.total, currency: line.currency ?? "USD" }),
+        ],
+      );
+    }
+    await client.query(`DELETE FROM studio_carts WHERE tenant_id = $1`, [req.auth!.tenantId]);
+    await client.query("COMMIT");
+    res.status(201).json({ data: orderResult.rows[0], total, currency, idempotent: false });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 });

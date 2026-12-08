@@ -125,6 +125,7 @@ ordersRouter.patch("/:id/status", async (req, res) => {
          (platform = 'tiktok' AND marketplace_status IN ('UNPAID', 'ON_HOLD', 'CANCELLED'))
          OR (platform = 'shopify' AND marketplace_status IN ('CANCELLED', 'PENDING', 'AUTHORIZED', 'EXPIRED', 'PARTIALLY_PAID', 'PARTIALLY_REFUNDED', 'REFUNDED', 'VOIDED'))
          OR (platform = 'walmart' AND marketplace_status IN ('CANCELLED', 'FRAUD_CANCEL', 'PO_LINE_AUTOCANCELLED'))
+         OR (platform = 'manual' AND marketplace_status = 'PAYMENT_PENDING' AND $1 <> 'received')
        ))
      RETURNING id, status`,
     [body.status, orderId, req.auth!.tenantId],
@@ -142,6 +143,8 @@ ordersRouter.patch("/:id/status", async (req, res) => {
         ? ["CANCELLED", "PENDING", "AUTHORIZED", "EXPIRED", "PARTIALLY_PAID", "PARTIALLY_REFUNDED", "REFUNDED", "VOIDED"].includes(marketplaceStatus)
         : platform === "walmart"
           ? ["CANCELLED", "FRAUD_CANCEL", "PO_LINE_AUTOCANCELLED"].includes(marketplaceStatus)
+          : platform === "manual"
+            ? marketplaceStatus === "PAYMENT_PENDING" && body.status !== "received"
           : false;
     if (order.rows[0] && blocked && ["ready", "sent_to_workshop", "fulfilled"].includes(body.status)) {
       throw new AppError(409, "Cette commande n’est pas réglée ou a été annulée/remboursée; la production est bloquée.", "MARKETPLACE_ORDER_NOT_FULFILLABLE");

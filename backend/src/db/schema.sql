@@ -70,12 +70,16 @@ CREATE TABLE IF NOT EXISTS orders (
   marketplace_status TEXT,
   line_items JSONB NOT NULL DEFAULT '[]'::jsonb,
   raw_payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+  idempotency_key TEXT,
   placed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (tenant_id, platform, external_order_id)
 );
 
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS marketplace_status TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_tenant_idempotency
+  ON orders (tenant_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS customizations (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

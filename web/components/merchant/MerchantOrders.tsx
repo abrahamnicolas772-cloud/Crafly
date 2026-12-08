@@ -104,6 +104,8 @@ export function MerchantOrders() {
         ? ["CANCELLED", "PENDING", "AUTHORIZED", "EXPIRED", "PARTIALLY_PAID", "PARTIALLY_REFUNDED", "REFUNDED", "VOIDED"].includes(status)
         : order.platform === "walmart"
           ? ["CANCELLED", "FRAUD_CANCEL", "PO_LINE_AUTOCANCELLED"].includes(status)
+          : order.platform === "manual"
+            ? status === "PAYMENT_PENDING"
           : false;
   }
 
@@ -166,7 +168,7 @@ export function MerchantOrders() {
             ) : rows.length ? rows.map((order) => {
               const customizations = order.customizations ?? [];
               const firstProduct = customizations[0]?.product_title || order.line_items?.[0]?.productTitle || "Produit personnalisé";
-              const customer = order.customer_name || order.customer_email || (order.platform === "tiktok" ? "Client TikTok Shop" : "Client Shopify");
+              const customer = order.customer_name || order.customer_email || (order.platform === "tiktok" ? "Client TikTok Shop" : order.platform === "walmart" ? "Client Walmart" : order.platform === "manual" ? "Commande Studio" : "Client Shopify");
               const productionBlocked = isMarketplaceOrderBlocked(order);
               return (
                 <tr key={order.id} className="border-b border-white/[0.05] last:border-0 hover:bg-white/[0.02]">
@@ -183,7 +185,7 @@ export function MerchantOrders() {
                   <td className="px-4 py-3.5">
                     <div className="flex flex-col items-start gap-2">
                       <StatusBadge status={order.status} />
-                      {order.marketplace_status ? <span className={cn("rounded-full border px-2 py-0.5 text-[10px]", productionBlocked ? "border-amber-300/25 bg-amber-300/[0.08] text-amber-100" : "border-white/10 bg-white/[0.03] text-white/50")}>{order.marketplace_status}{productionBlocked ? " · Production bloquée" : ""}</span> : null}
+                      {order.marketplace_status ? <span className={cn("rounded-full border px-2 py-0.5 text-[10px]", productionBlocked ? "border-amber-300/25 bg-amber-300/[0.08] text-amber-100" : "border-white/10 bg-white/[0.03] text-white/50")}>{order.platform === "manual" && order.marketplace_status === "PAYMENT_PENDING" ? t.studio.paymentPending : order.marketplace_status}{productionBlocked ? " · Production bloquée" : ""}</span> : null}
                       <select aria-label={`Statut commande ${order.external_order_id}`} value={order.status} disabled={busyOrder === order.id || productionBlocked} title={productionBlocked ? "Production bloquée : commande annulée, non réglée ou remboursée." : undefined} onChange={(event) => void updateStatus(order.id, event.target.value as OrderStatus)} className="max-w-44 rounded-lg border border-white/10 bg-[#0d110e] px-2 py-1.5 text-xs text-white/65 outline-none focus:border-[#22c55e]/40 disabled:opacity-40">
                         {statusIds.map((status) => <option key={status} value={status}>{t.orderStatus[status]}</option>)}
                       </select>
