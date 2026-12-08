@@ -19,9 +19,10 @@ import { cn } from "@/lib/cn";
 import { DEFAULT_MERCHANT_SETTINGS, merchantSettingsSchema, optionSetSchema, type StoredOptionSet } from "@/lib/settings-schema";
 import { getTenantConfigAction } from "@/lib/tenant-config-actions";
 import { getStudioDraftAction } from "@/lib/studio-draft-actions";
+import { getStudioCartAction, saveStudioCartAction } from "@/lib/studio-cart-actions";
 import { OPTION_SETS } from "@/lib/mock-merchant";
 import { ChevronDown, House, Layers3, LayoutList, Minus, Plus, Settings2, ShoppingBag, SlidersHorizontal, Trash2, X } from "lucide-react";
-import { CART_EVENT, cartCount, cartTotal, readCart, updateQty, type StudioCartLine } from "@/lib/studio-cart";
+import { CART_EVENT, cartCount, cartTotal, readCart, replaceCart, updateQty, type StudioCartLine } from "@/lib/studio-cart";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -54,20 +55,71 @@ export function StudioWorkspace() {
   const [cropOpen, setCropOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartLines, setCartLines] = useState<StudioCartLine[]>([]);
+  const [cartSyncState, setCartSyncState] = useState<"idle" | "saving" | "saved" | "local" | "error">("idle");
+  const cartServerReady = useRef(false);
+  const cartChangedBeforeHydration = useRef(false);
   const replaceRef = useRef<HTMLInputElement>(null);
   const snapshotRef = useRef<(() => string | null) | null>(null);
   const closeProductPicker = useCallback(() => setProductPickerOpen(false), []);
 
   useEffect(() => {
-    const sync = () => setCartLines(readCart());
+    let active = true;
+    let saveTimer: ReturnType<typeof setTimeout> | undefined;
+    let saveQueue: Promise<void> = Promise.resolve();
+    const sync = () => {
+      const lines = readCart();
+      setCartLines(lines);
+      if (applyingServerCart.current) return;
+      if (cartServerReady.current) scheduleSave(lines);
+      else cartChangedBeforeHydration.current = true;
+    };
     const open = () => {
-      sync();
+      setCartLines(readCart());
       setCartOpen(true);
     };
-    sync();
+    const applyingServerCart = { current: false };
+    const scheduleSave = (lines: StudioCartLine[]) => {
+      if (saveTimer) clearTimeout(saveTimer);
+      setCartSyncState("saving");
+      saveTimer = setTimeout(() => {
+        saveQueue = saveQueue.then(async () => {
+          const result = await saveStudioCartAction(lines);
+          if (!active) return;
+          if (result.data) setCartSyncState("saved");
+          else setCartSyncState(process.env.NODE_ENV === "production" ? "error" : "local");
+        });
+      }, 450);
+    };
+    const initialCartLines = readCart();
+    setCartLines(initialCartLines);
+    if (initialCartLines.length) setCartSyncState("local");
     window.addEventListener(CART_EVENT, sync);
     window.addEventListener("hub-cart-open", open);
+    const hydrateCart = async () => {
+      const localLines = readCart();
+      const result = await getStudioCartAction();
+      if (!active) return;
+      cartServerReady.current = true;
+      if (cartChangedBeforeHydration.current) {
+        scheduleSave(readCart());
+        return;
+      }
+      if (result.data !== undefined && result.data !== null) {
+        applyingServerCart.current = true;
+        replaceCart(result.data);
+        applyingServerCart.current = false;
+        setCartLines(result.data);
+        setCartSyncState("saved");
+      } else if (result.data === null && localLines.length) {
+        scheduleSave(localLines);
+      } else if (result.error) {
+        setCartSyncState(process.env.NODE_ENV === "production" ? "error" : "local");
+      }
+    };
+    void hydrateCart();
     return () => {
+      active = false;
+      if (saveTimer) clearTimeout(saveTimer);
       window.removeEventListener(CART_EVENT, sync);
       window.removeEventListener("hub-cart-open", open);
     };
@@ -369,7 +421,7 @@ export function StudioWorkspace() {
                   </div>
                 </li>)}
               </ul>
-              <div className="border-t border-white/[0.08] p-5"><div className="flex items-center justify-between"><span className="text-sm text-white/50">{t.studio.cartTotal}</span><strong className="text-lg">{cartTotal(cartLines).toFixed(2)} <span className="text-xs font-medium text-white/40">{cartLines[0]?.currency === "EUR" ? "€" : cartLines[0]?.currency === "CAD" ? "CA$" : "$"}</span></strong></div><p className="mt-2 text-[11px] leading-relaxed text-white/35">{t.studio.cartSaved}</p><button type="button" onClick={() => setCartOpen(false)} className="mt-4 h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] text-sm font-medium text-white/75 transition hover:bg-white/[0.08]">{t.studio.cartContinue}</button></div>
+              <div className="border-t border-white/[0.08] p-5"><div className="flex items-center justify-between"><span className="text-sm text-white/50">{t.studio.cartTotal}</span><strong className="text-lg">{cartTotal(cartLines).toFixed(2)} <span className="text-xs font-medium text-white/40">{cartLines[0]?.currency === "EUR" ? "€" : cartLines[0]?.currency === "CAD" ? "CA$" : "$"}</span></strong></div><p role="status" className={cn("mt-2 text-[11px] leading-relaxed", cartSyncState === "error" ? "text-rose-200" : "text-white/35")}>{cartSyncState === "saving" ? t.studio.cartSyncing : cartSyncState === "saved" ? t.studio.cartSynced : cartSyncState === "error" ? t.studio.cartSyncError : t.studio.cartSavedLocal}</p><button type="button" onClick={() => setCartOpen(false)} className="mt-4 h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] text-sm font-medium text-white/75 transition hover:bg-white/[0.08]">{t.studio.cartContinue}</button></div>
             </> : <div className="flex flex-1 flex-col items-center justify-center px-8 text-center"><span className="grid h-14 w-14 place-items-center rounded-2xl border border-[#22c55e]/15 bg-[#22c55e]/[0.06] text-[#4ade80]"><ShoppingBag size={22} /></span><p className="mt-4 max-w-[230px] text-sm text-white/45">{t.studio.cartEmpty}</p><button type="button" onClick={() => setCartOpen(false)} className="mt-5 rounded-xl border border-white/10 px-4 py-2 text-xs text-white/65 hover:bg-white/[0.05]">{t.studio.cartContinue}</button></div>}
           </aside>
         </div>

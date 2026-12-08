@@ -42,6 +42,10 @@ function writeCart(lines: StudioCartLine[]) {
   emit();
 }
 
+export function replaceCart(lines: StudioCartLine[]) {
+  writeCart(lines.slice(0, 30));
+}
+
 export function addCartLine(line: Omit<StudioCartLine, "id" | "qty">) {
   const next: StudioCartLine = {
     ...line,

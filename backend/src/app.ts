@@ -18,6 +18,7 @@ import { tenantConfigRouter } from "./routes/tenantConfig.js";
 import { adminRouter } from "./routes/admin.js";
 import { platformSettingsRouter } from "./routes/platformSettings.js";
 import { studioDraftsRouter } from "./routes/studioDrafts.js";
+import { studioCartRouter } from "./routes/studioCart.js";
 
 export function createApp() {
   const app = express();
@@ -45,6 +46,7 @@ export function createApp() {
   app.use("/v1/admin", adminRouter);
   app.use("/v1/platform", platformSettingsRouter);
   app.use("/v1/studio/drafts", studioDraftsRouter);
+  app.use("/v1/studio/cart", studioCartRouter);
   app.use("/v1/api-keys", apiKeysRouter);
   app.use("/v1/tenant-config", tenantConfigRouter);
   app.use("/v1/uploads", uploadsRouter);
