@@ -1,7 +1,7 @@
 "use client";
 
 import { containsForbidden, fieldOf, productionFileName, studioTotalFor, type StudioConfig } from "@/components/studio/studio-config";
-import { writeStudioDraft } from "@/components/studio/studio-draft";
+import { serializeStudioDraft, writeStudioDraft } from "@/components/studio/studio-draft";
 import { STUDIO_FONTS, STUDIO_OPTIONS, type StudioState } from "@/components/studio/types";
 import { addCartLine } from "@/lib/studio-cart";
 import { saveStudioDraftAction } from "@/lib/studio-draft-actions";
@@ -72,7 +72,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     setSavingDraft(true);
     setDraftError(false);
     setDraft(t.studio.savingDraft);
-    const payload = { ...state, optionSetId: config.optionSet.id, savedAt: new Date().toISOString() };
+    const payload = serializeStudioDraft(state, config.optionSet.id);
     const result = await saveStudioDraftAction(config.optionSet.id, payload);
     if (result.data) {
       try { writeStudioDraft(state, config.optionSet.id); } catch { /* Browser cache is optional; the database save already succeeded. */ }

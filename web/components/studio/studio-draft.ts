@@ -14,6 +14,12 @@ export type StudioDraft = StudioState & {
   savedAt: string;
 };
 
+type SerializedStudioDraft = StudioState & {
+  optionSetId: string;
+  savedAt: string;
+  images: Record<string, string>;
+};
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
@@ -35,15 +41,25 @@ export function parseStudioDraft(raw: unknown): StudioDraft | null {
   const selectedIds = Array.isArray(raw.selectedIds)
     ? raw.selectedIds.filter((item): item is string => typeof item === "string")
     : [];
+  const imageData = isRecord(raw.images) ? raw.images : {};
+  const resolveImage = (value: unknown) => {
+    if (typeof value !== "string") return null;
+    if (!value.startsWith("draft-image:")) return value;
+    const resolved = imageData[value.slice("draft-image:".length)];
+    return typeof resolved === "string" ? resolved : null;
+  };
   const layers = Array.isArray(raw.layers)
     ? raw.layers
-        .map((item, index) => parseLayer(item, `ly_m${index}`))
+        .map((item, index) => {
+          if (!isRecord(item)) return null;
+          return parseLayer({ ...item, src: resolveImage(item.src), originalSrc: resolveImage(item.originalSrc) }, `ly_m${index}`);
+        })
         .filter((item): item is NonNullable<typeof item> => Boolean(item))
     : [];
 
   const migrated = syncLegacyFields({
     ...INITIAL_STUDIO,
-    imageSrc: typeof raw.imageSrc === "string" ? raw.imageSrc : null,
+    imageSrc: resolveImage(raw.imageSrc),
     imageName: typeof raw.imageName === "string" ? raw.imageName : null,
     text: typeof raw.text === "string" ? raw.text : INITIAL_STUDIO.text,
     optionId,
@@ -89,6 +105,31 @@ export function parseStudioDraft(raw: unknown): StudioDraft | null {
   };
 }
 
+export function serializeStudioDraft(state: StudioState, optionSetId: string): SerializedStudioDraft {
+  const images: Record<string, string> = {};
+  const imageIds = new Map<string, string>();
+  const storeImage = (src: string | null) => {
+    if (!src?.startsWith("data:")) return src;
+    let id = imageIds.get(src);
+    if (!id) {
+      id = `image-${imageIds.size + 1}`;
+      imageIds.set(src, id);
+      images[id] = src;
+    }
+    return `draft-image:${id}`;
+  };
+  const mapped = {
+    ...state,
+    imageSrc: storeImage(state.imageSrc),
+    layers: state.layers.map((layer) => ({
+      ...layer,
+      src: storeImage(layer.src),
+      originalSrc: storeImage(layer.originalSrc),
+    })),
+  };
+  return { ...syncLegacyFields(mapped), optionSetId, savedAt: new Date().toISOString(), images };
+}
+
 export function readStudioDraft(): StudioDraft | null {
   if (typeof window === "undefined") return null;
   try {
@@ -101,10 +142,6 @@ export function readStudioDraft(): StudioDraft | null {
 }
 
 export function writeStudioDraft(state: StudioState, optionSetId: string) {
-  const payload: StudioDraft = {
-    ...syncLegacyFields(state),
-    optionSetId,
-    savedAt: new Date().toISOString(),
-  };
+  const payload = serializeStudioDraft(state, optionSetId);
   window.localStorage.setItem(STUDIO_DRAFT_KEY, JSON.stringify(payload));
 }
