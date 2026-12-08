@@ -17,6 +17,7 @@ import { walmartWebhookHandler } from "./channels/walmart/webhook.js";
 import { tenantConfigRouter } from "./routes/tenantConfig.js";
 import { adminRouter } from "./routes/admin.js";
 import { platformSettingsRouter } from "./routes/platformSettings.js";
+import { studioDraftsRouter } from "./routes/studioDrafts.js";
 
 export function createApp() {
   const app = express();
@@ -36,13 +37,14 @@ export function createApp() {
   app.post("/v1/webhooks/walmart", express.raw({ type: "*/*", limit: "2mb" }), (req, res, next) => {
     void walmartWebhookHandler(req, res).catch(next);
   });
-  app.use(express.json({ limit: "2mb" }));
+  app.use(express.json({ limit: "8mb" }));
   app.use("/uploads", express.static(path.resolve(env.UPLOAD_DIR)));
 
   app.use(healthRouter);
   app.use("/v1/auth", authRouter);
   app.use("/v1/admin", adminRouter);
   app.use("/v1/platform", platformSettingsRouter);
+  app.use("/v1/studio/drafts", studioDraftsRouter);
   app.use("/v1/api-keys", apiKeysRouter);
   app.use("/v1/tenant-config", tenantConfigRouter);
   app.use("/v1/uploads", uploadsRouter);

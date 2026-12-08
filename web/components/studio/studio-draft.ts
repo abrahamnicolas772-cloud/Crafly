@@ -9,8 +9,6 @@ import {
 } from "@/components/studio/types";
 
 export const STUDIO_DRAFT_KEY = "crafly_studio_draft";
-export const STUDIO_DRAFT_SAVED_AT = "2026-10-25T17:00:00.000Z";
-
 export type StudioDraft = StudioState & {
   optionSetId: string;
   savedAt: string;
@@ -87,7 +85,7 @@ export function parseStudioDraft(raw: unknown): StudioDraft | null {
   return {
     ...migrated,
     optionSetId,
-    savedAt: typeof raw.savedAt === "string" ? raw.savedAt : STUDIO_DRAFT_SAVED_AT,
+    savedAt: typeof raw.savedAt === "string" ? raw.savedAt : new Date().toISOString(),
   };
 }
 
@@ -106,7 +104,7 @@ export function writeStudioDraft(state: StudioState, optionSetId: string) {
   const payload: StudioDraft = {
     ...syncLegacyFields(state),
     optionSetId,
-    savedAt: STUDIO_DRAFT_SAVED_AT,
+    savedAt: new Date().toISOString(),
   };
   window.localStorage.setItem(STUDIO_DRAFT_KEY, JSON.stringify(payload));
 }

@@ -10,7 +10,7 @@ import { duplicateLayers, patchLayers, removeLayers, resetImageEdits, selectedLa
 import { PreviewCanvas } from "@/components/studio/PreviewCanvas";
 import { PropertiesPanel, replaceStudioImage } from "@/components/studio/PropertiesPanel";
 import { createStudioConfig, loadStudioConfig, type StudioConfig } from "@/components/studio/studio-config";
-import { readStudioDraft, type StudioDraft } from "@/components/studio/studio-draft";
+import { parseStudioDraft, readStudioDraft, type StudioDraft } from "@/components/studio/studio-draft";
 import { SummaryPanel } from "@/components/studio/SummaryPanel";
 import { StudioProductPicker } from "@/components/studio/StudioProductPicker";
 import { ToolPanel } from "@/components/studio/ToolPanel";
@@ -18,6 +18,7 @@ import { INITIAL_STUDIO } from "@/components/studio/types";
 import { cn } from "@/lib/cn";
 import { DEFAULT_MERCHANT_SETTINGS, merchantSettingsSchema, optionSetSchema, type StoredOptionSet } from "@/lib/settings-schema";
 import { getTenantConfigAction } from "@/lib/tenant-config-actions";
+import { getStudioDraftAction } from "@/lib/studio-draft-actions";
 import { OPTION_SETS } from "@/lib/mock-merchant";
 import { ChevronDown, House, Layers3, LayoutList, Minus, Plus, Settings2, ShoppingBag, SlidersHorizontal, Trash2, X } from "lucide-react";
 import { CART_EVENT, cartCount, cartTotal, readCart, updateQty, type StudioCartLine } from "@/lib/studio-cart";
@@ -76,9 +77,10 @@ export function StudioWorkspace() {
     let active = true;
     const faces: FontFace[] = [];
     const hydrate = async () => {
-      const [settingsResult, setsResult] = await Promise.all([
+      const [settingsResult, setsResult, draftResult] = await Promise.all([
         getTenantConfigAction<unknown>("merchant_settings"),
         getTenantConfigAction<unknown>("option_sets"),
+        getStudioDraftAction(),
       ]);
       if (!active) return;
       const settingsParsed = merchantSettingsSchema.safeParse(settingsResult.data ?? DEFAULT_MERCHANT_SETTINGS);
@@ -89,7 +91,7 @@ export function StudioWorkspace() {
         return parsed.success ? [parsed.data] : [];
       });
       const products = sets.length ? sets : OPTION_SETS.map((set) => optionSetSchema.parse(set));
-      const draft = readStudioDraft();
+      const draft = parseStudioDraft(draftResult.data) ?? readStudioDraft();
       const next = createStudioConfig(settings, products, setParam ?? draft?.optionSetId);
       setProducts(products);
       setConfig(next);

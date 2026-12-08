@@ -4,6 +4,7 @@ import { containsForbidden, fieldOf, productionFileName, studioTotalFor, type St
 import { writeStudioDraft } from "@/components/studio/studio-draft";
 import { STUDIO_FONTS, STUDIO_OPTIONS, type StudioState } from "@/components/studio/types";
 import { addCartLine } from "@/lib/studio-cart";
+import { saveStudioDraftAction } from "@/lib/studio-draft-actions";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { Check, Loader2 } from "lucide-react";
 import { useState } from "react";
@@ -14,6 +15,8 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   const t = useAppCopy();
   const [cart, setCart] = useState<CartState>("idle");
   const [draft, setDraft] = useState<string | null>(null);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [draftError, setDraftError] = useState(false);
   const total = studioTotalFor(state, config);
   const option = STUDIO_OPTIONS.find((item) => item.id === state.optionId);
   const font = STUDIO_FONTS.find((item) => item.id === state.fontId);
@@ -64,10 +67,30 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     }
   }
 
-  function saveDraft() {
-    writeStudioDraft(state, config.optionSet.id);
-    setDraft(t.studio.draftSaved);
-    window.setTimeout(() => setDraft(null), 2200);
+  async function saveDraft() {
+    if (savingDraft) return;
+    setSavingDraft(true);
+    setDraftError(false);
+    setDraft(t.studio.savingDraft);
+    const payload = { ...state, optionSetId: config.optionSet.id, savedAt: new Date().toISOString() };
+    const result = await saveStudioDraftAction(config.optionSet.id, payload);
+    if (result.data) {
+      try { writeStudioDraft(state, config.optionSet.id); } catch { /* Browser cache is optional; the database save already succeeded. */ }
+      setDraft(t.studio.draftSaved);
+    } else if (process.env.NODE_ENV !== "production") {
+      try {
+        writeStudioDraft(state, config.optionSet.id);
+        setDraft(t.studio.draftSavedLocal);
+      } catch {
+        setDraftError(true);
+        setDraft(result.error ?? t.studio.draftSaveError);
+      }
+    } else {
+      setDraftError(true);
+      setDraft(result.error ?? t.studio.draftSaveError);
+    }
+    setSavingDraft(false);
+    window.setTimeout(() => setDraft(null), 3200);
   }
 
   return (
@@ -162,10 +185,10 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         {cart === "idle" ? t.studio.addCart : null}
       </button>
 
-      <button type="button" onClick={saveDraft} className="h-11 rounded-xl border border-white/10 bg-white/[0.04] text-sm hover:bg-white/[0.08]">
-        {t.studio.saveDraft}
+      <button type="button" disabled={savingDraft} onClick={() => void saveDraft()} className="h-11 rounded-xl border border-white/10 bg-white/[0.04] text-sm hover:bg-white/[0.08] disabled:opacity-50">
+        {savingDraft ? t.studio.savingDraft : t.studio.saveDraft}
       </button>
-      {draft ? <p className="text-center text-xs text-emerald-200">{draft}</p> : null}
+      {draft ? <p role={draftError ? "alert" : "status"} className={`text-center text-xs ${draftError ? "text-rose-200" : "text-emerald-200"}`}>{draft}</p> : null}
       <p className="text-center text-[11px] text-white/35">
         {config.settings.termsUrl ? (
           <a href={config.settings.termsUrl} className="underline" target="_blank" rel="noreferrer">
