@@ -59,6 +59,21 @@ export async function requireStaff(req: Request, _res: Response, next: NextFunct
   }
 }
 
+export async function requireAdmin(req: Request, _res: Response, next: NextFunction) {
+  try {
+    await attachAuth(req);
+    if (!req.auth || req.auth.via !== "jwt") {
+      throw new AppError(401, "Admin session required", "UNAUTHENTICATED");
+    }
+    if (req.auth.role !== "admin") {
+      throw new AppError(403, "Admin access required", "FORBIDDEN");
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
 async function attachAuth(req: Request) {
   const header = req.header("authorization");
   const apiKey = req.header("x-api-key");
