@@ -1,37 +1,25 @@
 "use client";
 
 import { HardLink } from "@/components/landing/HardLink";
-import { DashFrame } from "@/components/dash/DashFrame";
-import { MerchantSidebar } from "@/components/merchant/MerchantSidebar";
-import { useAppCopy, useLandingCopy, useLandingLocale } from "@/components/landing/LandingLocale";
-import { MerchantDashboardView } from "@/components/merchant/MerchantDashboardView";
-import type { SessionUser } from "@/lib/mock-auth";
+import { useLandingCopy } from "@/components/landing/LandingLocale";
+import { StudioFallback } from "@/components/studio/StudioPageShell";
+import { StudioWorkspace } from "@/components/studio/StudioWorkspace";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { Suspense } from "react";
 
-function DashboardPreview({ user }: { user: SessionUser | null }) {
-  const { locale } = useLandingLocale();
-  const liveUser = user?.role === "merchant" ? user : null;
-  const liveConsole = Boolean(liveUser);
-  const demoName = locale === "fr" ? "Boutique Démo" : "Demo Store";
-  const consoleUser: SessionUser = liveUser ?? { name: demoName, email: "demo@customifypro.test", role: "merchant" };
-  const merchantName = consoleUser.name;
-  const appCopy = useAppCopy();
+function StudioPreview() {
   return (
-    <div className="relative mx-auto max-w-[1280px] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0b0e0c] p-2 shadow-[0_40px_120px_rgba(0,0,0,0.5),0_0_90px_rgba(34,197,94,0.08)] sm:rounded-[22px] sm:p-5">
-      <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#111512] px-3 py-2 sm:px-4">
-        <div className="flex items-center gap-2.5"><span className="h-2 w-2 rounded-full bg-[#4ade80]" /><span className="text-[11px] font-semibold text-white/80">CustomifyPro · Console</span></div>
-        <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[9px] font-medium text-white/45">{liveConsole ? (locale === "fr" ? "Connectée à votre boutique" : "Connected to your store") : (locale === "fr" ? "Démo · données de démonstration" : "Demo · sample data")}</span>
-      </div>
-      <div className="overflow-hidden rounded-xl border border-white/[0.06] bg-[#08080a]">
-        <DashFrame user={consoleUser} tone="merchant" title={appCopy.merchantNav.dashboard} sidebar={({ open, onClose }) => <MerchantSidebar user={consoleUser} open={open} onClose={onClose} preview={!liveConsole} />}>
-          <MerchantDashboardView merchantName={merchantName} preview={!liveConsole} />
-        </DashFrame>
+    <div className="relative mx-auto h-[min(760px,78dvh)] min-h-[560px] max-w-[1480px] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#080a09] p-2 shadow-[0_40px_120px_rgba(0,0,0,0.5),0_0_90px_rgba(34,197,94,0.08)] sm:rounded-[22px] sm:p-4">
+      <div className="h-full overflow-hidden rounded-xl border border-white/[0.06] bg-[#080a09]">
+        <Suspense fallback={<div className="p-6"><StudioFallback /></div>}>
+          <StudioWorkspace />
+        </Suspense>
       </div>
     </div>
   );
 }
 
-export function Hero({ user = null }: { user?: SessionUser | null } = {}) {
+export function Hero() {
   const t = useLandingCopy();
   return (
     <section className="relative isolate overflow-hidden bg-[#070908] px-5 pt-3 sm:pt-4">
@@ -49,11 +37,11 @@ export function Hero({ user = null }: { user?: SessionUser | null } = {}) {
         </h1>
         <p className="mx-auto mt-4 max-w-none text-[12px] leading-relaxed text-white/48 sm:text-[14px] lg:whitespace-nowrap">{t.hero.sub1} {t.hero.sub2}</p>
         <div className="mt-5 flex flex-col justify-center gap-2.5 sm:flex-row">
-          <HardLink href="/signup" className="landing-cta inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-5 text-[12px] font-semibold"><span>{t.hero.trial}</span><ArrowUpRight size={14} /></HardLink>
-          <HardLink href="/studio" className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-white/[0.1] bg-white/[0.035] px-5 text-[12px] font-medium text-white/80 transition hover:bg-white/[0.07] hover:text-white"><span>{t.hero.studio}</span><ArrowDown size={13} /></HardLink>
+          <HardLink href="/studio" className="landing-cta inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-5 text-[12px] font-semibold"><span>{t.hero.studio}</span><ArrowUpRight size={14} /></HardLink>
+          <HardLink href="/signup" className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-white/[0.1] bg-white/[0.035] px-5 text-[12px] font-medium text-white/80 transition hover:bg-white/[0.07] hover:text-white"><span>{t.hero.trial}</span><ArrowDown size={13} /></HardLink>
         </div>
       </div>
-      <div className="mx-auto mt-8 max-w-[1320px] px-0 sm:mt-9 sm:px-4"><DashboardPreview user={user} /></div>
+      <div className="mx-auto mt-8 max-w-[1520px] px-0 sm:mt-9 sm:px-4"><StudioPreview /></div>
     </section>
   );
 }
