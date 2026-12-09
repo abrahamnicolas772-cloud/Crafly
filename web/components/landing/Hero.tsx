@@ -1,71 +1,37 @@
 "use client";
 
 import { HardLink } from "@/components/landing/HardLink";
-import { BrandLogo } from "@/components/brand/BrandLogo";
-import { useLandingCopy } from "@/components/landing/LandingLocale";
-import { ArrowDown, ArrowUpRight, Image as ImageIcon, LayoutDashboard, PackageCheck, Search, Type } from "lucide-react";
+import { DashFrame } from "@/components/dash/DashFrame";
+import { MerchantSidebar } from "@/components/merchant/MerchantSidebar";
+import { useAppCopy, useLandingCopy, useLandingLocale } from "@/components/landing/LandingLocale";
+import { MerchantDashboardView } from "@/components/merchant/MerchantDashboardView";
+import type { SessionUser } from "@/lib/mock-auth";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 
-function DashboardPreview() {
-  const navIcons = [LayoutDashboard, PackageCheck, ImageIcon, Type];
-
+function DashboardPreview({ user }: { user: SessionUser | null }) {
+  const { locale } = useLandingLocale();
+  const liveUser = user?.role === "merchant" ? user : null;
+  const liveConsole = Boolean(liveUser);
+  const demoName = locale === "fr" ? "Boutique Démo" : "Demo Store";
+  const consoleUser: SessionUser = liveUser ?? { name: demoName, email: "demo@customifypro.test", role: "merchant" };
+  const merchantName = consoleUser.name;
+  const appCopy = useAppCopy();
   return (
-    <div
-      role="img"
-      aria-label="Aperçu de la console CustomifyPro avec navigation et cartes de tableau de bord"
-      className="relative mx-auto w-full max-w-[1030px] overflow-hidden rounded-t-[18px] border border-white/[0.1] bg-[#101113] text-left shadow-[0_40px_120px_rgba(0,0,0,0.55),0_0_90px_rgba(34,197,94,0.08)] sm:rounded-t-[22px]"
-    >
-      <div className="grid h-11 grid-cols-[44px_1fr] border-b border-white/[0.06] bg-[#111214] sm:h-[54px] sm:grid-cols-[150px_1fr]">
-        <div className="flex items-center justify-center gap-2 border-r border-white/[0.06] sm:justify-start sm:px-4">
-          <BrandLogo heightClass="h-6" compact />
-        </div>
-        <div className="flex items-center gap-3 px-3 sm:px-5">
-          <div className="flex h-6 min-w-0 flex-1 items-center gap-2 rounded-full bg-[#202123] px-3 sm:h-7 sm:max-w-[360px]">
-            <Search size={11} className="shrink-0 text-white/25" />
-            <span className="h-1.5 w-24 rounded-full bg-white/[0.08] sm:w-40" />
-          </div>
-          <div className="ml-auto flex items-center gap-2"><span className="h-4 w-4 rounded-full bg-white/[0.07] sm:h-[18px] sm:w-[18px]" /><span className="h-4 w-4 rounded-full bg-white/[0.07] sm:h-[18px] sm:w-[18px]" /><span className="h-5 w-10 rounded-full bg-[#202123] sm:h-6 sm:w-[58px]" /></div>
-        </div>
+    <div className="relative mx-auto max-w-[1280px] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0b0e0c] p-2 shadow-[0_40px_120px_rgba(0,0,0,0.5),0_0_90px_rgba(34,197,94,0.08)] sm:rounded-[22px] sm:p-5">
+      <div className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-white/[0.07] bg-[#111512] px-3 py-2 sm:px-4">
+        <div className="flex items-center gap-2.5"><span className="h-2 w-2 rounded-full bg-[#4ade80]" /><span className="text-[11px] font-semibold text-white/80">CustomifyPro · Console</span></div>
+        <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[9px] font-medium text-white/45">{liveConsole ? (locale === "fr" ? "Connectée à votre boutique" : "Connected to your store") : (locale === "fr" ? "Démo · données de démonstration" : "Demo · sample data")}</span>
       </div>
-
-      <div className="grid min-h-[244px] grid-cols-[44px_1fr] sm:min-h-[310px] sm:grid-cols-[150px_1fr]">
-        <aside className="border-r border-white/[0.06] bg-[#111214] px-1.5 py-4 sm:px-3">
-          <div className="mb-4 hidden h-5 w-[72px] rounded-full bg-white/[0.055] sm:block" />
-          <div className="space-y-2.5">
-            {navIcons.map((Icon, i) => (
-              <div key={i} className={`flex h-7 items-center justify-center gap-2 rounded-md sm:justify-start sm:px-2 ${i === 0 ? "bg-[#22c55e]/10 text-[#4ade80]" : "text-white/30"}`}>
-                <Icon size={12} />
-                <span className={`hidden h-1.5 rounded-full sm:block ${i === 0 ? "w-[62px] bg-[#4ade80]/35" : "w-[50px] bg-white/[0.09]"}`} />
-              </div>
-            ))}
-          </div>
-          <div className="mt-5 hidden space-y-2 sm:block"><span className="block h-1.5 w-16 rounded-full bg-white/[0.05]" /><span className="block h-1.5 w-12 rounded-full bg-white/[0.05]" /></div>
-        </aside>
-
-        <div
-          className="relative min-w-0 overflow-hidden p-2.5 sm:p-4"
-          style={{
-            backgroundColor: "#0b0c0d",
-            backgroundImage: "linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px)",
-            backgroundSize: "36px 36px",
-          }}
-        >
-          <div className="relative grid grid-cols-3 gap-2 sm:gap-3">
-            {Array.from({ length: 6 }, (_, index) => (
-              <div key={index} className="min-h-[72px] rounded-lg border border-white/[0.045] bg-[#171819]/95 p-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.12)] sm:min-h-[102px] sm:rounded-xl sm:p-3.5">
-                <span className={`mb-2 block h-1.5 rounded-full bg-white/[0.14] ${index % 2 === 0 ? "w-1/2" : "w-2/5"}`} />
-                <span className="mb-1.5 block h-1.5 w-4/5 rounded-full bg-white/[0.08]" />
-                <span className="mb-1.5 block h-1.5 w-3/5 rounded-full bg-white/[0.07]" />
-                <span className="block h-1.5 w-2/5 rounded-full bg-white/[0.055]" />
-              </div>
-            ))}
-          </div>
-        </div>
+      <div className="overflow-hidden rounded-xl border border-white/[0.06] bg-[#08080a]">
+        <DashFrame user={consoleUser} tone="merchant" title={appCopy.merchantNav.dashboard} sidebar={({ open, onClose }) => <MerchantSidebar user={consoleUser} open={open} onClose={onClose} preview={!liveConsole} />}>
+          <MerchantDashboardView merchantName={merchantName} preview={!liveConsole} />
+        </DashFrame>
       </div>
     </div>
   );
 }
 
-export function Hero() {
+export function Hero({ user = null }: { user?: SessionUser | null } = {}) {
   const t = useLandingCopy();
   return (
     <section className="relative isolate overflow-hidden bg-[#070908] px-5 pt-3 sm:pt-4">
@@ -87,7 +53,7 @@ export function Hero() {
           <HardLink href="/studio" className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-white/[0.1] bg-white/[0.035] px-5 text-[12px] font-medium text-white/80 transition hover:bg-white/[0.07] hover:text-white"><span>{t.hero.studio}</span><ArrowDown size={13} /></HardLink>
         </div>
       </div>
-      <div className="mx-auto mt-8 max-w-[1090px] px-0 sm:mt-9 sm:px-4"><DashboardPreview /></div>
+      <div className="mx-auto mt-8 max-w-[1320px] px-0 sm:mt-9 sm:px-4"><DashboardPreview user={user} /></div>
     </section>
   );
 }

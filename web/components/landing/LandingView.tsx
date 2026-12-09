@@ -31,7 +31,7 @@ export function LandingView({
         <BackgroundGlow />
         <Navbar homeHref={homeHref} user={user} />
         <main>
-          <Hero />
+          <Hero user={user} />
           <TrustBar />
           <Features />
           <HowItWorks />

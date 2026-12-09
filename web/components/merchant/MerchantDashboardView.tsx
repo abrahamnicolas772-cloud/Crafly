@@ -16,6 +16,19 @@ const CHANNEL_META = [
   { id: "walmart" as const, label: "Walmart", color: "#a6d957" },
 ];
 
+const PREVIEW_SUMMARY: MerchantDashboardSummary = {
+  totalOrders: 842,
+  ordersThisMonth: 186,
+  ordersQuota: 300,
+  statusCounts: { received: 18, customizing: 12, ready: 20, sent_to_workshop: 8, fulfilled: 127, error: 1 },
+  channels: { shopify: 93, tiktok: 55, walmart: 38 },
+  latestOrders: [
+    { id: "preview-1", platform: "shopify", external_order_id: "CP-1048", status: "received", marketplace_status: "PAID", customer_name: "Client démo", customer_email: null, line_items: [{ productTitle: "Mug photo", quantity: 1, customization: { text: "Emma", font: "Script" } }], placed_at: "2026-12-08T10:42:00.000Z", created_at: "2026-12-08T10:42:00.000Z", customizations: [] },
+    { id: "preview-2", platform: "tiktok", external_order_id: "TT-0826", status: "customizing", marketplace_status: "PAID", customer_name: "Client démo", customer_email: null, line_items: [{ productTitle: "T-shirt personnalisé", quantity: 1, customization: { text: "LEO", font: "Sans" } }], placed_at: "2026-12-08T09:18:00.000Z", created_at: "2026-12-08T09:18:00.000Z", customizations: [] },
+    { id: "preview-3", platform: "walmart", external_order_id: "WM-0312", status: "ready", marketplace_status: "PAID", customer_name: "Client démo", customer_email: null, line_items: [{ productTitle: "Coque personnalisée", quantity: 1 }], placed_at: "2026-12-08T08:35:00.000Z", created_at: "2026-12-08T08:35:00.000Z", customizations: [] },
+  ],
+};
+
 function dateLabel(value: string) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
@@ -31,10 +44,10 @@ function MetricCard({ label, value, note, icon }: { label: string; value: string
   );
 }
 
-export function MerchantDashboardView({ merchantName }: { merchantName: string }) {
+export function MerchantDashboardView({ merchantName, preview = false }: { merchantName: string; preview?: boolean }) {
   const t = useAppCopy();
-  const [summary, setSummary] = useState<MerchantDashboardSummary | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState<MerchantDashboardSummary | null>(preview ? PREVIEW_SUMMARY : null);
+  const [loading, setLoading] = useState(!preview);
   const [error, setError] = useState<string | null>(null);
   const [optionSets, setOptionSets] = useState<OptionSet[]>(OPTION_SETS);
 
@@ -50,11 +63,12 @@ export function MerchantDashboardView({ merchantName }: { merchantName: string }
   }
 
   useEffect(() => {
+    if (preview) return;
     void refresh();
     void getTenantConfigAction<OptionSet[]>("option_sets").then((result) => {
       if (!result.error && result.data) setOptionSets(result.data);
     });
-  }, []);
+  }, [preview]);
 
   const activeSets = activeOptionSetCount(optionSets);
   const ordersThisMonth = summary?.ordersThisMonth ?? 0;
@@ -87,10 +101,10 @@ export function MerchantDashboardView({ merchantName }: { merchantName: string }
     <div className="mx-auto max-w-[1500px] space-y-5 text-white">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div><p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#4ade80]">{t.merchantDash.kicker}</p><h1 className="mt-1.5 text-[1.7rem] font-semibold tracking-[-0.04em] sm:text-[2rem]">{t.merchantDash.hello}, {merchantName}</h1><p className="mt-1 text-[13px] text-white/45">{t.merchantDash.subtitle}</p></div>
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        {!preview ? <div className="flex items-center gap-2 self-start sm:self-auto">
           <button type="button" onClick={() => void refresh()} disabled={loading} aria-label={t.merchantOrders.refresh} className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.03] text-white/60 transition hover:border-white/20 hover:text-white disabled:opacity-50"><RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} /></button>
           <Link href="/merchant/options" className="landing-cta inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-[13px] font-semibold text-[#06120a] shadow-sm"><Plus size={16} /> {t.merchantDash.createSet}</Link>
-        </div>
+        </div> : null}
       </div>
 
       {error ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.07] px-4 py-3 text-sm text-rose-200">{error}</p> : null}
@@ -107,7 +121,7 @@ export function MerchantDashboardView({ merchantName }: { merchantName: string }
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(290px,.8fr)]">
         <section className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#101411] shadow-[0_12px_36px_rgba(0,0,0,.16)]">
-          <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4"><div><h2 className="text-[14px] font-semibold">{t.merchantDash.latestTransactions}</h2><p className="mt-0.5 text-[11px] text-white/35">{t.merchantDash.activity}</p></div><Link href="/merchant/orders" className="inline-flex items-center gap-1 text-[12px] font-medium text-[#4ade80] hover:text-[#86efac]">{t.merchantDash.seeAll}<ArrowRight size={14} /></Link></div>
+          <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4"><div><h2 className="text-[14px] font-semibold">{t.merchantDash.latestTransactions}</h2><p className="mt-0.5 text-[11px] text-white/35">{t.merchantDash.activity}</p></div>{preview ? <span className="text-[12px] font-medium text-[#4ade80]">{t.merchantDash.seeAll}<ArrowRight className="ml-1 inline" size={14} /></span> : <Link href="/merchant/orders" className="inline-flex items-center gap-1 text-[12px] font-medium text-[#4ade80] hover:text-[#86efac]">{t.merchantDash.seeAll}<ArrowRight size={14} /></Link>}</div>
           <div className="divide-y divide-white/[0.06]">
             {loading ? <p className="px-5 py-8 text-center text-xs text-white/40">{t.merchantOrders.loading}</p> : summary?.latestOrders.length ? summary.latestOrders.map((order: Order) => {
               const channel = CHANNEL_META.find((item) => item.id === order.platform);
@@ -122,13 +136,13 @@ export function MerchantDashboardView({ merchantName }: { merchantName: string }
           <div className="flex items-center justify-between"><div><h2 className="text-[14px] font-semibold">{t.merchantDash.orderSplit}</h2><p className="mt-0.5 text-[11px] text-white/35">{t.merchantDash.channels}</p></div><Link href="/merchant/integrations" aria-label={t.merchantDash.manage} className="grid h-8 w-8 place-items-center rounded-lg text-white/45 hover:bg-white/[0.06]"><Cable size={16} /></Link></div>
           <div className="flex items-center justify-center py-5"><div className="relative grid h-40 w-40 place-items-center rounded-full" style={{ background: donutBackground }}><div className="grid h-[116px] w-[116px] content-center justify-items-center rounded-full bg-[#101411]"><span className="text-[1.65rem] font-semibold tracking-tight">{loading ? "—" : channelTotal}</span><span className="text-[10px] text-white/40">{t.merchantDash.ordersMonth}</span></div></div></div>
           <ul className="space-y-3">{CHANNEL_META.map((channel) => <li key={channel.id} className="flex items-center justify-between text-[12px]"><span className="flex items-center gap-2 text-white/65"><i className="h-2.5 w-2.5 rounded-full" style={{ background: channel.color }} />{channel.label}</span><span className="font-semibold text-white/85">{loading ? "—" : summary?.channels[channel.id] ?? 0}<span className="ml-1 font-normal text-white/35">{channelTotal ? `${Math.round(((summary?.channels[channel.id] ?? 0) / channelTotal) * 100)}%` : "0%"}</span></span></li>)}</ul>
-          <Link href="/merchant/integrations" className="mt-5 flex h-9 items-center justify-center rounded-lg border border-white/10 text-[12px] font-medium text-white/65 transition hover:bg-white/[0.05]">{t.merchantDash.manage}</Link>
+          {preview ? <span className="mt-5 flex h-9 items-center justify-center rounded-lg border border-white/10 text-[12px] font-medium text-white/65">{t.merchantDash.manage}</span> : <Link href="/merchant/integrations" className="mt-5 flex h-9 items-center justify-center rounded-lg border border-white/10 text-[12px] font-medium text-white/65 transition hover:bg-white/[0.05]">{t.merchantDash.manage}</Link>}
         </section>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <section className="rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.16)]"><div className="flex items-center justify-between"><div><h2 className="text-[14px] font-semibold">{t.merchantDash.orderStatus}</h2><p className="mt-0.5 text-[11px] text-white/35">{loading ? "—" : summary?.totalOrders ?? 0} {t.merchantDash.latestTransactions.toLowerCase()}</p></div><Store size={18} className="text-[#4ade80]" /></div><div className="mt-5 flex items-center justify-between text-[12px]"><span className="text-white/60">{t.merchantOrders.readyCount}</span><strong>{loading ? "—" : readyCount}</strong></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-white/[0.08]"><div className="h-full rounded-full bg-[#4ade80] transition-all" style={{ width: `${loading ? 0 : readyPct}%` }} /></div><div className="mt-3 flex justify-between text-[11px] text-white/40"><span>{t.merchantOrders.pending}: {loading ? "—" : pendingCount}</span><span>{readyPct}%</span></div></section>
-        <section className="relative overflow-hidden rounded-2xl bg-[#0a5337] p-5 text-white shadow-[0_12px_32px_rgba(10,83,55,.14)] sm:p-6"><div aria-hidden className="absolute -right-8 -top-12 h-44 w-44 rounded-full border-[24px] border-white/[0.06]" /><div className="relative"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10"><Layers3 size={17} /></span><h2 className="mt-4 text-lg font-semibold">{t.merchantDash.readyForProduction}</h2><p className="mt-1 max-w-lg text-[12px] leading-relaxed text-white/65">{t.merchantDash.readyForProductionBody}</p><Link href="/merchant/options" className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-[#a8e45b] px-3.5 text-[12px] font-semibold text-[#17321d] transition hover:bg-[#baf078]">{t.merchantDash.openOptions}<ArrowRight size={14} /></Link></div></section>
+        <section className="relative overflow-hidden rounded-2xl bg-[#0a5337] p-5 text-white shadow-[0_12px_32px_rgba(10,83,55,.14)] sm:p-6"><div aria-hidden className="absolute -right-8 -top-12 h-44 w-44 rounded-full border-[24px] border-white/[0.06]" /><div className="relative"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10"><Layers3 size={17} /></span><h2 className="mt-4 text-lg font-semibold">{t.merchantDash.readyForProduction}</h2><p className="mt-1 max-w-lg text-[12px] leading-relaxed text-white/65">{t.merchantDash.readyForProductionBody}</p>{preview ? <span className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-[#a8e45b] px-3.5 text-[12px] font-semibold text-[#17321d]">{t.merchantDash.openOptions}<ArrowRight size={14} /></span> : <Link href="/merchant/options" className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-[#a8e45b] px-3.5 text-[12px] font-semibold text-[#17321d] transition hover:bg-[#baf078]">{t.merchantDash.openOptions}<ArrowRight size={14} /></Link>}</div></section>
       </div>
     </div>
   );

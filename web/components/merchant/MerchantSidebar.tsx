@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppCopy } from "@/components/landing/LandingLocale";
+import { useAppCopy, useLandingLocale } from "@/components/landing/LandingLocale";
 import { MerchantLogout } from "@/components/merchant/MerchantLogout";
 import { MERCHANT_PROFILE } from "@/lib/mock-merchant";
 import type { SessionUser } from "@/lib/mock-auth";
@@ -22,13 +22,16 @@ export function MerchantSidebar({
   user,
   open,
   onClose,
+  preview = false,
 }: {
   user: SessionUser;
   open: boolean;
   onClose: () => void;
+  preview?: boolean;
 }) {
   const pathname = usePathname();
   const t = useAppCopy();
+  const { locale } = useLandingLocale();
   const links = LINK_META.map((link) => ({ ...link, label: t.merchantNav[link.key] }));
 
   return (
@@ -50,18 +53,11 @@ export function MerchantSidebar({
         <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/30">{t.dash.console}</p>
         <nav className="flex flex-1 flex-col gap-0.5">
           {links.map((link) => {
-            const active = pathname === link.href || (link.href !== "/studio" && pathname.startsWith(`${link.href}/`));
+            const active = preview ? link.key === "dashboard" : pathname === link.href || (link.href !== "/studio" && pathname.startsWith(`${link.href}/`));
             const Icon = link.icon;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={onClose}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-2 py-2 text-[13px] font-medium",
-                  active ? "bg-[#20a464]/20 text-white" : "text-white/65 hover:bg-white/[0.06] hover:text-white",
-                )}
-              >
+            const className = cn("flex items-center gap-2.5 rounded-lg px-2 py-2 text-[13px] font-medium", active ? "bg-[#20a464]/20 text-white" : "text-white/65 hover:bg-white/[0.06] hover:text-white");
+            const content = (
+              <>
                 <span
                   className={cn(
                     "grid h-8 w-8 place-items-center rounded-lg",
@@ -71,25 +67,26 @@ export function MerchantSidebar({
                   <Icon className="h-4 w-4" />
                 </span>
                 {link.label}
-              </Link>
+              </>
             );
+            return preview ? <span key={link.href} className={className}>{content}</span> : <Link key={link.href} href={link.href} onClick={onClose} className={className}>{content}</Link>;
           })}
         </nav>
         <div className="space-y-2 px-0.5">
-          <a
+          {preview ? <span className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/[0.08] px-3 py-2 text-xs text-white/55"><Home className="h-3.5 w-3.5" />{t.dash.home}</span> : <a
             href="/"
             onClick={onClose}
             className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/[0.08] px-3 py-2 text-xs text-white/55 hover:bg-white/[0.05] hover:text-white"
           >
             <Home className="h-3.5 w-3.5" />
             {t.dash.home}
-          </a>
+          </a>}
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
             <p className="text-[13px] font-medium">
-              {user.name} · {MERCHANT_PROFILE.plan}
+              {user.name} · {preview ? (locale === "fr" ? "Démo" : "Demo") : MERCHANT_PROFILE.plan}
             </p>
-            <p className="mt-0.5 truncate text-[11px] text-white/40">{user.email}</p>
-            <MerchantLogout />
+            <p className="mt-0.5 truncate text-[11px] text-white/40">{preview ? (locale === "fr" ? "Aperçu de la console" : "Console preview") : user.email}</p>
+            {!preview ? <MerchantLogout /> : null}
           </div>
         </div>
       </aside>
