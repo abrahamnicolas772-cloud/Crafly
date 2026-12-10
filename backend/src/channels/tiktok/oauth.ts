@@ -5,6 +5,7 @@ import { AppError } from "../../errors.js";
 import { pool } from "../../db/pool.js";
 import { callTikTokShopApi } from "./client.js";
 import { syncRecentTikTokOrders } from "./sync.js";
+import { decryptCredentials, encryptCredentials } from "../../services/credentials.js";
 
 export type TikTokOAuthState = { tenantId: string; purpose: "tiktok-shop-oauth"; nonce: string };
 export type TikTokShop = { id: string; name: string; cipher: string; region?: string };
@@ -106,7 +107,7 @@ export async function handleTikTokCallback(code: string, tenantId: string) {
   // webhook can be authenticated and resolved while the OAuth redirect is finishing.
   await pool.query(
     `UPDATE channel_connections SET credentials = $1::jsonb WHERE tenant_id = $2 AND channel = 'tiktok' AND status = 'pending'`,
-    [JSON.stringify(credentials), tenantId],
+    [JSON.stringify(encryptCredentials(credentials)), tenantId],
   );
 
   const callbackUrl = `${env.PUBLIC_URL.replace(/\/$/, "")}/v1/webhooks/tiktok`;
@@ -134,7 +135,7 @@ export async function getFreshTikTokCredentials(tenantId: string): Promise<TikTo
     `SELECT credentials FROM channel_connections WHERE tenant_id = $1 AND channel = 'tiktok' AND status IN ('connected', 'pending')`,
     [tenantId],
   );
-  const credentials = result.rows[0]?.credentials as TikTokCredentials | undefined;
+  const credentials = result.rows[0] ? decryptCredentials<TikTokCredentials>(result.rows[0].credentials) : undefined;
   if (!credentials?.accessToken || !credentials.refreshToken) {
     throw new AppError(409, "La connexion TikTok Shop doit être réautorisée", "TIKTOK_REAUTH_REQUIRED");
   }
@@ -170,7 +171,7 @@ export async function getFreshTikTokCredentials(tenantId: string): Promise<TikTo
   if (next.userType !== 0) throw new AppError(409, "TikTok Shop a renvoyé un type de jeton inattendu", "TIKTOK_REAUTH_REQUIRED");
   await pool.query(
     `UPDATE channel_connections SET credentials = $1::jsonb WHERE tenant_id = $2 AND channel = 'tiktok' AND status IN ('connected', 'pending')`,
-    [JSON.stringify(next), tenantId],
+    [JSON.stringify(encryptCredentials(next)), tenantId],
   );
   return next;
 }

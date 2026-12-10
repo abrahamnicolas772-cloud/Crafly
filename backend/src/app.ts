@@ -1,7 +1,6 @@
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
-import path from "node:path";
 import { env } from "./env.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { apiKeysRouter } from "./routes/apiKeys.js";
@@ -19,14 +18,32 @@ import { adminRouter } from "./routes/admin.js";
 import { platformSettingsRouter } from "./routes/platformSettings.js";
 import { studioDraftsRouter } from "./routes/studioDrafts.js";
 import { studioCartRouter } from "./routes/studioCart.js";
+import { getTenantAllowedOrigins } from "./services/allowed-origins.js";
 
 export function createApp() {
   const app = express();
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+  const allowedOrigins = new Set(env.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean));
+  if (env.NODE_ENV !== "production") allowedOrigins.add("http://localhost:3000");
   app.use(
-    cors({
-      origin: true,
-      allowedHeaders: ["Content-Type", "X-Api-Key", "Authorization", "X-Shopify-Hmac-Sha256", "X-Shopify-Shop-Domain", "X-Shopify-Topic", "X-Tt-Signature"],
+    cors((req, callback) => {
+      const origin = req.header("Origin");
+      if (!origin || allowedOrigins.has(origin)) {
+        callback(null, { origin: origin || false, allowedHeaders: ["Content-Type", "X-Api-Key", "Authorization", "X-Shopify-Hmac-Sha256", "X-Shopify-Shop-Domain", "X-Shopify-Topic", "X-Tt-Signature"] });
+        return;
+      }
+      const tenantId = new URL(req.originalUrl, "http://localhost").searchParams.get("tenantId");
+      if (!tenantId || !/^[0-9a-f-]{36}$/i.test(tenantId)) {
+        callback(null, { origin: false });
+        return;
+      }
+      void getTenantAllowedOrigins(tenantId).then((origins) => {
+        callback(null, {
+          origin: origins.has(origin) ? origin : false,
+          allowedHeaders: ["Content-Type", "X-Api-Key", "Authorization"],
+          methods: ["GET", "POST", "OPTIONS"],
+        });
+      }).catch(() => callback(null, { origin: false }));
     }),
   );
   app.post("/v1/webhooks/shopify", express.raw({ type: "*/*", limit: "2mb" }), (req, res, next) => {
@@ -39,7 +56,6 @@ export function createApp() {
     void walmartWebhookHandler(req, res).catch(next);
   });
   app.use(express.json({ limit: "8mb" }));
-  app.use("/uploads", express.static(path.resolve(env.UPLOAD_DIR)));
 
   app.use(healthRouter);
   app.use("/v1/auth", authRouter);

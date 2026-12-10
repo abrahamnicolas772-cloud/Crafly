@@ -9,13 +9,13 @@ import Link from "next/link";
 export default function PricingPage() {
   const t = useAppCopy();
   return (
-    <main className="relative min-h-screen overflow-x-clip bg-[#0a0002] text-white">
+    <main className="relative min-h-screen overflow-x-clip bg-[#070a08] text-white">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 50% 40% at 50% 0%, rgba(225,29,72,0.22), transparent 55%)",
+            "radial-gradient(ellipse 50% 40% at 50% 0%, rgba(34,197,94,0.22), transparent 55%)",
         }}
       />
       <div className="relative mx-auto flex max-w-[1120px] items-center justify-between px-5 py-6">

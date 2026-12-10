@@ -32,7 +32,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<Result<T>> 
     if (!response.ok) return { error: body?.error?.message || "Impossible de charger les commandes." };
     return { data: body as T };
   } catch {
-    return { error: "Impossible de joindre l’API. Vérifiez qu’elle tourne sur le port 4000." };
+    return { error: "Impossible de joindre l’API. Vérifiez la configuration de l’API (API_URL)." };
   }
 }
 

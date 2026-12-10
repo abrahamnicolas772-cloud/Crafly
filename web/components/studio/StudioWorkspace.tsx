@@ -30,6 +30,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type MobileSheet = "tools" | "props" | "recap";
 type LeftPanelTab = "design" | "layers";
 type RightPanelTab = "properties" | "summary";
+type PreviewMode = "edit" | "customer";
 
 function stateFromDraft(draft: StudioDraft) {
   const { optionSetId: _optionSetId, savedAt: _savedAt, ...rest } = draft;
@@ -49,6 +50,7 @@ export function StudioWorkspace() {
   const [productPickerOpen, setProductPickerOpen] = useState(false);
   const [leftTab, setLeftTab] = useState<LeftPanelTab>("design");
   const [rightTab, setRightTab] = useState<RightPanelTab>("properties");
+  const [previewMode, setPreviewMode] = useState<PreviewMode>("edit");
   const [tabletRight, setTabletRight] = useState(false);
   const [sheet, setSheet] = useState<MobileSheet | null>(null);
   const [replaceError, setReplaceError] = useState<string | null>(null);
@@ -376,6 +378,8 @@ export function StudioWorkspace() {
           <PreviewCanvas
             state={editor.state}
             config={config}
+            mode={previewMode}
+            onModeChange={setPreviewMode}
             onChange={editor.update}
             onBeginHistory={editor.begin}
             onUndo={editor.undo}

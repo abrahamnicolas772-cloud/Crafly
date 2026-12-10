@@ -12,8 +12,10 @@ export function mount(target: string | HTMLElement, options: WidgetOptions) {
   const root = typeof target === "string" ? document.querySelector(target) : target;
   if (!root) throw new Error("Widget mount target not found");
   if (!options.apiKey) throw new Error("apiKey is required");
+  if (!options.tenantId) throw new Error("tenantId is required");
+  if (!options.apiBase) throw new Error("apiBase is required. Add data-api-base to the widget script.");
 
-  const apiBase = (options.apiBase || "http://localhost:4000").replace(/\/$/, "");
+  const apiBase = options.apiBase.replace(/\/$/, "");
   injectStyles();
 
   root.innerHTML = "";
@@ -191,8 +193,8 @@ export function mount(target: string | HTMLElement, options: WidgetOptions) {
     setCta("load");
     setStatus(status, "", "");
     try {
-      const asset = await uploadPhoto(apiBase, options.apiKey, photoBlob);
-      const customization = await createCustomization(apiBase, options.apiKey, {
+      const asset = await uploadPhoto(apiBase, options.apiKey, options.tenantId, photoBlob);
+      const customization = await createCustomization(apiBase, options.apiKey, options.tenantId, {
         productId: options.productId,
         productTitle: options.productTitle,
         customerText: textInput.value.trim(),

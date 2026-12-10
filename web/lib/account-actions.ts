@@ -27,6 +27,6 @@ export async function getMerchantAccountSummaryAction() {
     if (!response.ok || !body) return { error: "Impossible de charger le compte de la boutique." };
     return { data: body as MerchantAccountSummary };
   } catch {
-    return { error: "Impossible de joindre l’API. Vérifiez qu’elle tourne sur le port 4000." };
+    return { error: "Impossible de joindre l’API. Vérifiez la configuration de l’API (API_URL)." };
   }
 }

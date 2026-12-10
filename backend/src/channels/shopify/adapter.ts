@@ -2,6 +2,7 @@ import { pool } from "../../db/pool.js";
 import type { ChannelAdapter } from "../types.js";
 import { buildAuthUrl, handleCallback, removeOrdersWebhook } from "./oauth.js";
 import { parseOrder, verifyHmac } from "./webhook.js";
+import { decryptCredentials } from "../../services/credentials.js";
 
 export const shopifyAdapter: ChannelAdapter = {
   id: "shopify",
@@ -14,7 +15,7 @@ export const shopifyAdapter: ChannelAdapter = {
       `SELECT credentials FROM channel_connections WHERE tenant_id = $1 AND channel = 'shopify'`,
       [tenantId],
     );
-    const credentials = (row.rows[0]?.credentials ?? {}) as { shop?: string; accessToken?: string; ordersWebhookId?: string; ordersWebhookIds?: string[] };
+    const credentials = decryptCredentials<{ shop?: string; accessToken?: string; ordersWebhookId?: string; ordersWebhookIds?: string[] }>(row.rows[0]?.credentials ?? {});
     const webhookIds = credentials.ordersWebhookIds ?? (credentials.ordersWebhookId ? [credentials.ordersWebhookId] : []);
     if (credentials.shop && credentials.accessToken) {
       for (const webhookId of webhookIds) await removeOrdersWebhook(credentials.shop, credentials.accessToken, webhookId);

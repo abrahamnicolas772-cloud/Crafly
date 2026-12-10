@@ -3,7 +3,7 @@ import { z } from "zod";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
 import { routeParam } from "../http.js";
-import { requireAuth, requireStaff } from "../middleware/auth.js";
+import { requireAuth, requireStaff, requireWidgetOrigin } from "../middleware/auth.js";
 
 export const customizationsRouter = Router();
 
@@ -17,7 +17,7 @@ const CreateSchema = z.object({
   orderId: z.string().uuid().optional(),
 });
 
-customizationsRouter.post("/", requireAuth, async (req, res) => {
+customizationsRouter.post("/", requireAuth, requireWidgetOrigin, async (req, res) => {
   const body = CreateSchema.parse(req.body);
   const inserted = await pool.query(
     `INSERT INTO customizations

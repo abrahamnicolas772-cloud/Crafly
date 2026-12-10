@@ -49,7 +49,7 @@ export function MerchantDashboardView({ merchantName, preview = false }: { merch
   const [summary, setSummary] = useState<MerchantDashboardSummary | null>(preview ? PREVIEW_SUMMARY : null);
   const [loading, setLoading] = useState(!preview);
   const [error, setError] = useState<string | null>(null);
-  const [optionSets, setOptionSets] = useState<OptionSet[]>(OPTION_SETS);
+  const [optionSets, setOptionSets] = useState<OptionSet[]>(preview ? OPTION_SETS : []);
 
   async function refresh() {
     setLoading(true);

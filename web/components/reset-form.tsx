@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormState, useFormStatus } from "react-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { resetPasswordAction, type AuthState } from "@/lib/actions";
@@ -29,6 +29,10 @@ export function ResetForm({ token }: { token: string }) {
   const [state, action] = useFormState(resetPasswordAction, initial);
   const [show, setShow] = useState(false);
   const t = useAppCopy();
+
+  useEffect(() => {
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   return (
     <form action={action} className="space-y-3">

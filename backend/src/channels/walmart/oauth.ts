@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import { decryptCredentials, encryptCredentials } from "../../services/credentials.js";
 import jwt from "jsonwebtoken";
 import { pool } from "../../db/pool.js";
 import { env } from "../../env.js";
@@ -85,7 +86,7 @@ export async function getFreshWalmartCredentials(tenantId: string): Promise<Walm
     `SELECT credentials FROM channel_connections WHERE tenant_id = $1 AND channel = 'walmart' AND status = 'connected' LIMIT 1`,
     [tenantId],
   );
-  const credentials = result.rows[0]?.credentials as WalmartCredentials | undefined;
+  const credentials = result.rows[0] ? decryptCredentials<WalmartCredentials>(result.rows[0].credentials) : undefined;
   if (!credentials?.sellerId || !credentials.accessToken || !credentials.refreshToken) {
     throw new AppError(409, "La connexion Walmart doit être réautorisée", "WALMART_REAUTH_REQUIRED");
   }
@@ -103,7 +104,7 @@ export async function getFreshWalmartCredentials(tenantId: string): Promise<Walm
   };
   await pool.query(
     `UPDATE channel_connections SET credentials = $1::jsonb WHERE tenant_id = $2 AND channel = 'walmart' AND status = 'connected'`,
-    [JSON.stringify(refreshed), tenantId],
+    [JSON.stringify(encryptCredentials(refreshed)), tenantId],
   );
   return refreshed;
 }

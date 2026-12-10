@@ -32,13 +32,13 @@ export default function PayPage() {
   const details = { starter: t.pay.starter, pro: t.pay.pro, scale: t.pay.scale };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#2D0510] px-4 py-10 text-white">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#07100b] px-4 py-10 text-white">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(225,29,72,0.35), transparent 58%), radial-gradient(ellipse 40% 40% at 80% 100%, rgba(127,29,29,0.35), transparent 55%)",
+            "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(34,197,94,0.35), transparent 58%), radial-gradient(ellipse 40% 40% at 80% 100%, rgba(20,83,45,0.35), transparent 55%)",
         }}
       />
       <div className="relative w-full max-w-lg rounded-3xl border border-white/[0.08] bg-white/[0.03] p-8 shadow-[0_40px_120px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
@@ -58,9 +58,9 @@ export default function PayPage() {
           {PLANS.map((plan, index) => (
             <label
               key={plan.id}
-              className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 has-[:checked]:border-[#E11D48]/60 has-[:checked]:bg-[#E11D48]/10"
+              className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 has-[:checked]:border-[#4ade80]/60 has-[:checked]:bg-[#4ade80]/10"
             >
-              <input type="radio" name="plan" value={plan.id} defaultChecked={index === 1} className="mt-1 accent-[#E11D48]" />
+              <input type="radio" name="plan" value={plan.id} defaultChecked={index === 1} className="mt-1 accent-[#4ade80]" />
               <span>
                 <span className="flex items-baseline gap-2">
                   <span className="font-semibold">{plan.name}</span>

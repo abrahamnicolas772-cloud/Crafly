@@ -84,7 +84,7 @@ export function MerchantOptionSets() {
       if (!active) return;
       if (result.error) {
         setError(result.error);
-        setSets(OPTION_SETS);
+        setSets([]);
       } else {
         setSets(result.data ?? OPTION_SETS);
       }

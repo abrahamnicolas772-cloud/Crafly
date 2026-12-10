@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import { pool } from "../db/pool.js";
 import { env } from "../env.js";
 import { AppError } from "../errors.js";
+import { getTenantAllowedOrigins } from "../services/allowed-origins.js";
 
 export type AuthContext = {
   tenantId: string;
@@ -67,6 +68,22 @@ export async function requireAdmin(req: Request, _res: Response, next: NextFunct
     }
     if (req.auth.role !== "admin") {
       throw new AppError(403, "Admin access required", "FORBIDDEN");
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function requireWidgetOrigin(req: Request, _res: Response, next: NextFunction) {
+  try {
+    const tenantId = req.auth?.tenantId;
+    if (!tenantId || req.query.tenantId !== tenantId) {
+      throw new AppError(403, "Identifiant de boutique invalide", "WIDGET_TENANT_MISMATCH");
+    }
+    const origin = req.header("origin");
+    if (origin && !(await getTenantAllowedOrigins(tenantId)).has(origin)) {
+      throw new AppError(403, "Ce domaine n’est pas autorisé pour ce widget", "WIDGET_ORIGIN_NOT_ALLOWED");
     }
     next();
   } catch (error) {

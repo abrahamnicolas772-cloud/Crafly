@@ -4,6 +4,7 @@ import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
 import { routeParam } from "../http.js";
 import { requireStaff } from "../middleware/auth.js";
+import { clearTenantAllowedOriginsCache } from "../services/allowed-origins.js";
 
 export const tenantConfigRouter = Router();
 tenantConfigRouter.use(requireStaff);
@@ -55,5 +56,6 @@ tenantConfigRouter.put("/:key", async (req, res) => {
      RETURNING value, updated_at`,
     [req.auth!.tenantId, key, serialized],
   );
+  if (key === "merchant_settings") clearTenantAllowedOriginsCache(req.auth!.tenantId);
   res.json({ data: result.rows[0] });
 });

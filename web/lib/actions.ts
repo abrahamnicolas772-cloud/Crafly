@@ -10,7 +10,8 @@ import { AUTH_HINT_COOKIE, API_URL, ROLE_COOKIE, TOKEN_COOKIE } from "./constant
 import { canAccessStudio, encodeSession, getSession, homeForRole, login, SESSION_COOKIE, SESSION_MAX_AGE, type SessionUser } from "./mock-auth";
 import { isStudioPlanId } from "./studio-plans";
 
-export type AuthState = { error: string | null };
+export type AuthState = { error: string | null; message?: string | null };
+export type ForgotPasswordState = { error: string | null; message: string | null };
 
 function clearAuthCookies() {
   for (const name of [SESSION_COOKIE, ROLE_COOKIE, AUTH_HINT_COOKIE, TOKEN_COOKIE]) {
@@ -46,7 +47,7 @@ export async function loginAction(_prev: AuthState, formData: FormData) {
         return { error: body?.error?.message || "Email ou mot de passe incorrect." };
       }
     } catch {
-      if (!localUser) return { error: "Impossible de joindre le serveur. Vérifiez que l’API tourne sur le port 4000." };
+      if (!localUser) return { error: "Impossible de joindre le serveur. Vérifiez la configuration de l’API (API_URL)." };
     }
   }
 
@@ -129,14 +130,13 @@ export async function registerAction(prev: AuthState, formData: FormData) {
     cookies().set(ROLE_COOKIE, user.role, { path: "/", maxAge: SESSION_MAX_AGE, sameSite: "lax" });
     cookies().set(AUTH_HINT_COOKIE, "1", { path: "/", maxAge: SESSION_MAX_AGE, sameSite: "lax" });
   } catch {
-    return { error: "Impossible de joindre le serveur. Vérifiez que l’API tourne sur le port 4000." };
+    return { error: "Impossible de joindre le serveur. Vérifiez la configuration de l’API (API_URL)." };
   }
   redirect("/merchant/integrations");
 }
 
-export async function forgotPasswordAction(_prev: AuthState, formData: FormData) {
+export async function forgotPasswordAction(_prev: ForgotPasswordState, formData: FormData): Promise<ForgotPasswordState> {
   const email = String(formData.get("email") || "");
-  let resetToken = "";
   try {
     const res = await fetch(`${API_URL}/v1/auth/forgot-password`, {
       method: "POST",
@@ -145,16 +145,12 @@ export async function forgotPasswordAction(_prev: AuthState, formData: FormData)
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      return { error: body?.error?.message || "Impossible de continuer." };
+      return { error: body?.error?.message || "Impossible de continuer.", message: null };
     }
-    resetToken = String(body.resetToken || "");
   } catch {
-    return { error: "Cannot reach the API. Is it running on port 4000?" };
+    return { error: "Cannot reach the API. Check API_URL and API availability.", message: null };
   }
-  if (!resetToken) {
-    return { error: "Impossible de continuer." };
-  }
-  redirect(`/reset?token=${encodeURIComponent(resetToken)}`);
+  return { error: null, message: "Si le compte existe, un lien de réinitialisation sera envoyé par e-mail." };
 }
 
 export async function resetPasswordAction(_prev: AuthState, formData: FormData) {
@@ -178,7 +174,7 @@ export async function resetPasswordAction(_prev: AuthState, formData: FormData) 
       return { error: body?.error?.message || "Impossible de mettre à jour le mot de passe." };
     }
   } catch {
-    return { error: "Cannot reach the API. Is it running on port 4000?" };
+    return { error: "Cannot reach the API. Check API_URL and API availability." };
   }
   redirect("/login");
 }
@@ -243,7 +239,7 @@ export async function uploadAvatarAction(_prev: AuthState, formData: FormData): 
     revalidatePath("/dashboard");
     return { error: null, url: body.avatar_url as string };
   } catch {
-    return { error: "Cannot reach the API. Is it running on port 4000?" };
+    return { error: "Cannot reach the API. Check API_URL and API availability." };
   }
 }
 
@@ -259,7 +255,7 @@ export async function removeAvatarAction(): Promise<AuthState> {
       return { error: body?.error?.message || "Impossible de retirer la photo." };
     }
   } catch {
-    return { error: "Cannot reach the API. Is it running on port 4000?" };
+    return { error: "Cannot reach the API. Check API_URL and API availability." };
   }
   revalidatePath("/settings");
   revalidatePath("/dashboard");

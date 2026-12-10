@@ -2,19 +2,37 @@ import bcrypt from "bcryptjs";
 import { Router } from "express";
 import jwt from "jsonwebtoken";
 import multer from "multer";
+import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { pool } from "../db/pool.js";
 import { env } from "../env.js";
 import { AppError } from "../errors.js";
 import { requireStaff } from "../middleware/auth.js";
-import { storeUpload } from "../services/storage.js";
+import { storeUpload, validateImageUpload } from "../services/storage.js";
 import { getPlatformSettings } from "../services/platform-settings.js";
+import { sendPasswordResetEmail } from "../services/email.js";
 
 export const authRouter = Router();
 const avatarUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024 },
 });
+let resetTableReady: Promise<void> | null = null;
+
+async function ensureResetTable() {
+  resetTableReady ??= pool.exec(`CREATE TABLE IF NOT EXISTS password_reset_tokens (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`).catch((error) => {
+    resetTableReady = null;
+    throw error;
+  });
+  await resetTableReady;
+}
 
 async function ensureAvatarColumn() {
   await pool.exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT");
@@ -34,6 +52,9 @@ const LoginSchema = z.object({
 
 authRouter.post("/register", async (req, res) => {
   const body = RegisterSchema.parse(req.body);
+  if (isConfiguredAdminEmail(body.email)) {
+    throw new AppError(403, "Cette adresse est réservée à un compte administrateur configuré.", "ADMIN_ACCOUNT_RESERVED");
+  }
   const slug = slugify(body.tenantName);
   const passwordHash = await bcrypt.hash(body.password, 12);
   const settings = await getPlatformSettings();
@@ -87,43 +108,74 @@ authRouter.post("/login", async (req, res) => {
   if (!user || !(await bcrypt.compare(body.password, user.password_hash))) {
     throw new AppError(401, "Invalid credentials", "INVALID_CREDENTIALS");
   }
+  const isPlatformAdmin = isConfiguredAdminEmail(body.email);
+  if (user.role === "admin" && env.NODE_ENV === "production" && !isPlatformAdmin) {
+    throw new AppError(403, "Cette adresse n’est pas autorisée comme administrateur de la plateforme.", "ADMIN_EMAIL_NOT_ALLOWED");
+  }
+  // Only pre-existing accounts can be promoted by the allowlist; public signup
+  // is blocked for these addresses so nobody can claim an admin identity.
+  const authenticatedUser = isPlatformAdmin ? { ...user, role: "admin" } : user;
   res.json({
-    user: { id: user.id, tenantId: user.tenant_id, email: user.email, role: user.role },
-    token: signToken(user),
+    user: { id: authenticatedUser.id, tenantId: authenticatedUser.tenant_id, email: authenticatedUser.email, role: authenticatedUser.role },
+    token: signToken(authenticatedUser),
   });
 });
 
 authRouter.post("/forgot-password", async (req, res) => {
+  await ensureResetTable();
   const body = z.object({ email: z.string().email() }).parse(req.body);
   const result = await pool.query(
-    `SELECT u.id FROM users u WHERE u.email = $1 ORDER BY u.created_at ASC LIMIT 1`,
+    `SELECT u.id, u.email FROM users u WHERE u.email = $1 ORDER BY u.created_at ASC LIMIT 1`,
     [body.email.toLowerCase()],
   );
   const user = result.rows[0];
-  if (!user) {
-    throw new AppError(404, "Aucun compte avec cet email", "NOT_FOUND");
+  if (user) {
+    const token = randomBytes(32).toString("base64url");
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    await pool.query(`DELETE FROM password_reset_tokens WHERE user_id = $1 AND used_at IS NULL`, [user.id]);
+    await pool.query(
+      `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+       VALUES ($1, $2, now() + interval '15 minutes')`,
+      [user.id, tokenHash],
+    );
+    void sendPasswordResetEmail(user.email, token).catch(async (error) => {
+      await pool.query(`DELETE FROM password_reset_tokens WHERE token_hash = $1`, [tokenHash]).catch(() => undefined);
+      console.error("Password reset email could not be sent.", error instanceof Error ? error.message : "unknown error");
+    });
   }
-  res.json({
-    resetToken: jwt.sign({ sub: user.id, purpose: "reset" }, env.JWT_SECRET, { expiresIn: "15m" }),
-  });
+  // Same response for known and unknown email addresses to prevent account enumeration.
+  res.status(202).json({ ok: true, message: "Si le compte existe, un lien de réinitialisation sera envoyé." });
 });
 
 authRouter.post("/reset-password", async (req, res) => {
+  await ensureResetTable();
   const body = z.object({
     token: z.string().min(10),
     password: z.string().min(8),
   }).parse(req.body);
-  let payload: jwt.JwtPayload & { purpose?: string };
-  try {
-    payload = jwt.verify(body.token, env.JWT_SECRET) as jwt.JwtPayload & { purpose?: string };
-  } catch {
-    throw new AppError(400, "Lien expiré ou invalide", "INVALID_TOKEN");
-  }
-  if (payload.purpose !== "reset" || typeof payload.sub !== "string") {
-    throw new AppError(400, "Lien expiré ou invalide", "INVALID_TOKEN");
-  }
+  const tokenHash = createHash("sha256").update(body.token).digest("hex");
   const passwordHash = await bcrypt.hash(body.password, 12);
-  await pool.query(`UPDATE users SET password_hash = $1 WHERE id = $2`, [passwordHash, payload.sub]);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const claimed = await client.query(
+      `UPDATE password_reset_tokens SET used_at = now()
+       WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
+       RETURNING user_id, token_hash`,
+      [tokenHash],
+    );
+    const userId = claimed.rows[0]?.user_id;
+    if (!userId) throw new AppError(400, "Lien expiré ou invalide", "INVALID_TOKEN");
+    const updated = await client.query(`UPDATE users SET password_hash = $1 WHERE id = $2 RETURNING id`, [passwordHash, userId]);
+    if (!updated.rowCount) throw new AppError(400, "Lien expiré ou invalide", "INVALID_TOKEN");
+    await client.query("DELETE FROM password_reset_tokens WHERE user_id = $1 AND token_hash <> $2", [userId, claimed.rows[0].token_hash]);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
   res.json({ ok: true });
 });
 
@@ -144,9 +196,7 @@ authRouter.post("/avatar", requireStaff, avatarUpload.single("file"), async (req
   if (!req.file) {
     throw new AppError(400, "file is required", "VALIDATION_ERROR");
   }
-  if (!req.file.mimetype.startsWith("image/")) {
-    throw new AppError(400, "Only image uploads are allowed", "VALIDATION_ERROR");
-  }
+  validateImageUpload(req.file);
   const stored = await storeUpload(req.file);
   await pool.query(`UPDATE users SET avatar_url = $1 WHERE id = $2`, [stored.url, req.auth!.userId]);
   res.json({ avatar_url: stored.url });
@@ -174,4 +224,9 @@ function slugify(value: string) {
 
 function isUniqueViolation(error: unknown) {
   return typeof error === "object" && error !== null && "code" in error && error.code === "23505";
+}
+
+function isConfiguredAdminEmail(email: string) {
+  const normalized = email.trim().toLowerCase();
+  return env.ADMIN_EMAILS.split(",").some((configured) => configured.trim().toLowerCase() === normalized);
 }

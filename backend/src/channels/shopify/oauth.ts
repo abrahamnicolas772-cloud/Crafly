@@ -4,6 +4,7 @@ import { pool } from "../../db/pool.js";
 import jwt from "jsonwebtoken";
 import { randomBytes } from "node:crypto";
 import { syncRecentShopifyOrders } from "./sync.js";
+import { decryptCredentials } from "../../services/credentials.js";
 
 export type OAuthState = {
   tenantId: string;
@@ -65,7 +66,7 @@ export async function handleCallback(code: string, tenantId: string) {
      WHERE tenant_id = $1 AND channel = 'shopify'`,
     [tenantId],
   );
-  const credentials = (pending.rows[0]?.credentials ?? {}) as { shop?: string };
+  const credentials = decryptCredentials<{ shop?: string }>(pending.rows[0]?.credentials ?? {});
   const shop = credentials.shop ? normalizeShop(credentials.shop) : "";
   if (!shop) {
     throw new AppError(400, "Boutique Shopify inconnue pour ce tenant", "SHOP_REQUIRED");

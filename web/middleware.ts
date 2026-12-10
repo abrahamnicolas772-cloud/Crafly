@@ -29,22 +29,11 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname === "/pay" || pathname.startsWith("/pay/")) {
-    const pricing = new URL("/pricing", request.url);
-    if (!session) {
-      const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("from", "/pricing");
-      return NextResponse.redirect(loginUrl);
-    }
-    return NextResponse.redirect(pricing);
+    return NextResponse.redirect(new URL("/pricing", request.url));
   }
 
   if (pathname === "/pricing" || pathname.startsWith("/pricing/")) {
-    if (!session) {
-      const loginUrl = new URL("/login", request.url);
-      loginUrl.searchParams.set("from", "/pricing");
-      return NextResponse.redirect(loginUrl);
-    }
-    if (canAccessStudio(session)) {
+    if (session && canAccessStudio(session)) {
       return NextResponse.redirect(new URL("/studio", request.url));
     }
     return NextResponse.next();

@@ -1,9 +1,12 @@
 import { Router } from "express";
 import multer from "multer";
+import path from "node:path";
+import { access } from "node:fs/promises";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
-import { requireAuth } from "../middleware/auth.js";
-import { storeUpload } from "../services/storage.js";
+import { requireAuth, requireWidgetOrigin } from "../middleware/auth.js";
+import { storeUpload, verifyLocalUploadSignature } from "../services/storage.js";
+import { env } from "../env.js";
 
 export const uploadsRouter = Router();
 const upload = multer({
@@ -11,14 +14,36 @@ const upload = multer({
   limits: { fileSize: 15 * 1024 * 1024 },
 });
 
-uploadsRouter.post("/", requireAuth, upload.single("file"), async (req, res) => {
+uploadsRouter.get("/:date/:filename", async (req, res, next) => {
+  const date = String(req.params.date);
+  const filename = String(req.params.filename);
+  const key = `${date}/${filename}`;
+  const expires = String(req.query.expires ?? "");
+  const signature = String(req.query.signature ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^[0-9a-f-]{36}\.(?:png|jpe?g|webp)$/.test(filename) || !verifyLocalUploadSignature(key, expires, signature)) {
+    res.status(404).end();
+    return;
+  }
+  const root = path.resolve(env.UPLOAD_DIR);
+  const file = path.resolve(root, date, filename);
+  if (!file.startsWith(`${root}${path.sep}`)) {
+    res.status(404).end();
+    return;
+  }
+  try {
+    await access(file);
+  } catch {
+    res.status(404).end();
+    return;
+  }
+  res.setHeader("Cache-Control", "private, no-store");
+  res.sendFile(file, (error) => { if (error) next(error); });
+});
+
+uploadsRouter.post("/", requireAuth, requireWidgetOrigin, upload.single("file"), async (req, res) => {
   if (!req.file) {
     throw new AppError(400, "file is required", "VALIDATION_ERROR");
   }
-  if (!req.file.mimetype.startsWith("image/")) {
-    throw new AppError(400, "Only image uploads are allowed", "VALIDATION_ERROR");
-  }
-
   const stored = await storeUpload(req.file);
   const customizationId = typeof req.body?.customizationId === "string" ? req.body.customizationId : null;
   const kind = req.body?.kind === "preview" || req.body?.kind === "production" ? req.body.kind : "original";

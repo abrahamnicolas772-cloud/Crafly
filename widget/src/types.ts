@@ -1,6 +1,7 @@
 export type WidgetOptions = {
-  apiBase?: string;
+  apiBase: string;
   apiKey: string;
+  tenantId: string;
   productId?: string;
   productTitle?: string;
   productImage?: string;

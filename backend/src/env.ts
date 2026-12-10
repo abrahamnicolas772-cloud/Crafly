@@ -14,7 +14,7 @@ const EnvSchema = z.object({
   APP_URL: z.string().default("http://localhost:3000"),
   SHOPIFY_API_VERSION: z.string().regex(/^\d{4}-\d{2}$/).default("2026-10"),
   SHOPIFY_API_KEY: z.string().default(""),
-  SHOPIFY_API_SECRET: z.string().default("dev-shopify-secret"),
+  SHOPIFY_API_SECRET: z.string().default(""),
   SHOPIFY_SCOPES: z.string().default("read_orders"),
   TIKTOK_SHOP_APP_KEY: z.string().default(""),
   TIKTOK_SHOP_APP_SECRET: z.string().default(""),
@@ -29,6 +29,38 @@ const EnvSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional(),
   CLOUDINARY_API_KEY: z.string().optional(),
   CLOUDINARY_API_SECRET: z.string().optional(),
+  CORS_ORIGINS: z.string().default("http://localhost:3000"),
+  RESEND_API_KEY: z.string().default(""),
+  EMAIL_FROM: z.string().default(""),
+  CREDENTIALS_ENCRYPTION_KEY: z.string().default(""),
+  // Comma-separated addresses of the two platform administrators.
+  ADMIN_EMAILS: z.string().default(""),
 });
 
 export const env = EnvSchema.parse(process.env);
+
+if (env.NODE_ENV === "production") {
+  const invalid: string[] = [];
+  const adminEmails = env.ADMIN_EMAILS.split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
+  if (adminEmails.length !== 2 || new Set(adminEmails).size !== 2 || adminEmails.some((email) => !z.string().email().safeParse(email).success)) {
+    invalid.push("ADMIN_EMAILS must contain exactly two different valid email addresses");
+  }
+  if (env.JWT_SECRET.length < 32) invalid.push("JWT_SECRET must be at least 32 characters in production");
+  if (env.DATABASE_URL.startsWith("pglite:")) invalid.push("DATABASE_URL must point to a persistent PostgreSQL database in production");
+  if (env.STORAGE_DRIVER !== "cloudinary") invalid.push("STORAGE_DRIVER must use persistent object storage in production");
+  if (env.STORAGE_DRIVER === "cloudinary" && (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET)) invalid.push("Cloudinary credentials are required for persistent production uploads");
+  const allowedOrigins = env.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean);
+  if (!allowedOrigins.length || allowedOrigins.some((origin) => {
+    try { return new URL(origin).protocol !== "https:"; } catch { return true; }
+  })) invalid.push("CORS_ORIGINS must contain only valid HTTPS origins in production");
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) invalid.push("RESEND_API_KEY and EMAIL_FROM are required for account recovery in production");
+  if (env.CREDENTIALS_ENCRYPTION_KEY.length < 32) invalid.push("CREDENTIALS_ENCRYPTION_KEY must contain at least 32 characters in production");
+  for (const [name, value] of [["APP_URL", env.APP_URL], ["PUBLIC_URL", env.PUBLIC_URL], ["PUBLIC_BASE_URL", env.PUBLIC_BASE_URL]] as const) {
+    try {
+      if (new URL(value).protocol !== "https:") invalid.push(`${name} must use HTTPS in production`);
+    } catch {
+      invalid.push(`${name} must be a valid HTTPS URL in production`);
+    }
+  }
+  if (invalid.length) throw new Error(`Invalid production configuration: ${invalid.join("; ")}`);
+}

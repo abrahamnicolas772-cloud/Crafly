@@ -17,12 +17,14 @@ import { patchLayers, syncLegacyFields } from "@/components/studio/layers";
 import { boxToLayer, layerWorldBox, snapLayer, type Guide } from "@/components/studio/snap";
 import { fontFamily, STUDIO_PRODUCT_SRC, VIEW_ZOOM_MAX, VIEW_ZOOM_MIN, type StudioLayer, type StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
-import { Maximize2, Redo2, RotateCcw, Undo2, ZoomIn, ZoomOut } from "lucide-react";
+import { Eye, Maximize2, MousePointer2, Redo2, RotateCcw, Undo2, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useRef, type MutableRefObject } from "react";
 
 type Props = {
   state: StudioState;
   config: StudioConfig;
+  mode: "edit" | "customer";
+  onModeChange: (mode: "edit" | "customer") => void;
   onChange: (fn: (current: StudioState) => StudioState, record?: boolean) => void;
   onBeginHistory: () => void;
   onUndo: () => void;
@@ -43,7 +45,7 @@ type DragMode =
 
 const HANDLE = 8;
 
-export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo, onRedo, canUndo, canRedo, snapshotRef }: Props) {
+export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onBeginHistory, onUndo, onRedo, canUndo, canRedo, snapshotRef }: Props) {
   const t = useAppCopy();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const productRef = useRef<HTMLImageElement | null>(null);
@@ -127,7 +129,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
       ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
     }
     const zone = product ? printBox(product, cfg.optionSet) : null;
-    if (zone && !exportModeRef.current) {
+    if (zone && !exportModeRef.current && mode === "edit") {
       ctx.save();
       ctx.setLineDash([8, 6]);
       ctx.strokeStyle = current.selectedIds.length ? "rgba(255,255,255,0.35)" : "rgba(34,197,94,0.7)";
@@ -197,7 +199,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
         }
         ctx.restore();
 
-        if (!exportModeRef.current && (selected || overflow)) {
+        if (!exportModeRef.current && mode === "edit" && (selected || overflow)) {
           ctx.save();
           ctx.strokeStyle = overflow ? "#F59E0B" : "#22c55e";
           ctx.lineWidth = 2;
@@ -234,7 +236,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
       }
     }
 
-    for (const guide of exportModeRef.current ? [] : guidesRef.current) {
+    for (const guide of exportModeRef.current || mode === "customer" ? [] : guidesRef.current) {
       ctx.save();
       ctx.strokeStyle = "rgba(56,189,248,0.85)";
       ctx.setLineDash([5, 4]);
@@ -251,7 +253,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
     }
 
     const drag = dragRef.current;
-    if (!exportModeRef.current && drag.type === "marquee") {
+    if (!exportModeRef.current && mode === "edit" && drag.type === "marquee") {
       const x = Math.min(drag.x, drag.cx);
       const y = Math.min(drag.y, drag.cy);
       ctx.save();
@@ -272,7 +274,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
       ctx.restore();
     }
     ctx.restore();
-  }, [ensureSize, t.studio.preview]);
+  }, [ensureSize, mode, t.studio.preview]);
 
   const captureSnapshot = useCallback(() => {
     const source = canvasRef.current;
@@ -581,7 +583,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
         );
         return;
       }
-      if (event.touches.length === 1) {
+      if (mode === "edit" && event.touches.length === 1) {
         startDrag({ clientX: event.touches[0].clientX, clientY: event.touches[0].clientY, shiftKey: false, button: 0 });
         if (dragRef.current.type !== "none" && dragRef.current.type !== "marquee") event.preventDefault();
       }
@@ -598,7 +600,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
         bumpZoom(stateRef.current.zoom * factor);
         return;
       }
-      if (event.touches.length === 1 && dragRef.current.type !== "none") {
+      if (mode === "edit" && event.touches.length === 1 && dragRef.current.type !== "none") {
         event.preventDefault();
         moveDrag(event.touches[0].clientX, event.touches[0].clientY, false);
       }
@@ -621,7 +623,7 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
     };
     // Pointer handlers read live refs; rebinding on each render would drop touches.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onBeginHistory, onChange]);
+  }, [mode, onBeginHistory, onChange]);
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
@@ -652,12 +654,20 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
 
   return (
     <section className="flex min-w-0 flex-col gap-2 xl:min-h-0 xl:flex-1 xl:justify-center">
-      <div className="flex min-h-10 items-center justify-between gap-2">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#4ade80] shadow-[0_0_12px_rgba(74,222,128,.55)]" />
-          <p className="text-xs font-medium text-white/65">{t.studio.preview}</p>
+          <p className="text-xs font-medium text-white/65">{mode === "customer" ? t.studio.customerPreview : t.studio.preview}</p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1">
+          <div className="mr-1 inline-flex h-9 rounded-lg border border-white/[0.08] bg-black/20 p-0.5" role="group" aria-label={t.studio.previewMode}>
+            <button type="button" onClick={() => onModeChange("edit")} aria-pressed={mode === "edit"} className={`inline-flex items-center gap-1.5 rounded-md px-2 text-[11px] transition ${mode === "edit" ? "bg-white/[0.1] text-white" : "text-white/45 hover:text-white/75"}`}>
+              <MousePointer2 size={13} /><span>{t.studio.editDesign}</span>
+            </button>
+            <button type="button" onClick={() => onModeChange("customer")} aria-pressed={mode === "customer"} className={`inline-flex items-center gap-1.5 rounded-md px-2 text-[11px] transition ${mode === "customer" ? "bg-[#22c55e]/20 text-[#a7f3c1]" : "text-white/45 hover:text-white/75"}`}>
+              <Eye size={13} /><span>{t.studio.customerPreview}</span>
+            </button>
+          </div>
           <button type="button" className={toolBtn} onClick={onUndo} disabled={!canUndo} aria-label={t.studio.undo}>
             <Undo2 className="h-4 w-4" />
           </button>
@@ -690,26 +700,26 @@ export function PreviewCanvas({ state, config, onChange, onBeginHistory, onUndo,
         </div>
       </div>
       <div
-        role="application"
-        aria-label={t.studio.canvasAria}
-        className="relative isolate mx-auto grid aspect-square w-full max-w-full place-items-center overflow-hidden rounded-2xl border border-white/[0.07] bg-[radial-gradient(ellipse_at_50%_48%,#1a211d_0%,#101411_62%,#0c0f0d_100%)] shadow-[0_28px_70px_rgba(0,0,0,0.32)] before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(rgba(255,255,255,.028)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.028)_1px,transparent_1px)] before:bg-[size:36px_36px] before:opacity-40 xl:flex-1 xl:shrink"
+        role={mode === "edit" ? "application" : "img"}
+        aria-label={mode === "customer" ? `${t.studio.customerPreview}: ${config.optionSet.name}` : t.studio.canvasAria}
+        className={`relative isolate mx-auto grid aspect-square w-full max-w-full place-items-center overflow-hidden rounded-2xl border shadow-[0_28px_70px_rgba(0,0,0,0.32)] transition-colors xl:flex-1 xl:shrink ${mode === "edit" ? "border-white/[0.07] bg-[radial-gradient(ellipse_at_50%_48%,#1a211d_0%,#101411_62%,#0c0f0d_100%)] before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(rgba(255,255,255,.028)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.028)_1px,transparent_1px)] before:bg-[size:36px_36px] before:opacity-40" : "border-white/[0.12] bg-[radial-gradient(ellipse_at_50%_48%,#243329_0%,#151b17_58%,#0c0f0d_100%)]"}`}
         style={{ width: "min(100%, calc(100dvh - 190px))" }}
       >
         <canvas
           ref={canvasRef}
           width={CANVAS_W}
           height={CANVAS_H}
-          className="relative z-10 mx-auto block h-full min-h-0 w-auto min-w-0 max-h-full max-w-full cursor-grab touch-none active:cursor-grabbing"
-          onMouseDown={(event) => startDrag(event)}
+          className={`relative z-10 mx-auto block h-full min-h-0 w-auto min-w-0 max-h-full max-w-full ${mode === "edit" ? "cursor-grab touch-none active:cursor-grabbing" : "cursor-default"}`}
+          onMouseDown={(event) => { if (mode === "edit") startDrag(event); }}
           onMouseMove={(event) => {
-            if (event.buttons === 1) moveDrag(event.clientX, event.clientY, event.shiftKey);
+            if (mode === "edit" && event.buttons === 1) moveDrag(event.clientX, event.clientY, event.shiftKey);
           }}
-          onMouseUp={endDrag}
-          onMouseLeave={endDrag}
+          onMouseUp={() => { if (mode === "edit") endDrag(); }}
+          onMouseLeave={() => { if (mode === "edit") endDrag(); }}
         />
       </div>
-      {overflow ? <p className="text-center text-xs text-amber-200">{t.studio.overflowWarn}</p> : null}
-      <p className="hidden text-center text-xs text-white/40 sm:block">{t.studio.dragHint}</p>
+      {mode === "edit" && overflow ? <p className="text-center text-xs text-amber-200">{t.studio.overflowWarn}</p> : null}
+      {mode === "edit" ? <p className="hidden text-center text-xs text-white/40 sm:block">{t.studio.dragHint}</p> : <p className="hidden text-center text-xs text-white/40 sm:block">{t.studio.customerPreviewHint}</p>}
     </section>
   );
 }

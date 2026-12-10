@@ -20,7 +20,7 @@ function CheckoutInner() {
   const paymentsEnabled = process.env.NODE_ENV !== "production";
   if (!plan) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#0a0002] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#070a08] text-white">
         <Link href="/pricing" className="text-sm text-white/60 hover:text-white">
           {t.pricingPage.kicker}
         </Link>
@@ -31,13 +31,13 @@ function CheckoutInner() {
   const detail = plan.id === "starter" ? t.plans.starterDetail : plan.id === "pro" ? t.plans.proDetail : t.plans.scaleDetail;
 
   return (
-    <main className="relative min-h-screen overflow-x-clip bg-[#0a0002] px-4 py-10 text-white">
+    <main className="relative min-h-screen overflow-x-clip bg-[#070a08] px-4 py-10 text-white">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(225,29,72,0.28), transparent 58%), radial-gradient(ellipse 40% 40% at 80% 100%, rgba(127,29,29,0.28), transparent 55%)",
+            "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(34,197,94,0.28), transparent 58%), radial-gradient(ellipse 40% 40% at 80% 100%, rgba(20,83,45,0.28), transparent 55%)",
         }}
       />
       <div className="relative mx-auto max-w-4xl">
@@ -62,7 +62,7 @@ function CheckoutInner() {
             <ul className="mt-6 space-y-2 text-sm text-white/55">
               {items.map((item) => (
                 <li key={item} className="flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#E11D48]" />
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#4ade80]" />
                   {item}
                 </li>
               ))}

@@ -15,6 +15,7 @@ import { AppError } from "../errors.js";
 import { routeParam } from "../http.js";
 import { requireAuth } from "../middleware/auth.js";
 import { env } from "../env.js";
+import { decryptCredentials, encryptCredentials } from "../services/credentials.js";
 
 export const channelsRouter = Router();
 export { tikTokWebhookHandler };
@@ -40,7 +41,7 @@ channelsRouter.get("/", requireAuth, async (req, res) => {
         status: (row?.status as string | undefined) ?? "disconnected",
         connectedAt: row?.connected_at ?? null,
         lastSyncedAt: row?.last_synced_at ?? null,
-        shop: (row?.credentials as { shop?: string } | undefined)?.shop ?? null,
+        shop: decryptCredentials<{ shop?: string }>(row?.credentials ?? {})?.shop ?? null,
       };
     }),
   });
@@ -66,7 +67,7 @@ channelsRouter.post("/:channel/connect", requireAuth, async (req, res) => {
      VALUES ($1, $2, 'pending', $3::jsonb)
      ON CONFLICT (tenant_id, channel)
      DO UPDATE SET status = 'pending', credentials = EXCLUDED.credentials`,
-    [tenantId, channel, JSON.stringify({ shop, state })],
+    [tenantId, channel, JSON.stringify(encryptCredentials({ shop, state }))],
   );
   res.json({ url });
 });
@@ -118,7 +119,7 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
     `SELECT credentials FROM channel_connections WHERE tenant_id = $1 AND channel = $2 AND status = 'pending'`,
     [tenantId, channel],
   );
-  const pendingCredentials = (pending.rows[0]?.credentials ?? {}) as { state?: string };
+  const pendingCredentials = decryptCredentials<{ state?: string }>(pending.rows[0]?.credentials ?? {});
   if (!pendingCredentials.state || pendingCredentials.state !== query.state) {
     throw new AppError(400, "Demande de connexion expirée ou déjà utilisée", "INVALID_STATE");
   }
@@ -132,7 +133,7 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
      VALUES ($1, $2, 'connected', $3::jsonb, now(), $4)
      ON CONFLICT (tenant_id, channel)
      DO UPDATE SET status = 'connected', credentials = EXCLUDED.credentials, connected_at = now(), last_synced_at = EXCLUDED.last_synced_at`,
-    [tenantId, channel, JSON.stringify({ ...result.credentials, shop }), connectedLastSync],
+    [tenantId, channel, JSON.stringify(encryptCredentials({ ...result.credentials, shop })), connectedLastSync],
   );
   res.redirect(303, `${env.APP_URL.replace(/\/$/, "")}/merchant/integrations?connected=${channel}&shop=${encodeURIComponent(shop)}&imported=${result.importedOrders ?? 0}`);
   } catch (error) {
@@ -167,7 +168,7 @@ channelsRouter.post("/:channel/sync", requireAuth, async (req, res) => {
     const credentials = await getFreshWalmartCredentials(tenantId);
     syncedOrders = await syncRecentWalmartOrders(tenantId, credentials);
   } else if (channel === "shopify") {
-    const credentials = connected.rows[0].credentials as { shop?: string; accessToken?: string };
+    const credentials = decryptCredentials<{ shop?: string; accessToken?: string }>(connected.rows[0].credentials);
     if (!credentials?.shop || !credentials.accessToken) throw new AppError(409, "La connexion Shopify doit être réautorisée.", "SHOPIFY_REAUTH_REQUIRED");
     syncedOrders = await syncRecentShopifyOrders(normalizeShop(credentials.shop), credentials.accessToken, tenantId);
   } else {

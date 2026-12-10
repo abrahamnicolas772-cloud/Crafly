@@ -3,6 +3,7 @@ import type { ChannelAdapter } from "../types.js";
 import { buildTikTokAuthUrl, getFreshTikTokCredentials, handleTikTokCallback, removeTikTokOrderWebhooks, type TikTokCredentials } from "./oauth.js";
 import { normalizeTikTokOrder } from "./sync.js";
 import { verifyTikTokWebhook } from "./webhook.js";
+import { decryptCredentials } from "../../services/credentials.js";
 
 export const tiktokAdapter: ChannelAdapter = {
   id: "tiktok",
@@ -20,7 +21,7 @@ export const tiktokAdapter: ChannelAdapter = {
       [tenantId],
     );
     if (!row.rows[0]) return;
-    let credentials = row.rows[0].credentials as TikTokCredentials;
+    let credentials = decryptCredentials<TikTokCredentials>(row.rows[0].credentials);
     if (credentials?.refreshToken && credentials?.accessToken) {
       credentials = await getFreshTikTokCredentials(tenantId);
       await removeTikTokOrderWebhooks(credentials);

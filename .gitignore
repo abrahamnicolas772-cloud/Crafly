@@ -1,10 +1,14 @@
 node_modules/
 dist/
 .env
+.env.*
+!.env.example
 uploads/
 backend/data/
 *.log
 .DS_Store
+.next/
+.vercel/
 
 # backups
 _BACKUP_RESET_*/

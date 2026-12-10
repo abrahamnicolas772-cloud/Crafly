@@ -216,9 +216,10 @@ export const CHANNELS: ChannelCard[] = [
 ];
 
 export const WIDGET_SNIPPET = `<script
-  src="https://cdn.crafly.app/widget.js"
+  src="https://customifypro.com/widget.js"
   data-tenant="${MERCHANT_PROFILE.tenantId}"
   data-key="${MERCHANT_PROFILE.widgetApiKey}"
+  data-tenant="${MERCHANT_PROFILE.tenantId}"
   async
 ></script>`;
 

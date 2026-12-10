@@ -114,13 +114,15 @@ export function saveAdminSettings(value: AdminSettingsData) {
 }
 
 export function widgetSnippet(settings: MerchantSettingsData, tenantId: string, apiKey: string) {
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === "production" ? "" : "http://localhost:4000");
+  if (!apiBase) return "<!-- Configurez NEXT_PUBLIC_API_URL sur Vercel pour générer le snippet du widget. -->";
   return `<script
-  src="https://cdn.crafly.app/widget.js"
+  src="https://customifypro.com/widget.js"
+  data-api-base="${apiBase}"
   data-tenant="${tenantId}"
   data-key="${apiKey}"
   data-color="${settings.widgetColor}"
   data-position="${settings.widgetPosition}"
-  data-origins="${settings.allowedDomains}"
   async
 ></script>`;
 }
