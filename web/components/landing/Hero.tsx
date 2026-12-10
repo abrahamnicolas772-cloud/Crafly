@@ -2,18 +2,27 @@
 
 import { HardLink } from "@/components/landing/HardLink";
 import { useLandingCopy } from "@/components/landing/LandingLocale";
-import { StudioFallback } from "@/components/studio/StudioPageShell";
-import { StudioWorkspace } from "@/components/studio/StudioWorkspace";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import { Suspense } from "react";
+import { ArrowDown, ArrowUpRight, Image as ImageIcon, LayoutDashboard, PackageCheck, Search, Type } from "lucide-react";
 
-function StudioPreview() {
+function ConsolePreview() {
+  const navIcons = [LayoutDashboard, PackageCheck, ImageIcon, Type];
   return (
-    <div className="relative mx-auto h-[min(760px,78dvh)] min-h-[560px] max-w-[1480px] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#080a09] p-2 shadow-[0_40px_120px_rgba(0,0,0,0.5),0_0_90px_rgba(34,197,94,0.08)] sm:rounded-[22px] sm:p-4">
-      <div className="h-full overflow-hidden rounded-xl border border-white/[0.06] bg-[#080a09]">
-        <Suspense fallback={<div className="p-6"><StudioFallback /></div>}>
-          <StudioWorkspace />
-        </Suspense>
+    <div role="img" aria-label="Aperçu minimaliste de la console CustomifyPro" className="relative mx-auto w-full max-w-[1030px] overflow-hidden rounded-t-[18px] border border-white/[0.1] bg-[#101113] text-left shadow-[0_40px_120px_rgba(0,0,0,0.55),0_0_90px_rgba(34,197,94,0.08)] sm:rounded-t-[22px]">
+      <div className="grid h-11 grid-cols-[40px_1fr] border-b border-white/[0.06] bg-[#111214] sm:h-[54px] sm:grid-cols-[120px_1fr]">
+        <div className="flex items-center justify-center border-r border-white/[0.06] sm:px-4"><span className="h-2 w-2 rounded-full bg-[#4ade80]/80" /></div>
+        <div className="flex items-center gap-3 px-3 sm:px-5">
+          <div className="flex h-6 min-w-0 flex-1 items-center gap-2 rounded-full bg-[#202123] px-3 sm:h-7 sm:max-w-[360px]"><Search size={11} className="shrink-0 text-white/25" /><span className="h-1.5 w-24 rounded-full bg-white/[0.08] sm:w-40" /></div>
+          <div className="ml-auto flex items-center gap-2"><span className="h-4 w-4 rounded-full bg-white/[0.07] sm:h-[18px] sm:w-[18px]" /><span className="h-4 w-4 rounded-full bg-white/[0.07] sm:h-[18px] sm:w-[18px]" /><span className="h-5 w-10 rounded-full bg-[#202123] sm:h-6 sm:w-[58px]" /></div>
+        </div>
+      </div>
+      <div className="grid min-h-[210px] grid-cols-[40px_1fr] sm:min-h-[270px] sm:grid-cols-[120px_1fr]">
+        <aside aria-hidden className="border-r border-white/[0.06] bg-[#111214] px-1.5 py-4 sm:px-3">
+          <div className="mb-4 hidden h-4 w-[62px] rounded-full bg-white/[0.055] sm:block" />
+          <div className="space-y-2.5">{navIcons.map((Icon, i) => <div key={i} className={`flex h-7 items-center justify-center gap-2 rounded-md sm:justify-start sm:px-2 ${i === 0 ? "bg-[#22c55e]/10 text-[#4ade80]" : "text-white/30"}`}><Icon size={12} /><span className={`hidden h-1.5 rounded-full sm:block ${i === 0 ? "w-[54px] bg-[#4ade80]/35" : "w-[44px] bg-white/[0.09]"}`} /></div>)}</div>
+        </aside>
+        <div aria-hidden className="relative min-w-0 overflow-hidden p-2.5 sm:p-4" style={{ backgroundColor: "#0b0c0d", backgroundImage: "linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px)", backgroundSize: "36px 36px" }}>
+          <div className="relative grid grid-cols-3 gap-2 sm:gap-3">{Array.from({ length: 6 }, (_, index) => <div key={index} className="min-h-[62px] rounded-lg border border-white/[0.045] bg-[#171819]/95 p-2.5 shadow-[0_8px_22px_rgba(0,0,0,0.12)] sm:min-h-[82px] sm:rounded-xl sm:p-3.5"><span className={`mb-2 block h-1.5 rounded-full bg-white/[0.14] ${index % 2 === 0 ? "w-1/2" : "w-2/5"}`} /><span className="mb-1.5 block h-1.5 w-4/5 rounded-full bg-white/[0.08]" /><span className="block h-1.5 w-3/5 rounded-full bg-white/[0.06]" /></div>)}</div>
+        </div>
       </div>
     </div>
   );
@@ -41,7 +50,7 @@ export function Hero() {
           <HardLink href="/signup" className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-white/[0.1] bg-white/[0.035] px-5 text-[12px] font-medium text-white/80 transition hover:bg-white/[0.07] hover:text-white"><span>{t.hero.trial}</span><ArrowDown size={13} /></HardLink>
         </div>
       </div>
-      <div className="mx-auto mt-8 max-w-[1520px] px-0 sm:mt-9 sm:px-4"><StudioPreview /></div>
+      <div className="mx-auto mt-8 max-w-[1090px] px-0 sm:mt-9 sm:px-4"><ConsolePreview /></div>
     </section>
   );
 }
