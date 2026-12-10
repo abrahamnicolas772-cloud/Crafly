@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppCopy, useLandingLocale } from "@/components/landing/LandingLocale";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { MerchantLogout } from "@/components/merchant/MerchantLogout";
 import { MERCHANT_PROFILE } from "@/lib/mock-merchant";
 import type { SessionUser } from "@/lib/mock-auth";
@@ -45,8 +46,11 @@ export function MerchantSidebar({
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="mb-4 flex items-center justify-end px-2 md:hidden">
-          <button type="button" className="rounded-md p-1 text-white/70 md:hidden" onClick={onClose}>
+        <div className="mb-5 flex h-9 items-center justify-between px-2">
+          <Link href="/" onClick={onClose} aria-label="CustomifyPro — accueil" className="inline-flex items-center rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4ade80]">
+            <BrandLogo heightClass="h-7" className="max-w-[170px]" />
+          </Link>
+          <button type="button" className="rounded-md p-1 text-white/70 md:hidden" onClick={onClose} aria-label={t.dash.closeMenu}>
             <X className="h-4 w-4" />
           </button>
         </div>

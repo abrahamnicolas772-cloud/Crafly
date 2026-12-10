@@ -1,6 +1,7 @@
 "use client";
 
 import { HardLink } from "@/components/landing/HardLink";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useLandingCopy } from "@/components/landing/LandingLocale";
 import { ArrowDown, ArrowUpRight, Image as ImageIcon, LayoutDashboard, PackageCheck, Search, Type } from "lucide-react";
 
@@ -8,14 +9,14 @@ function ConsolePreview() {
   const navIcons = [LayoutDashboard, PackageCheck, ImageIcon, Type];
   return (
     <div role="img" aria-label="Aperçu minimaliste de la console CustomifyPro" className="relative mx-auto w-full max-w-[1030px] overflow-hidden rounded-t-[18px] border border-white/[0.1] bg-[#101113] text-left shadow-[0_40px_120px_rgba(0,0,0,0.55),0_0_90px_rgba(34,197,94,0.08)] sm:rounded-t-[22px]">
-      <div className="grid h-11 grid-cols-[40px_1fr] border-b border-white/[0.06] bg-[#111214] sm:h-[54px] sm:grid-cols-[120px_1fr]">
-        <div className="flex items-center justify-center border-r border-white/[0.06] sm:px-4"><span className="h-2 w-2 rounded-full bg-[#4ade80]/80" /></div>
+      <div className="grid h-11 grid-cols-[56px_1fr] border-b border-white/[0.06] bg-[#111214] sm:h-[54px] sm:grid-cols-[120px_1fr]">
+        <div className="flex items-center justify-center border-r border-white/[0.06] sm:justify-start sm:px-4"><BrandLogo heightClass="h-3.5 sm:h-5" /></div>
         <div className="flex items-center gap-3 px-3 sm:px-5">
           <div className="flex h-6 min-w-0 flex-1 items-center gap-2 rounded-full bg-[#202123] px-3 sm:h-7 sm:max-w-[360px]"><Search size={11} className="shrink-0 text-white/25" /><span className="h-1.5 w-24 rounded-full bg-white/[0.08] sm:w-40" /></div>
           <div className="ml-auto flex items-center gap-2"><span className="h-4 w-4 rounded-full bg-white/[0.07] sm:h-[18px] sm:w-[18px]" /><span className="h-4 w-4 rounded-full bg-white/[0.07] sm:h-[18px] sm:w-[18px]" /><span className="h-5 w-10 rounded-full bg-[#202123] sm:h-6 sm:w-[58px]" /></div>
         </div>
       </div>
-      <div className="grid min-h-[210px] grid-cols-[40px_1fr] sm:min-h-[270px] sm:grid-cols-[120px_1fr]">
+      <div className="grid min-h-[210px] grid-cols-[56px_1fr] sm:min-h-[270px] sm:grid-cols-[120px_1fr]">
         <aside aria-hidden className="border-r border-white/[0.06] bg-[#111214] px-1.5 py-4 sm:px-3">
           <div className="mb-4 hidden h-4 w-[62px] rounded-full bg-white/[0.055] sm:block" />
           <div className="space-y-2.5">{navIcons.map((Icon, i) => <div key={i} className={`flex h-7 items-center justify-center gap-2 rounded-md sm:justify-start sm:px-2 ${i === 0 ? "bg-[#22c55e]/10 text-[#4ade80]" : "text-white/30"}`}><Icon size={12} /><span className={`hidden h-1.5 rounded-full sm:block ${i === 0 ? "w-[54px] bg-[#4ade80]/35" : "w-[44px] bg-white/[0.09]"}`} /></div>)}</div>
