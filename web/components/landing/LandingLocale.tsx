@@ -4,6 +4,7 @@ import { getAppCopy } from "@/lib/app-copy";
 import { getLandingCopy } from "@/lib/landing-copy";
 import {
   LANDING_LOCALE_KEY,
+  DEFAULT_LANDING_LOCALE,
   parseLandingLocale,
   persistLocaleCookie,
   readDocumentCookieLocale,
@@ -20,12 +21,12 @@ type LandingLocaleContextValue = {
 const LandingLocaleContext = createContext<LandingLocaleContextValue | null>(null);
 
 export function LandingLocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<LandingLocale>("fr");
+  const [locale, setLocaleState] = useState<LandingLocale>(DEFAULT_LANDING_LOCALE);
 
   useEffect(() => {
-    const stored = readStore(LANDING_LOCALE_KEY, "fr", parseLandingLocale);
+    const stored = readStore(LANDING_LOCALE_KEY, DEFAULT_LANDING_LOCALE, parseLandingLocale);
     const fromCookie = readDocumentCookieLocale();
-    const next = stored || fromCookie || "fr";
+    const next = stored || fromCookie || DEFAULT_LANDING_LOCALE;
     setLocaleState(next);
     persistLocaleCookie(next);
     document.documentElement.lang = next;
@@ -50,7 +51,7 @@ export function LandingLocaleProvider({ children }: { children: ReactNode }) {
 export function useLandingLocale() {
   const ctx = useContext(LandingLocaleContext);
   if (!ctx) {
-    return { locale: "fr" as const, setLocale: () => undefined };
+    return { locale: DEFAULT_LANDING_LOCALE, setLocale: () => undefined };
   }
   return ctx;
 }

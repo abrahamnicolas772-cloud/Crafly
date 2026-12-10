@@ -1,6 +1,8 @@
-export const LANDING_LOCALES = ["fr", "en"] as const;
+export const LANDING_LOCALES = ["en", "fr"] as const;
 
 export type LandingLocale = (typeof LANDING_LOCALES)[number];
+
+export const DEFAULT_LANDING_LOCALE: LandingLocale = "en";
 
 export const LANDING_LOCALE_KEY = "crafly_lang";
 

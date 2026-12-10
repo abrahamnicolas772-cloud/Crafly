@@ -49,6 +49,7 @@ export function Hero() {
         <div className="mt-5 flex flex-col justify-center gap-2.5 sm:flex-row">
           <HardLink href="/studio" className="landing-cta inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-5 text-[12px] font-semibold"><span>{t.hero.studio}</span><ArrowUpRight size={14} /></HardLink>
           <HardLink href="/signup" className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-white/[0.1] bg-white/[0.035] px-5 text-[12px] font-medium text-white/80 transition hover:bg-white/[0.07] hover:text-white"><span>{t.hero.trial}</span><ArrowDown size={13} /></HardLink>
+          <HardLink href="/pricing" className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-[#4ade80]/20 bg-[#22c55e]/[0.06] px-5 text-[12px] font-medium text-[#a7f3c1] transition hover:border-[#4ade80]/35 hover:bg-[#22c55e]/[0.12]"><span>{t.hero.prices}</span><ArrowUpRight size={13} /></HardLink>
         </div>
       </div>
       <div className="mx-auto mt-8 max-w-[1090px] px-0 sm:mt-9 sm:px-4"><ConsolePreview /></div>

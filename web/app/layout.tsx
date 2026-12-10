@@ -1,5 +1,5 @@
 import { LandingLocaleProvider } from "@/components/landing/LandingLocale";
-import { LANDING_LOCALE_KEY, parseLandingLocale } from "@/lib/locale";
+import { DEFAULT_LANDING_LOCALE, LANDING_LOCALE_KEY, parseLandingLocale } from "@/lib/locale";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
@@ -13,7 +13,7 @@ const geist = localFont({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const locale = parseLandingLocale(cookies().get(LANDING_LOCALE_KEY)?.value) ?? "fr";
+  const locale = parseLandingLocale(cookies().get(LANDING_LOCALE_KEY)?.value) ?? DEFAULT_LANDING_LOCALE;
   return {
     title: "CustomifyPro",
     description:
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = parseLandingLocale(cookies().get(LANDING_LOCALE_KEY)?.value) ?? "fr";
+  const locale = parseLandingLocale(cookies().get(LANDING_LOCALE_KEY)?.value) ?? DEFAULT_LANDING_LOCALE;
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className={`${geist.variable} antialiased`}>
