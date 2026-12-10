@@ -52,7 +52,7 @@ export function Navbar({
       <nav className="relative mx-auto grid h-[72px] max-w-[1400px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 sm:px-7 lg:px-10">
         <div className="flex min-w-0 items-center gap-5 lg:translate-x-14 xl:translate-x-20">
           <Link href="/" onClick={closeMenu} className="group flex w-fit shrink-0 items-center py-1 pr-1" aria-label="CustomifyPro home">
-            <BrandLogo heightClass="h-9 sm:h-10" className="max-w-[190px] transition-opacity group-hover:opacity-90" />
+            <BrandLogo heightClass="h-10 sm:h-12" className="max-w-[190px] transition-opacity group-hover:opacity-90" />
           </Link>
           <NavbarQuickMenu user={user} locale={locale} />
         </div>
