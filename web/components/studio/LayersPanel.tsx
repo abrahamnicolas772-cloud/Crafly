@@ -5,12 +5,13 @@ import {
   moveLayer,
   patchLayers,
   removeLayers,
+  upsertText,
   zShift,
 } from "@/components/studio/layers";
 import type { StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { cn } from "@/lib/cn";
-import { Copy, Eye, EyeOff, Lock, Trash2, Unlock } from "lucide-react";
+import { Copy, Eye, EyeOff, Lock, Plus, Trash2, Unlock } from "lucide-react";
 import { useState } from "react";
 
 type Props = {
@@ -31,7 +32,17 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.layers}</p>
         <h2 className="mt-1 text-lg font-semibold">{t.studio.layersTitle}</h2>
       </div>
-      <div className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-xs text-white/45">{t.studio.background}</div>
+      <div className="rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white/55">{t.studio.background}</div>
+      {!rows.length ? (
+        <div className="rounded-xl border border-dashed border-white/[0.12] bg-white/[0.02] px-4 py-5 text-center">
+          <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl border border-[#22c55e]/20 bg-[#22c55e]/[0.07] text-[#86efac]"><Plus size={17} /></span>
+          <p className="mt-3 text-sm font-medium text-white/80">{t.studio.noLayers}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-white/45">{t.studio.noLayersBody}</p>
+          <button type="button" onClick={() => onChange((current) => upsertText(current, t.studio.sampleText))} className="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#22c55e]/25 bg-[#22c55e]/[0.08] px-3 text-xs font-medium text-[#a7f3c1] transition hover:bg-[#22c55e]/15">
+            <Plus size={14} />{t.studio.addFirstText}
+          </button>
+        </div>
+      ) : null}
       <ul className="flex flex-col gap-1">
         {rows.map((layer, visualIndex) => {
           const selected = state.selectedIds.includes(layer.id);
@@ -58,8 +69,16 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
                       : [layer.id],
                   }));
                 }}
+                onKeyDown={(event) => {
+                  if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+                  event.preventDefault();
+                  onChange((current) => ({ ...current, selectedIds: event.shiftKey ? Array.from(new Set([...current.selectedIds, layer.id])) : [layer.id] }));
+                }}
+                tabIndex={0}
+                role="group"
+                aria-label={layer.name}
                 className={cn(
-                  "flex items-center gap-2 rounded-xl border px-2 py-2 text-sm",
+                  "flex items-center gap-2 rounded-xl border px-2 py-2 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-[#4ade80]/70",
                   selected ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10 bg-white/[0.03]",
                 )}
               >
@@ -98,17 +117,17 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
           );
         })}
       </ul>
-      <div className="grid grid-cols-4 gap-1">
-        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "forward"))}>
+      <div className="grid grid-cols-2 gap-1.5">
+        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "forward"))}>
           {t.studio.forward}
         </button>
-        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "backward"))}>
+        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "backward"))}>
           {t.studio.backward}
         </button>
-        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "front"))}>
+        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "front"))}>
           {t.studio.toFront}
         </button>
-        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "back"))}>
+        <button type="button" disabled={!hasSelection} className="rounded-lg border border-white/10 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-35" onClick={() => onChange((current) => zShift(current, current.selectedIds, "back"))}>
           {t.studio.toBack}
         </button>
       </div>

@@ -8,7 +8,7 @@ import { STUDIO_FONTS, STUDIO_OPTIONS, type PrintSide, type StudioFontId, type S
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { cn } from "@/lib/cn";
 import type { OptionFieldConfig } from "@/lib/settings-schema";
-import { ChevronDown, ImagePlus, Layers3, Type, Shapes, SlidersHorizontal, Palette } from "lucide-react";
+import { ChevronDown, ImagePlus, Layers3, Type, Shapes, SlidersHorizontal, Search, X } from "lucide-react";
 import { useState } from "react";
 
 type Props = {
@@ -22,6 +22,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
   const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
+  const [searchTools, setSearchTools] = useState("");
   const imageField = fieldOf(config, "image");
   const dropdownField = fieldOf(config, "dropdown");
   const maxChars = textMax(config);
@@ -212,14 +213,30 @@ export function ToolPanel({ state, onChange, config }: Props) {
   }
 
   const hasText = Boolean(fieldOf(config, "text"));
-  const contentFields = config.optionSet.fields.map((field, index) => ({ field, index })).filter(({ field }) => field.type === "image");
-  const typographyFields = config.optionSet.fields.map((field, index) => ({ field, index })).filter(({ field }) => field.type === "text" || field.type === "color");
-  const structureFields = config.optionSet.fields.map((field, index) => ({ field, index })).filter(({ field }) => field.type === "dropdown" || field.type === "checkbox");
+  const query = searchTools.trim().toLocaleLowerCase();
+  const matches = (value: string) => !query || value.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(query.normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+  const describeField = (field: OptionFieldConfig) => {
+    if (field.type === "image") return `${t.studio.image} upload photo import`;
+    if (field.type === "text") return `${t.studio.text} name message custom`;
+    if (field.type === "dropdown") return `${t.studio.options} ${t.studio.cut} ${field.choices?.map((choice) => choice.label).join(" ") ?? ""}`;
+    if (field.type === "checkbox") return t.studio.extraPrint;
+    return t.studio.textColor;
+  };
+  const allFields = config.optionSet.fields.map((field, index) => ({ field, index }));
+  const contentFields = allFields.filter(({ field }) => field.type === "image" && (matches(describeField(field)) || matches(t.studio.basicTools)));
+  const typographyFields = allFields.filter(({ field }) => (field.type === "text" || field.type === "color") && (matches(describeField(field)) || matches(t.studio.typographyTools)));
+  const structureFields = allFields.filter(({ field }) => (field.type === "dropdown" || field.type === "checkbox") && (matches(describeField(field)) || matches(t.studio.structureTools)));
+  const mediaQueryMatch = !query || matches(t.studio.mediaTools) || matches(t.studio.font) || matches(t.studio.cliparts) || config.settings.cliparts.some((art) => matches(art.name)) || STUDIO_FONTS.some((font) => matches(font.label) && fonts.includes(font.id)) || config.settings.customFonts.some((font) => matches(font.name));
+  const showBasic = contentFields.length > 0;
+  const showTypography = typographyFields.length > 0;
+  const optionMatches = !dropdownField && STUDIO_OPTIONS.some((option) => matches(option.label));
+  const showPrintZones = !query || matches(t.studio.structureTools) || matches(t.studio.zone) || matches(t.studio.front) || matches(t.studio.back) || matches(t.studio.sleeve);
+  const showStructure = !query || matches(t.studio.structureTools) || structureFields.length > 0 || matches(t.studio.zone) || matches(t.studio.cut) || optionMatches;
 
   function ToolSection({ title, icon: Icon, children, open = false }: { title: string; icon: typeof ImagePlus; children: React.ReactNode; open?: boolean }) {
     return (
       <details open={open} className="group overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.018]">
-        <summary className="flex cursor-pointer list-none items-center gap-2.5 px-3 py-3 text-xs font-semibold text-white/75 transition hover:bg-white/[0.025]">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 px-3 py-3 text-sm font-semibold text-white/75 transition hover:bg-white/[0.025]">
           <Icon size={15} className="text-[#4ade80]" />
           <span className="flex-1">{title}</span>
           <ChevronDown size={14} className="text-white/35 transition group-open:rotate-180" />
@@ -239,25 +256,29 @@ export function ToolPanel({ state, onChange, config }: Props) {
         <p className="mt-1.5 text-[10px] leading-relaxed text-white/40">{t.studio.instructions}</p>
       </div>
 
-      <ToolSection title="Basic" icon={ImagePlus} open>
-        {contentFields.map(({ field, index }) => renderField(field, index))}
-        {!imageField ? <p className="text-xs leading-relaxed text-white/40">{t.studio.drop}</p> : null}
-      </ToolSection>
+      <label className="flex h-10 items-center gap-2 rounded-xl border border-white/[0.08] bg-black/20 px-3 text-white/40 transition focus-within:border-[#22c55e]/35 focus-within:text-[#86efac]">
+        <Search size={15} className="shrink-0" />
+        <input value={searchTools} onChange={(event) => setSearchTools(event.target.value)} placeholder={t.studio.searchTools} aria-label={t.studio.searchTools} className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-white/35" />
+        {searchTools ? <button type="button" onClick={() => setSearchTools("")} aria-label={t.studio.clearSearch} className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-white/40 hover:bg-white/[0.07] hover:text-white"><X size={13} /></button> : null}
+      </label>
 
-      {typographyFields.length || hasText ? (
-        <ToolSection title="Typography" icon={Type}>
+      {showBasic ? <ToolSection title={t.studio.basicTools} icon={ImagePlus} open={!query || matches(t.studio.basicTools)}>
+        {contentFields.map(({ field, index }) => renderField(field, index))}
+      </ToolSection> : null}
+
+      {showTypography ? (
+        <ToolSection title={t.studio.typographyTools} icon={Type} open={Boolean(query)}>
           {typographyFields.map(({ field, index }) => renderField(field, index))}
-          {hasText ? <div className="flex items-center gap-2 text-[10px] text-white/40"><Type size={13} />{t.studio.font}<span className="ml-auto">{state.customFontId ?? state.fontId}</span></div> : null}
         </ToolSection>
       ) : null}
 
-      <ToolSection title="Structure" icon={Layers3}>
+      {showStructure ? <ToolSection title={t.studio.structureTools} icon={Layers3} open={Boolean(query)}>
         {structureFields.map(({ field, index }) => renderField(field, index))}
-        {!dropdownField ? (
+        {!dropdownField && (!query || optionMatches || matches(t.studio.cut) || matches(t.studio.structureTools)) ? (
           <fieldset>
           <legend className="text-sm">{t.studio.cut}</legend>
           <div className="mt-2 grid gap-2">
-            {STUDIO_OPTIONS.map((option) => (
+            {STUDIO_OPTIONS.filter((option) => !query || matches(option.label) || matches(t.studio.structureTools) || matches(t.studio.cut)).map((option) => (
               <button
                 key={option.id}
                 type="button"
@@ -275,7 +296,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
           </fieldset>
         ) : null}
 
-        <fieldset>
+        {showPrintZones ? <fieldset>
         <legend className="text-xs font-medium text-white/55">{t.studio.zone}</legend>
         <div className="mt-2 grid grid-cols-3 gap-1.5">
           {(
@@ -300,73 +321,50 @@ export function ToolPanel({ state, onChange, config }: Props) {
               </button>
             ))}
         </div>
-        </fieldset>
-      </ToolSection>
+        </fieldset> : null}
+      </ToolSection> : null}
 
-      {config.settings.cliparts.length ? (
-        <ToolSection title={t.studio.cliparts} icon={Shapes}>
-          <div className="flex flex-wrap gap-2">
-            {config.settings.cliparts.map((art) => (
+      {mediaQueryMatch && (config.settings.cliparts.length || hasText) ? (
+        <ToolSection title={t.studio.mediaTools} icon={Shapes} open={Boolean(query)}>
+          {config.settings.cliparts.length ? <div>
+            <p className="mb-2 text-xs font-medium text-white/50">{t.studio.cliparts}</p>
+            <div className="flex flex-wrap gap-2">
+            {config.settings.cliparts.filter((art) => matches(art.name) || matches(t.studio.cliparts) || matches(t.studio.mediaTools) || !query).map((art) => (
               <button
                 key={art.id}
                 type="button"
                 onClick={() => onChange((current) => addClipartLayer(current, art.id, art.name))}
-                className="rounded-lg border border-white/10 px-2 py-1 text-xs hover:border-[#22c55e]"
+                className="rounded-lg border border-white/10 px-2.5 py-1.5 text-xs hover:border-[#22c55e]"
               >
                 {art.name}
               </button>
             ))}
-          </div>
-        </ToolSection>
-      ) : null}
-
-      {hasText ? (
-        <ToolSection title={t.studio.font} icon={Palette}>
-          <div className="grid gap-2">
-            {STUDIO_FONTS.filter((font) => fonts.includes(font.id)).map((font) => (
-              <button
-                key={font.id}
-                type="button"
-                onClick={() =>
-                  onChange((current) => {
-                    const textId = current.layers.find((layer) => layer.kind === "text")?.id;
-                    const next = { ...current, fontId: font.id as StudioFontId, customFontId: null };
-                    return textId ? patchLayers(next, [textId], { fontId: font.id, customFontId: null }) : next;
-                  })
-                }
-                className={cn(
-                  "flex items-center justify-between rounded-xl border px-3 py-2.5",
-                  !state.customFontId && state.fontId === font.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]",
-                )}
-              >
-                <span className="text-xs text-white/50">{font.label}</span>
-                <span className="text-lg" style={{ fontFamily: font.family }}>
-                  {font.preview}
-                </span>
+            </div>
+          </div> : null}
+          {hasText ? <div>
+            <p className="mb-2 text-xs font-medium text-white/50">{t.studio.font}</p>
+            <div className="grid gap-2">
+            {STUDIO_FONTS.filter((font) => fonts.includes(font.id) && (matches(font.label) || matches(t.studio.font) || matches(t.studio.mediaTools) || !query)).map((font) => (
+              <button key={font.id} type="button" onClick={() => onChange((current) => {
+                const textId = current.layers.find((layer) => layer.kind === "text")?.id;
+                const next = { ...current, fontId: font.id as StudioFontId, customFontId: null };
+                return textId ? patchLayers(next, [textId], { fontId: font.id, customFontId: null }) : next;
+              })} className={cn("flex items-center justify-between rounded-xl border px-3 py-2.5", !state.customFontId && state.fontId === font.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]")}>
+                <span className="text-sm text-white/65">{font.label}</span><span className="text-lg" style={{ fontFamily: font.family }}>{font.preview}</span>
               </button>
             ))}
-            {config.settings.customFonts.map((font) => (
-              <button
-                key={font.id}
-                type="button"
-                onClick={() =>
-                  onChange((current) => {
-                    const textId = current.layers.find((layer) => layer.kind === "text")?.id;
-                    const next = { ...current, customFontId: font.id };
-                    return textId ? patchLayers(next, [textId], { customFontId: font.id }) : next;
-                  })
-                }
-                className={cn(
-                  "rounded-xl border px-3 py-2.5 text-left text-sm",
-                  state.customFontId === font.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10 bg-white/[0.03]",
-                )}
-              >
-                {font.name}
-              </button>
+            {config.settings.customFonts.filter((font) => matches(font.name) || matches(t.studio.font) || matches(t.studio.mediaTools) || !query).map((font) => (
+              <button key={font.id} type="button" onClick={() => onChange((current) => {
+                const textId = current.layers.find((layer) => layer.kind === "text")?.id;
+                const next = { ...current, customFontId: font.id };
+                return textId ? patchLayers(next, [textId], { customFontId: font.id }) : next;
+              })} className={cn("rounded-xl border px-3 py-2.5 text-left text-sm", state.customFontId === font.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10 bg-white/[0.03]")}>{font.name}</button>
             ))}
-          </div>
+            </div>
+          </div> : null}
         </ToolSection>
       ) : null}
+      {query && !showBasic && !showTypography && !showStructure && !(mediaQueryMatch && (config.settings.cliparts.length || hasText)) ? <p className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-4 text-center text-xs text-white/45">{t.studio.noToolsFound}</p> : null}
     </section>
   );
 }

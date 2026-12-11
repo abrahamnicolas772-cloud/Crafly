@@ -15,7 +15,7 @@ import {
   type Rect,
 } from "@/components/studio/print-zone";
 import { drawCheckerboard, drawEditedImage } from "@/components/studio/image-edit";
-import { patchLayers, syncLegacyFields } from "@/components/studio/layers";
+import { patchLayers, removeLayers, syncLegacyFields } from "@/components/studio/layers";
 import { boxToLayer, layerWorldBox, snapLayer, type Guide } from "@/components/studio/snap";
 import { fontFamily, STUDIO_PRODUCT_SRC, VIEW_ZOOM_MAX, VIEW_ZOOM_MIN, type StudioLayer, type StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
@@ -632,7 +632,10 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      if (event.code === "Space") spaceRef.current = true;
+      if (event.code === "Space") {
+        spaceRef.current = true;
+        if (document.activeElement === canvasRef.current) event.preventDefault();
+      }
     };
     const up = (event: KeyboardEvent) => {
       if (event.code === "Space") spaceRef.current = false;
@@ -682,6 +685,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           <button type="button" className={toolBtn} onClick={() => bumpZoom(state.zoom - 0.15, true)} aria-label={t.studio.zoomOut}>
             <ZoomOut className="h-4 w-4" />
           </button>
+          <span aria-live="polite" className="grid h-9 min-w-12 place-items-center rounded-lg border border-white/[0.06] bg-black/20 px-2 text-xs tabular-nums text-white/65">{Math.round(state.zoom * 100)}%</span>
           <button type="button" className={toolBtn} onClick={() => bumpZoom(state.zoom + 0.15, true)} aria-label={t.studio.zoomIn}>
             <ZoomIn className="h-4 w-4" />
           </button>
@@ -712,15 +716,43 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       >
         <canvas
           ref={canvasRef}
+          tabIndex={mode === "edit" ? 0 : undefined}
           width={CANVAS_W}
           height={CANVAS_H}
-          className={`relative z-10 mx-auto block h-full min-h-0 w-auto min-w-0 max-h-full max-w-full ${mode === "edit" ? "cursor-grab touch-none active:cursor-grabbing" : "cursor-default"}`}
+          className={`relative z-10 mx-auto block h-full min-h-0 w-auto min-w-0 max-h-full max-w-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4ade80] ${mode === "edit" ? "cursor-grab touch-none active:cursor-grabbing" : "cursor-default"}`}
           onMouseDown={(event) => { if (mode === "edit") startDrag(event); }}
           onMouseMove={(event) => {
             if (mode === "edit" && event.buttons === 1) moveDrag(event.clientX, event.clientY, event.shiftKey);
           }}
           onMouseUp={() => { if (mode === "edit") endDrag(); }}
           onMouseLeave={() => { if (mode === "edit") endDrag(); }}
+          onKeyDown={(event) => {
+            if (mode !== "edit") return;
+            const key = event.key.toLowerCase();
+            if ((event.ctrlKey || event.metaKey) && key === "z") {
+              event.preventDefault();
+              if (event.shiftKey) onRedo();
+              else onUndo();
+              return;
+            }
+            if ((event.ctrlKey || event.metaKey) && key === "y") {
+              event.preventDefault();
+              onRedo();
+              return;
+            }
+            if (key === "escape") {
+              onChange((current) => ({ ...current, selectedIds: [] }));
+              return;
+            }
+            if ((key === "delete" || key === "backspace") && !config.optionSet.lockLayers) {
+              const ids = stateRef.current.selectedIds;
+              const selected = stateRef.current.layers.filter((layer) => ids.includes(layer.id));
+              if (selected.length && selected.every((layer) => !layer.locked)) {
+                event.preventDefault();
+                onChange((current) => removeLayers(current, ids));
+              }
+            }
+          }}
         />
       </div>
       {mode === "edit" && overflow ? <p className="text-center text-xs text-amber-200">{t.studio.overflowWarn}</p> : null}

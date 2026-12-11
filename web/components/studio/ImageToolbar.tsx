@@ -49,9 +49,9 @@ export function ImageToolbar({ state, locked, onChange, onCrop, onAdjust, onRepl
       </div>
       <span className="mx-1 h-5 w-px bg-white/[0.09]" />
       <div className="ml-auto flex items-center gap-0.5">
-        <button type="button" title={t.studio.replace} aria-label={t.studio.replace} className={btn} onClick={onReplace}><ImagePlus className="h-4 w-4" /></button>
-        <button type="button" title={t.studio.duplicate} aria-label={t.studio.duplicate} className={btn} onClick={onDuplicate}><Copy className="h-4 w-4" /></button>
-        <button type="button" title={t.studio.delete} aria-label={t.studio.delete} className={cn(btn, "text-red-200/65 hover:border-red-400/25 hover:bg-red-400/[0.06] hover:text-red-100")} onClick={onDelete}><Trash2 className="h-4 w-4" /></button>
+        <button type="button" title={t.studio.replace} aria-label={t.studio.replace} className={btn} onClick={onReplace} disabled={locked}><ImagePlus className="h-4 w-4" /></button>
+        <button type="button" title={t.studio.duplicate} aria-label={t.studio.duplicate} className={btn} onClick={onDuplicate} disabled={locked}><Copy className="h-4 w-4" /></button>
+        <button type="button" title={t.studio.delete} aria-label={t.studio.delete} className={cn(btn, "text-red-200/65 hover:border-red-400/25 hover:bg-red-400/[0.06] hover:text-red-100")} onClick={onDelete} disabled={locked}><Trash2 className="h-4 w-4" /></button>
       </div>
     </div>
   );

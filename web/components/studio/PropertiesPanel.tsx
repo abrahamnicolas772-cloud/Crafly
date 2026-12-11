@@ -64,7 +64,8 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
           <button
             key={mode}
             type="button"
-            className="rounded-lg border border-white/10 py-2 text-[10px]"
+            disabled={locked}
+            className="rounded-lg border border-white/10 py-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-40"
             onClick={() => onChange((current) => alignLayers(current, current.selectedIds, mode))}
           >
             {mode === "left"
@@ -93,26 +94,26 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
         </div>
         <AlignRow />
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" className="rounded-xl border border-white/10 py-2 text-xs" onClick={() => onChange((current) => distributeLayers(current, current.selectedIds, "h"))}>
+          <button type="button" disabled={locked} className="rounded-xl border border-white/10 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40" onClick={() => onChange((current) => distributeLayers(current, current.selectedIds, "h"))}>
             {t.studio.distributeH}
           </button>
-          <button type="button" className="rounded-xl border border-white/10 py-2 text-xs" onClick={() => onChange((current) => distributeLayers(current, current.selectedIds, "v"))}>
+          <button type="button" disabled={locked} className="rounded-xl border border-white/10 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40" onClick={() => onChange((current) => distributeLayers(current, current.selectedIds, "v"))}>
             {t.studio.distributeV}
           </button>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" className="rounded-xl border border-white/10 py-2 text-xs" onClick={() => onChange((current) => groupSelected(current))}>
+          <button type="button" disabled={locked} className="rounded-xl border border-white/10 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40" onClick={() => onChange((current) => groupSelected(current))}>
             {t.studio.group}
           </button>
-          <button type="button" className="rounded-xl border border-white/10 py-2 text-xs" onClick={() => onChange((current) => ungroupSelected(current))}>
+          <button type="button" disabled={locked} className="rounded-xl border border-white/10 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40" onClick={() => onChange((current) => ungroupSelected(current))}>
             {t.studio.ungroup}
           </button>
         </div>
         <div className="flex gap-2">
-          <button type="button" className="h-10 flex-1 rounded-xl border border-white/10 text-xs" onClick={() => onChange((current) => duplicateLayers(current, current.selectedIds))}>
+          <button type="button" disabled={locked} className="h-10 flex-1 rounded-xl border border-white/10 text-xs disabled:cursor-not-allowed disabled:opacity-40" onClick={() => onChange((current) => duplicateLayers(current, current.selectedIds))}>
             {t.studio.duplicate}
           </button>
-          <button type="button" className="h-10 flex-1 rounded-xl border border-red-400/20 text-xs text-red-200" onClick={() => onChange((current) => removeLayers(current, current.selectedIds))}>
+          <button type="button" disabled={locked} className="h-10 flex-1 rounded-xl border border-red-400/20 text-xs text-red-200 disabled:cursor-not-allowed disabled:opacity-40" onClick={() => onChange((current) => removeLayers(current, current.selectedIds))}>
             {t.studio.delete}
           </button>
         </div>
@@ -266,7 +267,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
         ) : null}
         <div className="grid grid-cols-3 gap-2">
           {layer.kind === "image" ? (
-            <button type="button" className="rounded-xl border border-white/10 py-2 text-xs hover:bg-white/10" onClick={() => fileRef.current?.click()}>
+            <button type="button" disabled={locked} className="rounded-xl border border-white/10 py-2 text-xs hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40" onClick={() => fileRef.current?.click()}>
               {t.studio.replace}
             </button>
           ) : (
@@ -274,7 +275,8 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
           )}
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-1 rounded-xl border border-white/10 py-2 text-xs"
+            disabled={locked}
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-white/10 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-40"
             onClick={() => onChange((current) => duplicateLayers(current, [layer.id]))}
           >
             <Copy className="h-3.5 w-3.5" />
@@ -282,7 +284,8 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
           </button>
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-1 rounded-xl border border-red-400/20 py-2 text-xs text-red-200"
+            disabled={locked}
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-red-400/20 py-2 text-xs text-red-200 disabled:cursor-not-allowed disabled:opacity-40"
             onClick={() => onChange((current) => removeLayers(current, [layer.id]))}
           >
             <Trash2 className="h-3.5 w-3.5" />
