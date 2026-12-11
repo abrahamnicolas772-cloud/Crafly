@@ -189,7 +189,7 @@ export function StudioWorkspace() {
           ...(areaMigration && usesDefaultArea ? { printX: areaMigration.to[0], printY: areaMigration.to[1], printW: areaMigration.to[2], printH: areaMigration.to[3] } : {}),
         } : parsed.data];
       });
-      const studioPresets = OPTION_SETS.filter((set) => set.id === "os-tumbler" || set.id === "os-flower-pot");
+      const studioPresets = OPTION_SETS.filter((set) => ["os-tumbler", "os-flower-pot", "os-cap", "os-bottle", "os-pillow"].includes(set.id));
       const additions = studioPresets.filter((preset) => !sets.some((set) => set.id === preset.id)).map((set) => optionSetSchema.parse(set));
       const products = sets.length ? [...sets, ...additions] : OPTION_SETS.map((set) => optionSetSchema.parse(set));
       const draft = parseStudioDraft(draftResult.data) ?? readStudioDraft();

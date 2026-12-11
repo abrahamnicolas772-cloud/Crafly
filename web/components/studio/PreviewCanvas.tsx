@@ -5,10 +5,12 @@ import {
   CANVAS_H,
   CANVAS_W,
   containsRect,
+  clipPrintSurface,
   hitRect,
   insetRect,
   printBox,
   productRect,
+  productSurface,
   rectsOverlap,
   type Rect,
 } from "@/components/studio/print-zone";
@@ -129,6 +131,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
     }
     const zone = product ? printBox(product, cfg.optionSet) : null;
+    const surface = productSurface(cfg.optionSet.mockupSrc);
     if (zone && !exportModeRef.current && mode === "edit") {
       ctx.save();
       ctx.setLineDash([8, 6]);
@@ -151,11 +154,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         const selected = current.selectedIds.includes(layer.id);
         const overflow = !containsRect(zone, box, 2);
         ctx.save();
-        if (layer.kind !== "text") {
-          ctx.beginPath();
-          ctx.roundRect(zone.x, zone.y, zone.w, zone.h, 8);
-          ctx.clip();
-        }
+        clipPrintSurface(ctx, zone, surface);
         ctx.translate(box.x + box.w / 2, box.y + box.h / 2);
         if (cfg.optionSet.rotateEnabled) ctx.rotate((layer.rotation * Math.PI) / 180);
         if (layer.kind === "image" && (layer.originalSrc || layer.src)) {
@@ -165,15 +164,20 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
             if (layer.hasAlpha || cfg.settings.transparentBg) {
               drawCheckerboard(ctx, -box.w / 2, -box.h / 2, box.w, box.h);
             }
+            ctx.globalCompositeOperation = "multiply";
             drawEditedImage(ctx, img, layer, { x: -box.w / 2, y: -box.h / 2, w: box.w, h: box.h });
           }
         } else if (layer.kind === "clipart" && layer.clipartId) {
           const src = cfg.settings.cliparts.find((item) => item.id === layer.clipartId)?.dataUrl;
           const img = src ? imageCache.current.get(src) : null;
-          if (img?.complete) ctx.drawImage(img, -box.w / 2, -box.h / 2, box.w, box.h);
+          if (img?.complete) {
+            ctx.globalCompositeOperation = "multiply";
+            ctx.drawImage(img, -box.w / 2, -box.h / 2, box.w, box.h);
+          }
         } else if (layer.kind === "text" && layer.text.trim()) {
           const custom = cfg.settings.customFonts.find((font) => font.id === layer.customFontId);
           const px = Math.max(cfg.settings.minFontPx, layer.fontSize);
+          ctx.globalCompositeOperation = "multiply";
           ctx.fillStyle = layer.color;
           ctx.textAlign = layer.align;
           ctx.textBaseline = "middle";
@@ -194,6 +198,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           }
           ctx.shadowBlur = 0;
         } else if (layer.kind === "shape") {
+          ctx.globalCompositeOperation = "multiply";
           ctx.fillStyle = layer.color;
           ctx.fillRect(-box.w / 2, -box.h / 2, box.w, box.h);
         }

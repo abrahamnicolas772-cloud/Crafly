@@ -5,6 +5,45 @@ export const CANVAS_H = 1100;
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
+export type ProductSurface = "flat" | "rounded" | "cylinder" | "tapered" | "cap";
+
+export function productSurface(src: string): ProductSurface {
+  if (/mug|tumbler|bottle/.test(src)) return "cylinder";
+  if (/flower-pot/.test(src)) return "tapered";
+  if (/cap/.test(src)) return "cap";
+  if (/phone-case|keychain|pillow/.test(src)) return "rounded";
+  return "flat";
+}
+
+export function clipPrintSurface(ctx: CanvasRenderingContext2D, rect: Rect, surface: ProductSurface) {
+  const { x, y, w, h } = rect;
+  ctx.beginPath();
+  if (surface === "cylinder") {
+    ctx.moveTo(x, y + h * 0.06);
+    ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.01, x + w, y + h * 0.06);
+    ctx.lineTo(x + w, y + h * 0.94);
+    ctx.quadraticCurveTo(x + w * 0.5, y + h * 0.99, x, y + h * 0.94);
+    ctx.closePath();
+  } else if (surface === "tapered") {
+    ctx.moveTo(x + w * 0.025, y);
+    ctx.lineTo(x + w * 0.975, y);
+    ctx.lineTo(x + w * 0.88, y + h);
+    ctx.quadraticCurveTo(x + w * 0.5, y + h * 1.025, x + w * 0.12, y + h);
+    ctx.closePath();
+  } else if (surface === "cap") {
+    ctx.moveTo(x + w * 0.14, y);
+    ctx.quadraticCurveTo(x + w * 0.5, y - h * 0.015, x + w * 0.86, y);
+    ctx.lineTo(x + w * 0.96, y + h * 0.68);
+    ctx.quadraticCurveTo(x + w * 0.5, y + h * 1.02, x + w * 0.04, y + h * 0.68);
+    ctx.closePath();
+  } else if (surface === "rounded") {
+    ctx.roundRect(x, y, w, h, Math.min(w, h) * 0.1);
+  } else {
+    ctx.roundRect(x, y, w, h, Math.min(w, h) * 0.025);
+  }
+  ctx.clip();
+}
+
 export function productRect(img: HTMLImageElement): Rect {
   const scale = Math.min(CANVAS_W / img.naturalWidth, CANVAS_H / img.naturalHeight) * 0.88;
   const w = img.naturalWidth * scale;
