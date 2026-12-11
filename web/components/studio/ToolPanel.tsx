@@ -8,7 +8,7 @@ import { STUDIO_FONTS, STUDIO_OPTIONS, type PrintSide, type StudioFontId, type S
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { cn } from "@/lib/cn";
 import type { OptionFieldConfig } from "@/lib/settings-schema";
-import { ChevronDown, ImagePlus } from "lucide-react";
+import { ChevronDown, ImagePlus, Layers3, Type, Shapes, SlidersHorizontal, Palette } from "lucide-react";
 import { useState } from "react";
 
 type Props = {
@@ -212,19 +212,49 @@ export function ToolPanel({ state, onChange, config }: Props) {
   }
 
   const hasText = Boolean(fieldOf(config, "text"));
+  const contentFields = config.optionSet.fields.map((field, index) => ({ field, index })).filter(({ field }) => field.type === "image");
+  const typographyFields = config.optionSet.fields.map((field, index) => ({ field, index })).filter(({ field }) => field.type === "text" || field.type === "color");
+  const structureFields = config.optionSet.fields.map((field, index) => ({ field, index })).filter(({ field }) => field.type === "dropdown" || field.type === "checkbox");
+
+  function ToolSection({ title, icon: Icon, children, open = false }: { title: string; icon: typeof ImagePlus; children: React.ReactNode; open?: boolean }) {
+    return (
+      <details open={open} className="group overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.018]">
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 px-3 py-3 text-xs font-semibold text-white/75 transition hover:bg-white/[0.025]">
+          <Icon size={15} className="text-[#4ade80]" />
+          <span className="flex-1">{title}</span>
+          <ChevronDown size={14} className="text-white/35 transition group-open:rotate-180" />
+        </summary>
+        <div className="space-y-3 border-t border-white/[0.06] px-3 py-3">{children}</div>
+      </details>
+    );
+  }
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-white/[0.07] bg-[#0e1310] p-3 shadow-[0_16px_40px_rgba(0,0,0,.14)]">
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.tools}</p>
-        <h2 className="mt-1 text-base font-semibold">{t.studio.customize}</h2>
-        <p className="mt-1 text-[10px] leading-relaxed text-white/40">{t.studio.instructions}</p>
+    <section className="flex flex-col gap-2 rounded-2xl border border-white/[0.07] bg-[#0e1310] p-2.5 shadow-[0_16px_40px_rgba(0,0,0,.14)]">
+      <div className="px-1 pb-1">
+        <div className="flex items-center justify-between">
+          <div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4ade80]">{t.studio.tools}</p><h2 className="mt-1 text-sm font-semibold">{t.studio.customize}</h2></div>
+          <span className="grid h-8 w-8 place-items-center rounded-lg border border-[#22c55e]/15 bg-[#22c55e]/[0.06] text-[#86efac]"><SlidersHorizontal size={15} /></span>
+        </div>
+        <p className="mt-1.5 text-[10px] leading-relaxed text-white/40">{t.studio.instructions}</p>
       </div>
 
-      {config.optionSet.fields.map((field, index) => renderField(field, index))}
+      <ToolSection title="Basic" icon={ImagePlus} open>
+        {contentFields.map(({ field, index }) => renderField(field, index))}
+        {!imageField ? <p className="text-xs leading-relaxed text-white/40">{t.studio.drop}</p> : null}
+      </ToolSection>
 
-      {!dropdownField ? (
-        <fieldset>
+      {typographyFields.length || hasText ? (
+        <ToolSection title="Typography" icon={Type}>
+          {typographyFields.map(({ field, index }) => renderField(field, index))}
+          {hasText ? <div className="flex items-center gap-2 text-[10px] text-white/40"><Type size={13} />{t.studio.font}<span className="ml-auto">{state.customFontId ?? state.fontId}</span></div> : null}
+        </ToolSection>
+      ) : null}
+
+      <ToolSection title="Structure" icon={Layers3}>
+        {structureFields.map(({ field, index }) => renderField(field, index))}
+        {!dropdownField ? (
+          <fieldset>
           <legend className="text-sm">{t.studio.cut}</legend>
           <div className="mt-2 grid gap-2">
             {STUDIO_OPTIONS.map((option) => (
@@ -242,10 +272,10 @@ export function ToolPanel({ state, onChange, config }: Props) {
               </button>
             ))}
           </div>
-        </fieldset>
-      ) : null}
+          </fieldset>
+        ) : null}
 
-      <fieldset>
+        <fieldset>
         <legend className="text-xs font-medium text-white/55">{t.studio.zone}</legend>
         <div className="mt-2 grid grid-cols-3 gap-1.5">
           {(
@@ -270,12 +300,11 @@ export function ToolPanel({ state, onChange, config }: Props) {
               </button>
             ))}
         </div>
-      </fieldset>
+        </fieldset>
+      </ToolSection>
 
       {config.settings.cliparts.length ? (
-        <details className="group rounded-xl border border-white/[0.07] bg-black/15 px-3 py-2.5">
-          <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-medium text-white/65">{t.studio.cliparts}<ChevronDown size={14} className="text-white/35 transition group-open:rotate-180" /></summary>
-          <fieldset className="mt-2">
+        <ToolSection title={t.studio.cliparts} icon={Shapes}>
           <div className="flex flex-wrap gap-2">
             {config.settings.cliparts.map((art) => (
               <button
@@ -288,15 +317,12 @@ export function ToolPanel({ state, onChange, config }: Props) {
               </button>
             ))}
           </div>
-          </fieldset>
-        </details>
+        </ToolSection>
       ) : null}
 
       {hasText ? (
-        <details className="group rounded-xl border border-white/[0.07] bg-black/15 px-3 py-2.5">
-          <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-medium text-white/65">{t.studio.font}<ChevronDown size={14} className="text-white/35 transition group-open:rotate-180" /></summary>
-          <fieldset className="mt-2">
-          <div className="mt-2 grid gap-2">
+        <ToolSection title={t.studio.font} icon={Palette}>
+          <div className="grid gap-2">
             {STUDIO_FONTS.filter((font) => fonts.includes(font.id)).map((font) => (
               <button
                 key={font.id}
@@ -339,8 +365,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
               </button>
             ))}
           </div>
-          </fieldset>
-        </details>
+        </ToolSection>
       ) : null}
     </section>
   );
