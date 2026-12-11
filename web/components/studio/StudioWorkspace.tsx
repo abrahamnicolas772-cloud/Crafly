@@ -166,7 +166,9 @@ export function StudioWorkspace() {
         const parsed = optionSetSchema.safeParse(value);
         return parsed.success ? [parsed.data] : [];
       });
-      const products = sets.length ? sets : OPTION_SETS.map((set) => optionSetSchema.parse(set));
+      const studioPresets = OPTION_SETS.filter((set) => set.id === "os-tumbler" || set.id === "os-flower-pot");
+      const additions = studioPresets.filter((preset) => !sets.some((set) => set.id === preset.id)).map((set) => optionSetSchema.parse(set));
+      const products = sets.length ? [...sets, ...additions] : OPTION_SETS.map((set) => optionSetSchema.parse(set));
       const draft = parseStudioDraft(draftResult.data) ?? readStudioDraft();
       const next = createStudioConfig(settings, products, setParam ?? draft?.optionSetId);
       setProducts(products);
