@@ -12,6 +12,32 @@ import { isStudioPlanId } from "./studio-plans";
 
 export type AuthState = { error: string | null; message?: string | null };
 export type ForgotPasswordState = { error: string | null; message: string | null };
+export type AdminSetupState = { error: string | null; message: string | null };
+
+export async function setupAdminAction(_prev: AdminSetupState, formData: FormData): Promise<AdminSetupState> {
+  const email = String(formData.get("email") || "").trim();
+  const password = String(formData.get("password") || "");
+  const confirm = String(formData.get("confirm") || "");
+  const token = String(formData.get("bootstrapToken") || "");
+  if (password.length < 12) return { error: "Use a password with at least 12 characters.", message: null };
+  if (password !== confirm) return { error: "The passwords do not match.", message: null };
+  if (!token) return { error: "Open the one-time setup link provided for this account.", message: null };
+  if (!API_URL) return { error: "The account service is not configured.", message: null };
+
+  try {
+    const response = await fetch(`${API_URL}/v1/auth/bootstrap-admin`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-admin-bootstrap-token": token },
+      body: JSON.stringify({ email, password }),
+      cache: "no-store",
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) return { error: body?.error?.message || "Could not set up the administrator account.", message: null };
+  } catch {
+    return { error: "Cannot reach the account service. Please try again shortly.", message: null };
+  }
+  return { error: null, message: "Administrator account ready. You can now sign in." };
+}
 
 function clearAuthCookies() {
   for (const name of [SESSION_COOKIE, ROLE_COOKIE, AUTH_HINT_COOKIE, TOKEN_COOKIE]) {

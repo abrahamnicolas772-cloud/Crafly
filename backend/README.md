@@ -11,9 +11,9 @@ Le mode local peut utiliser PGlite. La commande `npm.cmd run build` compile l’
 
 ## Production
 
-La production requiert une base PostgreSQL persistante, une URL HTTPS pour `APP_URL`, `PUBLIC_URL` et `PUBLIC_BASE_URL`, et des origines HTTPS explicites dans `CORS_ORIGINS`. Configure aussi `JWT_SECRET`, `CREDENTIALS_ENCRYPTION_KEY`, `STORAGE_DRIVER=cloudinary` avec les clés Cloudinary, ainsi que `RESEND_API_KEY` et `EMAIL_FROM` pour les courriels de réinitialisation.
+La production requiert une base PostgreSQL persistante, une URL HTTPS pour `APP_URL`, `PUBLIC_URL` et `PUBLIC_BASE_URL`, et des origines HTTPS explicites dans `CORS_ORIGINS`. Configure aussi `JWT_SECRET` et `CREDENTIALS_ENCRYPTION_KEY`. Pour les fichiers, utilise un volume persistant avec `STORAGE_DRIVER=local` et un `UPLOAD_DIR` absolu, ou configure Cloudinary. La récupération du mot de passe par e-mail nécessite `RESEND_API_KEY` et `EMAIL_FROM`.
 
-Définis `ADMIN_EMAILS` avec exactement deux adresses réelles séparées par une virgule. Crée ensuite les deux comptes dans la base avec le rôle `admin` et un mot de passe haché; l’inscription publique est bloquée pour ces adresses afin d’éviter qu’un tiers les réserve. Un compte admin dont l’adresse n’est pas dans cette liste sera refusé en production.
+Définis `ADMIN_EMAILS` avec exactement deux adresses réelles séparées par une virgule. Pour initialiser ou réinitialiser un compte autorisé, configure temporairement un `ADMIN_BOOTSTRAP_TOKEN` aléatoire d’au moins 32 caractères et fournis son lien à l’administrateur (`/setup-admin#<token>`). Le formulaire crée ou réinitialise le compte puis consomme le token une seule fois. L’inscription publique est bloquée pour les adresses administrateur.
 
 `APP_URL` doit correspondre au site public. `PUBLIC_URL` et `PUBLIC_BASE_URL` doivent correspondre à l’URL publique réelle de cette API. Le serveur applique le schéma SQL au démarrage et chiffre les identifiants d’intégration existants.
 

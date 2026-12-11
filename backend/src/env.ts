@@ -36,6 +36,8 @@ const EnvSchema = z.object({
   CREDENTIALS_ENCRYPTION_KEY: z.string().default(""),
   // Comma-separated addresses of the two platform administrators.
   ADMIN_EMAILS: z.string().default(""),
+  // Temporary one-time secret used only to initialize/reset an allowlisted admin account.
+  ADMIN_BOOTSTRAP_TOKEN: z.string().default(""),
 });
 
 export const env = EnvSchema.parse(process.env);

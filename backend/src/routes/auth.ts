@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { Router } from "express";
 import jwt from "jsonwebtoken";
 import multer from "multer";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { pool } from "../db/pool.js";
 import { env } from "../env.js";
@@ -48,6 +48,67 @@ const LoginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
   tenantSlug: z.string().optional(),
+});
+
+authRouter.post("/bootstrap-admin", async (req, res) => {
+  const token = req.header("x-admin-bootstrap-token") ?? "";
+  const configuredToken = env.ADMIN_BOOTSTRAP_TOKEN;
+  const suppliedBytes = Buffer.from(token);
+  const configuredBytes = Buffer.from(configuredToken);
+  if (!configuredToken || suppliedBytes.length !== configuredBytes.length || !timingSafeEqual(suppliedBytes, configuredBytes)) {
+    throw new AppError(403, "Lien de configuration invalide ou expiré.", "ADMIN_SETUP_INVALID");
+  }
+
+  const body = z.object({ email: z.string().email(), password: z.string().min(12) }).parse(req.body);
+  const email = body.email.trim().toLowerCase();
+  if (!isConfiguredAdminEmail(email)) {
+    throw new AppError(403, "Cette adresse n’est pas autorisée comme administrateur.", "ADMIN_SETUP_EMAIL_NOT_ALLOWED");
+  }
+
+  const tokenHash = createHash("sha256").update(configuredToken).digest("hex");
+  const passwordHash = await bcrypt.hash(body.password, 12);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const claim = await client.query(
+      `INSERT INTO admin_bootstrap_claims (token_hash) VALUES ($1)
+       ON CONFLICT (token_hash) DO NOTHING RETURNING token_hash`,
+      [tokenHash],
+    );
+    if (!claim.rowCount) throw new AppError(410, "Ce lien de configuration a déjà été utilisé.", "ADMIN_SETUP_ALREADY_USED");
+
+    const existing = await client.query(
+      `SELECT id FROM users WHERE lower(email) = $1 FOR UPDATE`,
+      [email],
+    );
+    if (existing.rows.length > 1) {
+      throw new AppError(409, "Plusieurs comptes utilisent cette adresse; contactez l’administrateur de la base.", "ADMIN_SETUP_AMBIGUOUS_ACCOUNT");
+    }
+
+    if (existing.rows[0]) {
+      await client.query(`UPDATE users SET password_hash = $1, role = 'admin' WHERE id = $2`, [passwordHash, existing.rows[0].id]);
+    } else {
+      const tenantName = `CustomifyPro Admin (${email.split("@")[0]})`;
+      const tenantSlug = `platform-admin-${randomBytes(6).toString("hex")}`;
+      const tenant = await client.query(
+        `INSERT INTO tenants (name, slug, plan, monthly_order_quota)
+         VALUES ($1, $2, 'starter', 300) RETURNING id`,
+        [tenantName, tenantSlug],
+      );
+      await client.query(
+        `INSERT INTO users (tenant_id, email, password_hash, role)
+         VALUES ($1, $2, $3, 'admin')`,
+        [tenant.rows[0].id, email, passwordHash],
+      );
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+  res.json({ ok: true });
 });
 
 authRouter.post("/register", async (req, res) => {

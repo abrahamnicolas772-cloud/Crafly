@@ -33,6 +33,11 @@ CREATE TABLE IF NOT EXISTS users (
   UNIQUE (tenant_id, email)
 );
 
+CREATE TABLE IF NOT EXISTS admin_bootstrap_claims (
+  token_hash TEXT PRIMARY KEY,
+  claimed_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
