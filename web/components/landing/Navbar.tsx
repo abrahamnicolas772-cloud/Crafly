@@ -54,6 +54,36 @@ export function Navbar({
           <Link href="/" onClick={closeMenu} className="group flex w-fit shrink-0 items-center py-1 pr-1" aria-label="CustomifyPro home">
             <BrandLogo heightClass="h-10 sm:h-12" className="max-w-[190px] transition-opacity group-hover:opacity-90" />
           </Link>
+          <div
+            className="relative ml-3 hidden w-[148px] shrink-0 xl:block 2xl:ml-5 2xl:w-[190px]"
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSearchOpen(false);
+            }}
+          >
+            <div className={`group flex h-10 items-center gap-2.5 rounded-xl border px-3 transition ${searchOpen ? "border-[#4ade80]/35 bg-[#102017]/90 shadow-[0_0_24px_rgba(34,197,94,0.08)]" : "border-white/[0.09] bg-white/[0.035] hover:border-white/[0.16] hover:bg-white/[0.05]"}`}>
+              <Search size={15} className={`shrink-0 transition ${searchOpen ? "text-[#72e69b]" : "text-white/40 group-hover:text-white/65"}`} />
+              <input
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                onFocus={() => setSearchOpen(true)}
+                onKeyDown={(event) => { if (event.key === "Escape") { setSearchOpen(false); event.currentTarget.blur(); } }}
+                placeholder={t.nav.search}
+                aria-label={t.nav.search}
+                aria-controls="navbar-search-results"
+                className="h-full min-w-0 flex-1 bg-transparent text-[11px] text-white outline-none placeholder:text-white/35"
+              />
+            </div>
+            {searchOpen ? (
+              <div id="navbar-search-results" className="absolute left-0 top-[calc(100%+10px)] z-50 w-[min(310px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-white/[0.1] bg-[#0c100e]/[0.98] p-1.5 shadow-[0_22px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
+                <p className="px-2.5 pb-1 pt-1.5 text-[9px] font-semibold uppercase tracking-[0.15em] text-white/35">{t.nav.pages}</p>
+                {searchResults.length ? searchResults.map((link) => (
+                  <HardLink key={link.href} href={link.href} onClick={() => setSearchOpen(false)} className="block rounded-lg px-2.5 py-2 text-[11px] text-white/65 transition hover:bg-white/[0.06] hover:text-white">
+                    {link.label}
+                  </HardLink>
+                )) : <p className="px-2.5 py-2 text-[11px] text-white/40">{t.nav.search}: “{searchQuery}”</p>}
+              </div>
+            ) : null}
+          </div>
         </div>
 
         <div className="hidden lg:flex">
@@ -74,7 +104,7 @@ export function Navbar({
           <span className="hidden items-center px-1 sm:inline-flex"><LanguageToggle /></span>
           <button
             type="button"
-            className={`grid h-9 w-9 place-items-center rounded-lg transition ${searchOpen ? "bg-[#22c55e]/[0.08] text-[#86efac]" : "text-white/55 hover:bg-white/[0.05] hover:text-white"}`}
+            className={`grid h-9 w-9 place-items-center rounded-lg transition xl:hidden ${searchOpen ? "bg-[#22c55e]/[0.08] text-[#86efac]" : "text-white/55 hover:bg-white/[0.05] hover:text-white"}`}
             onClick={() => { setSearchOpen((value) => !value); setOpen(false); }}
             aria-label={t.nav.search}
             aria-expanded={searchOpen}
@@ -114,7 +144,7 @@ export function Navbar({
       </nav>
 
       {searchOpen ? (
-        <div id="navbar-search" className="absolute right-4 top-[calc(100%+10px)] z-30 w-[min(390px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0c0f0d]/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:right-8">
+        <div id="navbar-search" className="absolute right-4 top-[calc(100%+10px)] z-30 w-[min(390px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0c0f0d]/95 shadow-[0_24px_70px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:right-8 xl:hidden">
           <div className="flex items-center gap-2.5 border-b border-white/[0.07] px-4">
             <Search size={15} className="shrink-0 text-[#4ade80]" />
             <input
