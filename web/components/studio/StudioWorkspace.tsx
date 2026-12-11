@@ -32,6 +32,20 @@ type LeftPanelTab = "design" | "layers";
 type RightPanelTab = "properties" | "summary";
 type PreviewMode = "edit" | "customer";
 
+const PHOTOREALISTIC_MOCKUP_MIGRATIONS: Record<string, string> = {
+  "/products/tee.svg": "/products/tee-photo.png",
+  "/products/hoodie.svg": "/products/hoodie-photo.png",
+  "/products/mug.svg": "/products/mug-photo.png",
+  "/products/tote.svg": "/products/tote-photo.png",
+  "/products/phone-case.svg": "/products/phone-case-photo.png",
+  "/products/keychain.svg": "/products/keychain-photo.png",
+};
+
+const PHOTOREALISTIC_PRINT_AREA_MIGRATIONS: Record<string, { from: number[]; to: number[] }> = {
+  "/products/tote.svg": { from: [0.23, 0.32, 0.54, 0.42], to: [0.23, 0.4, 0.54, 0.4] },
+  "/products/keychain.svg": { from: [0.32, 0.42, 0.36, 0.32], to: [0.37, 0.51, 0.26, 0.28] },
+};
+
 function stateFromDraft(draft: StudioDraft) {
   const { optionSetId: _optionSetId, savedAt: _savedAt, ...rest } = draft;
   void _optionSetId;
@@ -164,7 +178,16 @@ export function StudioWorkspace() {
       const rawSets = Array.isArray(setsResult.data) ? setsResult.data : OPTION_SETS;
       const sets = rawSets.flatMap((value) => {
         const parsed = optionSetSchema.safeParse(value);
-        return parsed.success ? [parsed.data] : [];
+        if (!parsed.success) return [];
+        const mockupSrc = PHOTOREALISTIC_MOCKUP_MIGRATIONS[parsed.data.mockupSrc];
+        const areaMigration = PHOTOREALISTIC_PRINT_AREA_MIGRATIONS[parsed.data.mockupSrc];
+        const currentArea = [parsed.data.printX, parsed.data.printY, parsed.data.printW, parsed.data.printH];
+        const usesDefaultArea = areaMigration?.from.every((value, index) => Math.abs(value - currentArea[index]) < 0.001);
+        return [mockupSrc ? {
+          ...parsed.data,
+          mockupSrc,
+          ...(areaMigration && usesDefaultArea ? { printX: areaMigration.to[0], printY: areaMigration.to[1], printW: areaMigration.to[2], printH: areaMigration.to[3] } : {}),
+        } : parsed.data];
       });
       const studioPresets = OPTION_SETS.filter((set) => set.id === "os-tumbler" || set.id === "os-flower-pot");
       const additions = studioPresets.filter((preset) => !sets.some((set) => set.id === preset.id)).map((set) => optionSetSchema.parse(set));
