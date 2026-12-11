@@ -5,7 +5,7 @@ import { useAppCopy } from "@/components/landing/LandingLocale";
 import { DEFAULT_ADMIN_SETTINGS, type AdminSettingsData } from "@/lib/settings-schema";
 import { getAdminSettingsAction, saveAdminSettingsAction } from "@/lib/admin-actions";
 
-const inputClass = "mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none focus:border-[#B45309]/60";
+const inputClass = "mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none focus:border-[#22c55e]/50";
 
 export function AdminSettings() {
   const t = useAppCopy();
@@ -40,7 +40,7 @@ export function AdminSettings() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B45309]">{t.adminSettings.kicker}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#20a464]">{t.adminSettings.kicker}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">{t.adminSettings.title}</h1>
         <p className="mt-3 text-sm text-white/50">{t.adminSettings.lead}</p>
       </div>
@@ -68,12 +68,12 @@ export function AdminSettings() {
         <h2 className="text-lg font-semibold">{t.adminSettings.operations}</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <label className="text-sm">{t.adminSettings.supportEmail}<input className={inputClass} type="email" value={form.supportEmail} disabled={loading} onChange={(event) => setForm({ ...form, supportEmail: event.target.value })} /></label>
-          <label className="flex items-center gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm"><input type="checkbox" className="accent-[#B45309]" checked={form.maintenanceMode} disabled={loading} onChange={(event) => setForm({ ...form, maintenanceMode: event.target.checked })} />{t.adminSettings.maintenance}</label>
+          <label className="flex items-center gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm"><input type="checkbox" className="accent-[#20a464]" checked={form.maintenanceMode} disabled={loading} onChange={(event) => setForm({ ...form, maintenanceMode: event.target.checked })} />{t.adminSettings.maintenance}</label>
         </div>
         <p className="mt-3 text-xs text-white/40">{t.adminSettings.maintenanceLead}</p>
       </section>
 
-      <button type="button" onClick={() => void save()} disabled={loading || saving} className="h-12 rounded-xl bg-[#B45309] px-8 text-sm font-semibold text-white disabled:opacity-50">{saving ? t.adminSettings.saving : t.adminSettings.save}</button>
+      <button type="button" onClick={() => void save()} disabled={loading || saving} className="h-12 rounded-xl bg-[#16834c] px-8 text-sm font-semibold text-white disabled:opacity-50">{saving ? t.adminSettings.saving : t.adminSettings.save}</button>
     </div>
   );
 }

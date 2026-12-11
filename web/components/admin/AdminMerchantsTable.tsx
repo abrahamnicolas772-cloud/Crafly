@@ -60,13 +60,13 @@ export function AdminMerchantsTable() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B45309]">{t.adminMerchants.kicker}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#20a464]">{t.adminMerchants.kicker}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">{t.adminMerchants.title}</h1>
       </div>
       {error ? <p role="alert" className="rounded-xl border border-red-400/20 bg-red-400/[0.07] px-4 py-3 text-sm text-red-100">{error}</p> : null}
 
       <div className="flex flex-col gap-3 lg:flex-row">
-        <input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder={t.adminMerchants.search} className="h-11 flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none focus:border-[#B45309]/50" />
+        <input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder={t.adminMerchants.search} className="h-11 flex-1 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none focus:border-[#22c55e]/50" />
         <select value={plan} onChange={(event) => { setPlan(event.target.value); setPage(1); }} className="h-11 rounded-xl border border-white/10 bg-[#140a04] px-3 text-sm">
           <option value="all">{t.adminMerchants.allPlans}</option>{PLANS.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>

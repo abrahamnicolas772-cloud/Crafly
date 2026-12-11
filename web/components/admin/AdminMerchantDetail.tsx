@@ -30,8 +30,8 @@ export function AdminMerchantDetail({ tenant }: { tenant: AdminTenantDetailData 
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/merchants" className="text-xs text-amber-200/70 hover:text-amber-100">← {t.adminNav.merchants}</Link>
-        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#B45309]">{t.adminNav.merchantFile}</p>
+        <Link href="/admin/merchants" className="text-xs text-[#86efac]/75 hover:text-white">← {t.adminNav.merchants}</Link>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#20a464]">{t.adminNav.merchantFile}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">{tenant.name}</h1>
         <p className="mt-1 text-sm text-white/50">{tenant.slug}</p>
       </div>
@@ -45,7 +45,7 @@ export function AdminMerchantDetail({ tenant }: { tenant: AdminTenantDetailData 
           <div><dt className="text-xs uppercase tracking-wide text-white/45">{t.adminMerchants.orders}</dt><dd className="mt-1 text-sm">{tenant.orders_processed.toLocaleString()}</dd></div>
           <div><dt className="text-xs uppercase tracking-wide text-white/45">{t.adminMerchantDetail.quota}</dt><dd className="mt-1 text-sm">{tenant.monthly_order_quota?.toLocaleString() ?? "—"}</dd></div>
         </dl>
-        <button type="button" disabled={saving} onClick={() => void toggleStatus()} className="mt-5 h-10 rounded-xl border border-[#B45309]/40 px-4 text-sm text-amber-100 disabled:opacity-50">{saving ? t.adminMerchants.updating : status === "suspended" ? t.adminMerchants.reactivate : t.adminMerchants.suspend}</button>
+        <button type="button" disabled={saving} onClick={() => void toggleStatus()} className="mt-5 h-10 rounded-xl border border-[#22c55e]/30 px-4 text-sm text-[#86efac] disabled:opacity-50">{saving ? t.adminMerchants.updating : status === "suspended" ? t.adminMerchants.reactivate : t.adminMerchants.suspend}</button>
       </section>
 
       <div className="grid gap-6 xl:grid-cols-2">

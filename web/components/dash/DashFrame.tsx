@@ -20,9 +20,9 @@ const TONE: Record<
     badgeClass: "border-[#22c55e]/25 bg-[#22c55e]/10 text-[#86efac]",
   },
   admin: {
-    accent: "#B45309",
-    glow: "rgba(180,83,9,0.18)",
-    badgeClass: "border-[#B45309]/40 bg-[#B45309]/25 text-amber-100",
+    accent: "#20a464",
+    glow: "rgba(34,197,94,0.12)",
+    badgeClass: "border-[#22c55e]/25 bg-[#22c55e]/10 text-[#86efac]",
   },
   client: {
     accent: "#FB7185",

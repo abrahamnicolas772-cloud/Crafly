@@ -24,7 +24,7 @@ export function AdminToast({ message }: { message: string | null }) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 8 }}
-          className="fixed bottom-6 right-6 z-50 rounded-xl border border-[#B45309]/40 bg-[#1a1004]/95 px-4 py-3 text-sm text-amber-50 shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+          className="fixed bottom-6 right-6 z-50 rounded-xl border border-[#22c55e]/25 bg-[#0b110d]/95 px-4 py-3 text-sm text-white shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-xl"
         >
           {message}
         </motion.div>
