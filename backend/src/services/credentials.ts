@@ -4,8 +4,9 @@ import { env } from "../env.js";
 
 type EncryptedCredentials = { __encrypted: "aes-256-gcm:v1"; iv: string; tag: string; data: string };
 
-function encryptionKey() {
-  return createHash("sha256").update(env.CREDENTIALS_ENCRYPTION_KEY || env.JWT_SECRET).digest();
+function encryptionKeys() {
+  const secrets = [env.CREDENTIALS_ENCRYPTION_KEY, env.JWT_SECRET].filter((secret, index, values) => secret && values.indexOf(secret) === index);
+  return secrets.map((secret) => createHash("sha256").update(secret).digest());
 }
 
 export function isEncryptedCredentials(value: unknown): value is EncryptedCredentials {
@@ -15,7 +16,7 @@ export function isEncryptedCredentials(value: unknown): value is EncryptedCreden
 export function encryptCredentials(value: unknown): EncryptedCredentials {
   if (isEncryptedCredentials(value)) return value;
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
+  const cipher = createCipheriv("aes-256-gcm", encryptionKeys()[0], iv);
   const data = Buffer.concat([cipher.update(JSON.stringify(value), "utf8"), cipher.final()]);
   return {
     __encrypted: "aes-256-gcm:v1",
@@ -27,10 +28,18 @@ export function encryptCredentials(value: unknown): EncryptedCredentials {
 
 export function decryptCredentials<T>(value: unknown): T {
   if (!isEncryptedCredentials(value)) return value as T; // plaintext from older database rows is upgraded at API startup
-  const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(value.iv, "base64url"));
-  decipher.setAuthTag(Buffer.from(value.tag, "base64url"));
-  const clear = Buffer.concat([decipher.update(Buffer.from(value.data, "base64url")), decipher.final()]).toString("utf8");
-  return JSON.parse(clear) as T;
+  for (const key of encryptionKeys()) {
+    try {
+      const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(value.iv, "base64url"));
+      decipher.setAuthTag(Buffer.from(value.tag, "base64url"));
+      const clear = Buffer.concat([decipher.update(Buffer.from(value.data, "base64url")), decipher.final()]).toString("utf8");
+      return JSON.parse(clear) as T;
+    } catch {
+      // Allow credentials written with the former JWT_SECRET fallback to remain readable
+      // after a dedicated encryption key is configured during deployment.
+    }
+  }
+  throw new Error("Les identifiants chiffrés ne peuvent pas être déchiffrés avec les clés configurées.");
 }
 
 export async function encryptLegacyChannelCredentials() {

@@ -4,7 +4,8 @@ import { env } from "../../env.js";
 import { AppError } from "../../errors.js";
 import { pool } from "../../db/pool.js";
 import { claimEvent, persistNormalizedOrder, updateMarketplaceOrderStatus } from "../shopify/ingest.js";
-import { getFreshTikTokCredentials } from "./oauth.js";
+import { decryptCredentials } from "../../services/credentials.js";
+import { getFreshTikTokCredentials, type TikTokCredentials } from "./oauth.js";
 import { getTikTokOrderDetails, normalizeTikTokOrder } from "./sync.js";
 
 export function verifyTikTokWebhook(headers: Record<string, string | undefined>, rawBody: Buffer) {
@@ -43,27 +44,39 @@ export async function tikTokWebhookHandler(req: Request, res: Response) {
 
   const data = isRecord(payload.data) ? payload.data : {};
   const sellerOpenId = String(payload.seller_open_id ?? "");
+  const shopId = String(payload.shop_id ?? data.shop_id ?? "");
   const externalOrderId = String(data.order_id ?? payload.order_id ?? "");
   const marketplaceStatus = String(data.order_status ?? payload.order_status ?? "").toUpperCase();
-  if (!sellerOpenId || !externalOrderId || !marketplaceStatus) {
+  if ((!sellerOpenId && !shopId) || !externalOrderId || !marketplaceStatus) {
     res.status(202).json({ ok: true, ignored: true });
     return;
   }
-  const connection = await pool.query(
-    `SELECT tenant_id FROM channel_connections
-     WHERE channel = 'tiktok' AND status IN ('connected', 'pending') AND credentials->>'openId' = $1
-     LIMIT 1`,
-    [sellerOpenId],
+
+  // TikTok's ORDER_STATUS_CHANGE payload identifies the shop with shop_id and
+  // normally omits seller_open_id. Channel credentials are encrypted at rest,
+  // so they cannot be looked up using a JSON SQL predicate.
+  const connectionRows = await pool.query(
+    `SELECT tenant_id, credentials FROM channel_connections
+     WHERE channel = 'tiktok' AND status IN ('connected', 'pending')`,
   );
-  const tenantId = connection.rows[0]?.tenant_id as string | undefined;
+  const matchedConnection = connectionRows.rows.find((row) => {
+    try {
+      const credentials = decryptCredentials<Partial<TikTokCredentials>>(row.credentials ?? {});
+      if (shopId) return Boolean(credentials.shops?.some((shop) => shop.id === shopId));
+      return Boolean(sellerOpenId && credentials.openId === sellerOpenId);
+    } catch {
+      return false;
+    }
+  });
+  const tenantId = matchedConnection?.tenant_id as string | undefined;
   if (!tenantId) {
     res.status(202).json({ ok: true, ignored: true });
     return;
   }
 
-  const eventId = String(payload.tts_notification_id ?? `${sellerOpenId}:${externalOrderId}:${marketplaceStatus}:${payload.timestamp ?? ""}`);
+  const eventId = String(payload.tts_notification_id ?? `${shopId || sellerOpenId}:${externalOrderId}:${marketplaceStatus}:${data.update_time ?? payload.timestamp ?? ""}`);
   const eventType = "tiktok.ORDER_STATUS_CHANGE";
-  const claimed = await claimEvent(eventType, eventId, { seller_open_id: sellerOpenId, order_id: externalOrderId, order_status: marketplaceStatus });
+  const claimed = await claimEvent(eventType, eventId, { shop_id: shopId || undefined, order_id: externalOrderId, order_status: marketplaceStatus });
   if (!claimed) {
     res.status(200).json({ ok: true, duplicate: true });
     return;
@@ -76,8 +89,7 @@ export async function tikTokWebhookHandler(req: Request, res: Response) {
     }
 
     const credentials = await getFreshTikTokCredentials(tenantId);
-    const shopIdHint = String(data.shop_id ?? payload.shop_id ?? "");
-    const shops = credentials.shops.filter((shop) => !shopIdHint || shop.id === shopIdHint);
+    const shops = credentials.shops.filter((shop) => !shopId || shop.id === shopId);
     let normalized = null;
     let lastError: unknown;
     for (const shop of shops) {

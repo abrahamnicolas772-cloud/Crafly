@@ -14,6 +14,7 @@ export function MerchantIntegrations() {
   const [connections, setConnections] = useState<Connection[]>([]);
   const [shop, setShop] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -41,12 +42,17 @@ export function MerchantIntegrations() {
     if (connectedParam === "tiktok") toast(t.merchantIntegrations.connectedWithImport(Number(params.get("imported")) || 0));
     if (connectedParam === "walmart") toast("Boutique Walmart connectée. Vous pouvez synchroniser les commandes.");
     if (params.get("error")) setError(params.get("error")?.endsWith("_denied") ? "La connexion a été annulée." : params.get("error"));
+    if (params.get("warning")) setWarning(params.get("warning"));
+    for (const key of ["connected", "imported", "shop", "error", "warning"]) params.delete(key);
+    const remainingQuery = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${remainingQuery ? `?${remainingQuery}` : ""}${window.location.hash}`);
   // A callback URL is only consumed once when the page is opened.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function connect(channel: "shopify" | "tiktok" | "walmart") {
     setError(null);
+    setWarning(null);
     setLoading(true);
     try {
       const result = channel === "shopify"
@@ -90,6 +96,7 @@ export function MerchantIntegrations() {
       else {
         const name = channel === "shopify" ? "Shopify" : channel === "tiktok" ? "TikTok Shop" : "Walmart";
         toast(`${result.data?.data.syncedOrders ?? 0} commande(s) ${name} synchronisée(s)`);
+        setWarning(result.data?.data.warnings?.join(" ") || null);
         await refresh();
       }
     } catch (cause) {
@@ -119,6 +126,7 @@ export function MerchantIntegrations() {
         </button>
       </div>
       {error ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.07] px-4 py-3 text-sm text-rose-200">{error}</p> : null}
+      {warning ? <p role="status" className="rounded-xl border border-amber-300/20 bg-amber-300/[0.07] px-4 py-3 text-sm text-amber-100">{warning}</p> : null}
       <div className="grid gap-4 md:grid-cols-3">
         {[
           { id: "shopify", name: "Shopify", ready: true, detail: "Import automatique des commandes et des personnalisations." },

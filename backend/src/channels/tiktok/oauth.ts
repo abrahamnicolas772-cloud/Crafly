@@ -43,7 +43,13 @@ export function buildTikTokAuthUrl(_tenantId: string, state: string) {
   if (!env.TIKTOK_SHOP_APP_KEY || !env.TIKTOK_SHOP_APP_SECRET || !env.TIKTOK_SHOP_AUTH_URL) {
     throw new AppError(503, "Les identifiants et le lien d’autorisation TikTok Shop ne sont pas configurés", "TIKTOK_NOT_CONFIGURED");
   }
-  if (new URL(env.PUBLIC_URL).protocol !== "https:") {
+  let publicUrl: URL;
+  try {
+    publicUrl = new URL(env.PUBLIC_URL);
+  } catch {
+    throw new AppError(503, "L’URL publique de l’API TikTok Shop est invalide", "TIKTOK_PUBLIC_URL_INVALID");
+  }
+  if (publicUrl.protocol !== "https:") {
     throw new AppError(503, "L’URL publique de l’API doit utiliser HTTPS pour TikTok Shop", "TIKTOK_PUBLIC_URL_REQUIRED");
   }
   let authorizationUrl: URL;
@@ -92,6 +98,8 @@ export async function handleTikTokCallback(code: string, tenantId: string) {
     shops: [],
   };
 
+  assertRequiredScopes(credentials.grantedScopes);
+
   const shopResult = await callTikTokShopApi<TikTokEnvelope<{ shops?: Array<{ id: string; name: string; cipher: string; region?: string }> }>>({
     path: "/authorization/202309/shops",
     accessToken: credentials.accessToken,
@@ -110,24 +118,40 @@ export async function handleTikTokCallback(code: string, tenantId: string) {
     [JSON.stringify(encryptCredentials(credentials)), tenantId],
   );
 
-  const callbackUrl = `${env.PUBLIC_URL.replace(/\/$/, "")}/v1/webhooks/tiktok`;
-  for (const shop of credentials.shops) {
-    await callTikTokShopApi<TikTokEnvelope<unknown>>({
-      path: "/event/202309/webhooks",
-      method: "PUT",
-      accessToken: credentials.accessToken,
-      query: { shop_cipher: shop.cipher },
-      body: { address: callbackUrl, event_type: "ORDER_STATUS_CHANGE" },
-    });
-  }
+  const warnings = await registerTikTokOrderWebhooks(credentials);
 
-  const importedOrders = await syncRecentTikTokOrders(tenantId, credentials);
+  let importedOrders = 0;
+  try {
+    importedOrders = await syncRecentTikTokOrders(tenantId, credentials);
+  } catch {
+    warnings.push("La boutique est connectée, mais l’import initial des commandes a échoué. Relancez la synchronisation depuis Intégrations.");
+  }
   credentials.importedOrders = importedOrders;
   return {
     credentials: credentials as unknown as Record<string, unknown>,
     shop: credentials.shops[0].name,
     importedOrders,
+    warnings,
   };
+}
+
+export async function registerTikTokOrderWebhooks(credentials: TikTokCredentials) {
+  const warnings: string[] = [];
+  const callbackUrl = `${env.PUBLIC_URL.replace(/\/$/, "")}/v1/webhooks/tiktok`;
+  for (const shop of credentials.shops) {
+    try {
+      await callTikTokShopApi<TikTokEnvelope<unknown>>({
+        path: "/event/202309/webhooks",
+        method: "PUT",
+        accessToken: credentials.accessToken,
+        query: { shop_cipher: shop.cipher },
+        body: { address: callbackUrl, event_type: "ORDER_STATUS_CHANGE" },
+      });
+    } catch {
+      warnings.push(`L’activation du webhook de commandes a échoué pour ${shop.name}. Vérifiez sa configuration TikTok Shop; la synchronisation manuelle reste disponible.`);
+    }
+  }
+  return warnings;
 }
 
 export async function getFreshTikTokCredentials(tenantId: string): Promise<TikTokCredentials> {
@@ -197,6 +221,20 @@ function assertTikTokConfigured() {
 function normalizeScopes(scopes: string[] | string | undefined): string[] {
   if (Array.isArray(scopes)) return scopes.map(String);
   return typeof scopes === "string" ? scopes.split(/[ ,]+/).filter(Boolean) : [];
+}
+
+function assertRequiredScopes(grantedScopes: string[]) {
+  if (!grantedScopes.length) return; // Some token responses omit this informational field.
+  const granted = new Set(grantedScopes.map((scope) => scope.trim().toLowerCase()));
+  const required = ["seller.authorization.info", "seller.order.info"];
+  const missing = required.filter((scope) => !granted.has(scope));
+  if (missing.length) {
+    throw new AppError(
+      403,
+      `TikTok Shop n’a pas accordé les autorisations requises (${missing.join(", ")}). Réautorisez la boutique après avoir activé les scopes dans Partner Center.`,
+      "TIKTOK_REQUIRED_SCOPES_MISSING",
+    );
+  }
 }
 
 type TikTokTokenResponse = {

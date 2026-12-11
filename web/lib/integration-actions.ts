@@ -62,7 +62,7 @@ export async function disconnectChannelAction(channel: ChannelStatus["id"]) {
 }
 
 export async function syncChannelOrdersAction(channel: "shopify" | "tiktok" | "walmart") {
-  return apiRequest<{ data: { channel: "shopify" | "tiktok" | "walmart"; syncedOrders: number; lastSyncedAt: string } }>(`/v1/channels/${channel}/sync`, {
+  return apiRequest<{ data: { channel: "shopify" | "tiktok" | "walmart"; syncedOrders: number; lastSyncedAt: string; warnings?: string[] } }>(`/v1/channels/${channel}/sync`, {
     method: "POST",
     body: JSON.stringify({}),
   });

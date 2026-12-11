@@ -5,7 +5,7 @@ import { CHANNEL_IDS, getChannelAdapter } from "../channels/registry.js";
 import { claimEvent, persistNormalizedOrder, resolveTenantByShop } from "../channels/shopify/ingest.js";
 import { decodeOAuthState, encodeOAuthState, normalizeShop } from "../channels/shopify/oauth.js";
 import { syncRecentShopifyOrders } from "../channels/shopify/sync.js";
-import { decodeTikTokOAuthState, encodeTikTokOAuthState, getFreshTikTokCredentials } from "../channels/tiktok/oauth.js";
+import { decodeTikTokOAuthState, encodeTikTokOAuthState, getFreshTikTokCredentials, registerTikTokOrderWebhooks } from "../channels/tiktok/oauth.js";
 import { syncRecentTikTokOrders } from "../channels/tiktok/sync.js";
 import { decodeWalmartOAuthState, encodeWalmartOAuthState, getFreshWalmartCredentials } from "../channels/walmart/oauth.js";
 import { syncRecentWalmartOrders } from "../channels/walmart/sync.js";
@@ -75,6 +75,9 @@ channelsRouter.post("/:channel/connect", requireAuth, async (req, res) => {
 channelsRouter.get("/:channel/callback", async (req, res, next) => {
   if (req.query.error) {
     const callbackChannel = ChannelParam.safeParse(routeParam(req.params.channel));
+    if (callbackChannel.success && callbackChannel.data === "tiktok" && typeof req.query.state === "string") {
+      await clearTikTokPendingConnection(req.query.state);
+    }
     res.redirect(303, `${env.APP_URL.replace(/\/$/, "")}/merchant/integrations?error=${callbackChannel.success ? `${callbackChannel.data}_denied` : "authorization_denied"}`);
     return;
   }
@@ -135,15 +138,49 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
      DO UPDATE SET status = 'connected', credentials = EXCLUDED.credentials, connected_at = now(), last_synced_at = EXCLUDED.last_synced_at`,
     [tenantId, channel, JSON.stringify(encryptCredentials({ ...result.credentials, shop })), connectedLastSync],
   );
-  res.redirect(303, `${env.APP_URL.replace(/\/$/, "")}/merchant/integrations?connected=${channel}&shop=${encodeURIComponent(shop)}&imported=${result.importedOrders ?? 0}`);
+  const callbackUrl = new URL(`${env.APP_URL.replace(/\/$/, "")}/merchant/integrations`);
+  callbackUrl.searchParams.set("connected", channel);
+  callbackUrl.searchParams.set("shop", shop);
+  callbackUrl.searchParams.set("imported", String(result.importedOrders ?? 0));
+  if (result.warnings?.length) callbackUrl.searchParams.set("warning", result.warnings.join(" "));
+  res.redirect(303, callbackUrl.toString());
   } catch (error) {
     if (error instanceof AppError) {
+      if (req.params.channel === "tiktok" && typeof req.query.state === "string") {
+        await clearTikTokPendingConnection(req.query.state);
+      }
       res.redirect(303, `${env.APP_URL.replace(/\/$/, "")}/merchant/integrations?error=${encodeURIComponent(error.message)}`);
+      return;
+    }
+    if (req.params.channel === "tiktok") {
+      if (typeof req.query.state === "string") await clearTikTokPendingConnection(req.query.state);
+      res.redirect(303, `${env.APP_URL.replace(/\/$/, "")}/merchant/integrations?error=${encodeURIComponent("La connexion TikTok Shop a échoué. Vérifiez la configuration puis réessayez.")}`);
       return;
     }
     next(error);
   }
 });
+
+async function clearTikTokPendingConnection(state: string) {
+  try {
+    const decoded = decodeTikTokOAuthState(state);
+    const result = await pool.query(
+      `SELECT credentials FROM channel_connections
+       WHERE tenant_id = $1 AND channel = 'tiktok' AND status = 'pending'`,
+      [decoded.tenantId],
+    );
+    const pending = decryptCredentials<{ state?: string }>(result.rows[0]?.credentials ?? {});
+    if (pending.state !== state) return;
+    await pool.query(
+      `UPDATE channel_connections
+       SET status = 'disconnected', credentials = '{}'::jsonb, connected_at = NULL, last_synced_at = NULL
+       WHERE tenant_id = $1 AND channel = 'tiktok' AND status = 'pending'`,
+      [decoded.tenantId],
+    );
+  } catch {
+    // The callback can still report the authorization error if cleanup fails.
+  }
+}
 
 channelsRouter.delete("/:channel", requireAuth, async (req, res) => {
   const channel = ChannelParam.parse(routeParam(req.params.channel));
@@ -161,8 +198,10 @@ channelsRouter.post("/:channel/sync", requireAuth, async (req, res) => {
   );
   if (!connected.rows[0]) throw new AppError(409, `Connectez ${channel === "shopify" ? "Shopify" : "TikTok Shop"} avant de synchroniser les commandes.`, "CHANNEL_NOT_CONNECTED");
   let syncedOrders: number;
+  let warnings: string[] = [];
   if (channel === "tiktok") {
     const credentials = await getFreshTikTokCredentials(tenantId);
+    warnings = await registerTikTokOrderWebhooks(credentials);
     syncedOrders = await syncRecentTikTokOrders(tenantId, credentials);
   } else if (channel === "walmart") {
     const credentials = await getFreshWalmartCredentials(tenantId);
@@ -179,7 +218,7 @@ channelsRouter.post("/:channel/sync", requireAuth, async (req, res) => {
     `UPDATE channel_connections SET last_synced_at = $1 WHERE tenant_id = $2 AND channel = $3 AND status = 'connected'`,
     [lastSyncedAt, tenantId, channel],
   );
-  res.json({ data: { channel, syncedOrders, lastSyncedAt } });
+  res.json({ data: { channel, syncedOrders, lastSyncedAt, ...(warnings.length ? { warnings } : {}) } });
 });
 
 export async function shopifyWebhookHandler(req: Request, res: Response) {

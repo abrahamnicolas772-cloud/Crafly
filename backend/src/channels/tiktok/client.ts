@@ -39,18 +39,29 @@ export async function callTikTokShopApi<T>(input: {
   for (const [key, value] of Object.entries({ ...params, sign: signature })) url.searchParams.set(key, value);
 
   const method = input.method ?? (input.body === undefined ? "GET" : "POST");
-  const response = await fetch(url, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      "x-tts-access-token": input.accessToken,
-    },
-    ...(input.body === undefined ? {} : { body }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        "x-tts-access-token": input.accessToken,
+      },
+      ...(input.body === undefined ? {} : { body }),
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch {
+    throw new AppError(502, "TikTok Shop pa reponn nan delè a; eseye ankò", "TIKTOK_API_UNAVAILABLE");
+  }
   if (!response.ok) {
     throw new AppError(502, "TikTok Shop n’a pas pu traiter la requête API", "TIKTOK_API_REQUEST_FAILED");
   }
-  const result = (await response.json()) as { code?: number; message?: string; request_id?: string } & T;
+  let result: { code?: number; message?: string; request_id?: string } & T;
+  try {
+    result = (await response.json()) as { code?: number; message?: string; request_id?: string } & T;
+  } catch {
+    throw new AppError(502, "TikTok Shop a renvoyé une réponse illisible", "TIKTOK_API_INVALID_RESPONSE");
+  }
   if (result.code !== 0) {
     throw new AppError(502, result.message || "TikTok Shop a renvoyé une erreur API", "TIKTOK_API_REQUEST_FAILED");
   }
