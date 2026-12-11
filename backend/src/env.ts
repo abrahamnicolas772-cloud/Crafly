@@ -1,4 +1,5 @@
 import dotenv from "dotenv";
+import path from "node:path";
 import { z } from "zod";
 
 dotenv.config();
@@ -47,13 +48,12 @@ if (env.NODE_ENV === "production") {
   }
   if (env.JWT_SECRET.length < 32) invalid.push("JWT_SECRET must be at least 32 characters in production");
   if (env.DATABASE_URL.startsWith("pglite:")) invalid.push("DATABASE_URL must point to a persistent PostgreSQL database in production");
-  if (env.STORAGE_DRIVER !== "cloudinary") invalid.push("STORAGE_DRIVER must use persistent object storage in production");
+  if (env.STORAGE_DRIVER === "local" && !path.isAbsolute(env.UPLOAD_DIR)) invalid.push("UPLOAD_DIR must be an absolute persistent volume path when using local storage in production");
   if (env.STORAGE_DRIVER === "cloudinary" && (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET)) invalid.push("Cloudinary credentials are required for persistent production uploads");
   const allowedOrigins = env.CORS_ORIGINS.split(",").map((origin) => origin.trim()).filter(Boolean);
   if (!allowedOrigins.length || allowedOrigins.some((origin) => {
     try { return new URL(origin).protocol !== "https:"; } catch { return true; }
   })) invalid.push("CORS_ORIGINS must contain only valid HTTPS origins in production");
-  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) invalid.push("RESEND_API_KEY and EMAIL_FROM are required for account recovery in production");
   if (env.CREDENTIALS_ENCRYPTION_KEY.length < 32) invalid.push("CREDENTIALS_ENCRYPTION_KEY must contain at least 32 characters in production");
   for (const [name, value] of [["APP_URL", env.APP_URL], ["PUBLIC_URL", env.PUBLIC_URL], ["PUBLIC_BASE_URL", env.PUBLIC_BASE_URL]] as const) {
     try {
