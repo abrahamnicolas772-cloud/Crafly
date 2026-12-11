@@ -6,7 +6,6 @@ import { useLandingCopy, useLandingLocale } from "@/components/landing/LandingLo
 import { useSignedIn } from "@/components/landing/auth-hint";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { NavbarProfileMenu } from "@/components/profile/NavbarProfileMenu";
-import { NavbarQuickMenu } from "@/components/landing/NavbarQuickMenu";
 import type { SessionUser } from "@/lib/mock-auth";
 import { ArrowUpRight, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
@@ -27,8 +26,9 @@ export function Navbar({
   const { locale } = useLandingLocale();
   const links = [
     { href: "/", label: t.nav.home },
-    { href: "/#fonctionnalites", label: t.nav.pages },
-    { href: "/#tarifs", label: t.nav.pricing },
+    { href: "/#fonctionnalites", label: t.nav.features },
+    { href: "/studio", label: t.nav.studio },
+    { href: "/pricing", label: t.nav.pricing },
     { href: "/#docs", label: t.nav.blog },
     { href: "/#contact", label: t.nav.contact },
   ];
@@ -50,15 +50,14 @@ export function Navbar({
       </div>
 
       <nav className="relative mx-auto grid h-[72px] max-w-[1400px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 sm:px-7 lg:px-10">
-        <div className="flex min-w-0 items-center gap-5 lg:translate-x-14 xl:translate-x-20">
+        <div className="flex min-w-0 items-center lg:translate-x-8 xl:translate-x-12">
           <Link href="/" onClick={closeMenu} className="group flex w-fit shrink-0 items-center py-1 pr-1" aria-label="CustomifyPro home">
             <BrandLogo heightClass="h-10 sm:h-12" className="max-w-[190px] transition-opacity group-hover:opacity-90" />
           </Link>
-          <NavbarQuickMenu user={user} locale={locale} />
         </div>
 
-        <div className="hidden -translate-x-8 lg:flex xl:-translate-x-14">
-          <div className="flex items-center gap-6 xl:gap-8">
+        <div className="hidden lg:flex">
+          <div className="flex items-center gap-4 xl:gap-6">
             {links.map((link) => (
               <HardLink
                 key={link.href}
