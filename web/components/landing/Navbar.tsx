@@ -55,13 +55,13 @@ export function Navbar({
             <BrandLogo heightClass="h-10 sm:h-12" className="max-w-[190px] transition-opacity group-hover:opacity-90" />
           </Link>
           <div
-            className="relative ml-3 hidden w-[148px] shrink-0 xl:block 2xl:ml-5 2xl:w-[190px]"
+            className="relative ml-2 hidden w-[124px] shrink-0 xl:block 2xl:ml-3 2xl:w-[150px]"
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSearchOpen(false);
             }}
           >
-            <div className={`group flex h-10 items-center gap-2.5 rounded-xl border px-3 transition ${searchOpen ? "border-[#4ade80]/35 bg-[#102017]/90 shadow-[0_0_24px_rgba(34,197,94,0.08)]" : "border-white/[0.09] bg-white/[0.035] hover:border-white/[0.16] hover:bg-white/[0.05]"}`}>
-              <Search size={15} className={`shrink-0 transition ${searchOpen ? "text-[#72e69b]" : "text-white/40 group-hover:text-white/65"}`} />
+            <div className={`group flex h-8 items-center gap-2 rounded-full border px-3 transition ${searchOpen ? "border-[#4ade80]/35 bg-[#102017]/90 shadow-[0_0_20px_rgba(34,197,94,0.07)]" : "border-white/[0.09] bg-white/[0.035] hover:border-white/[0.16] hover:bg-white/[0.05]"}`}>
+              <Search size={13} className={`shrink-0 transition ${searchOpen ? "text-[#72e69b]" : "text-white/40 group-hover:text-white/65"}`} />
               <input
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
@@ -70,7 +70,7 @@ export function Navbar({
                 placeholder={t.nav.search}
                 aria-label={t.nav.search}
                 aria-controls="navbar-search-results"
-                className="h-full min-w-0 flex-1 bg-transparent text-[11px] text-white outline-none placeholder:text-white/35"
+                className="h-full min-w-0 flex-1 bg-transparent text-[10px] text-white outline-none placeholder:text-white/35"
               />
             </div>
             {searchOpen ? (
