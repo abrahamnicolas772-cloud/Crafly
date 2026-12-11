@@ -32,10 +32,11 @@ function ConsolePreview() {
 export function Hero() {
   const t = useLandingCopy();
   return (
-    <section className="relative isolate overflow-hidden bg-[#070908] px-5 pt-3 sm:pt-4">
+    <section className="relative isolate overflow-hidden bg-[#06100a] px-5 pt-3 sm:pt-4">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_78%_54%_at_50%_24%,rgba(22,163,74,0.17),transparent_68%),radial-gradient(ellipse_40%_48%_at_8%_58%,rgba(22,163,74,0.09),transparent_72%),linear-gradient(180deg,#07130b_0%,#06100a_68%,#080a09_100%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-35" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px)", backgroundSize: "72px 72px", maskImage: "linear-gradient(to bottom, black, transparent 95%)" }} />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[68%] opacity-45" style={{ backgroundImage: "linear-gradient(rgba(74,222,128,.075) 1px, transparent 1px), linear-gradient(90deg, rgba(74,222,128,.075) 1px, transparent 1px)", backgroundSize: "42px 42px", maskImage: "radial-gradient(ellipse 70% 72% at 50% 55%, black 12%, transparent 100%)" }} />
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-[290px] -z-10 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-[#16a34a]/15 blur-[150px]" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[72%] opacity-65" style={{ backgroundImage: "linear-gradient(rgba(74,222,128,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(74,222,128,.1) 1px, transparent 1px)", backgroundSize: "42px 42px", maskImage: "radial-gradient(ellipse 70% 72% at 50% 55%, black 12%, transparent 100%)" }} />
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-[290px] -z-10 h-[480px] w-[min(1000px,95vw)] -translate-x-1/2 rounded-full bg-[#16a34a]/20 blur-[155px]" />
       <div className="mx-auto max-w-[1000px] text-center">
         <p className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.035] px-3 py-1.5 text-[10px] font-medium text-white/65 shadow-[0_6px_24px_rgba(0,0,0,0.18)] sm:text-[11px]">
           {t.hero.announcement}
