@@ -19,8 +19,8 @@ export function TextToolbar({ layer, locked, onChange }: Props) {
   ];
 
   return (
-    <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-2xl border border-[#dce2dd] bg-white/95 p-2 shadow-[0_12px_32px_rgba(29,42,32,.06)]" aria-label="Text formatting toolbar">
-      <span className="hidden items-center gap-1.5 rounded-lg border border-[#e3e8e3] bg-[#f8faf8] px-2 py-2 text-[11px] font-medium text-[#59645d]/60 md:inline-flex"><Type size={14} />Text</span>
+    <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-2xl border border-[#cce8d3] bg-[#eff8f1] p-2 shadow-[0_12px_32px_rgba(29,42,32,.06)]" aria-label="Text formatting toolbar">
+      <span className="hidden items-center gap-1.5 rounded-lg border border-[#cce8d3] bg-white/75 px-2 py-2 text-[11px] font-medium text-[#326044] md:inline-flex"><Type size={14} />Text</span>
       <input
         aria-label="Edit text"
         value={layer.text}
