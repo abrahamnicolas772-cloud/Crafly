@@ -19,7 +19,7 @@ export class StudioErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.message) {
-      return <p className="text-sm text-red-200">{this.state.message}</p>;
+      return <p className="text-sm text-red-700">{this.state.message}</p>;
     }
     return this.props.children;
   }

@@ -34,12 +34,12 @@ export function AdjustmentsPanel({ layer, onChange, onBeginHistory }: Props) {
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[#d7e3da] bg-white p-4">
+    <div className="space-y-4 rounded-2xl border border-[#dfe5df] bg-white p-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold">{t.studio.adjustments}</h3>
         <button
           type="button"
-          className="text-xs text-[#294532]/60 hover:text-[#14251a]"
+          className="text-xs text-[#59645d]/60 hover:text-[#18221b]"
           onClick={() => onChange((current) => patchLayers(current, [layer.id], IMAGE_PRESETS.original))}
         >
           {t.studio.resetAll}
@@ -50,7 +50,7 @@ export function AdjustmentsPanel({ layer, onChange, onBeginHistory }: Props) {
           <button
             key={id}
             type="button"
-            className="rounded-lg border border-[#d7e3da] px-2.5 py-1 text-[11px] hover:border-[#22c55e]/40"
+            className="rounded-lg border border-[#dfe5df] px-2.5 py-1 text-[11px] hover:border-[#22c55e]/40"
             onClick={() => onChange((current) => patchLayers(current, [layer.id], IMAGE_PRESETS[id]))}
           >
             {t.studio.presets[id]}
@@ -63,10 +63,10 @@ export function AdjustmentsPanel({ layer, onChange, onBeginHistory }: Props) {
         const step = max <= 1 ? 0.01 : key === "blur" ? 0.1 : 1;
         const value = layer[key];
         return (
-          <label key={key} className="block text-xs text-[#203b29]/80">
+          <label key={key} className="block text-xs text-[#3c473f]/80">
             <span className="mb-1 flex justify-between">
               {labels[key]}
-              <span className="text-[#294532]/50">{key === "opacity" || key === "grayscale" ? value.toFixed(2) : Math.round(value)}</span>
+              <span className="text-[#59645d]/50">{key === "opacity" || key === "grayscale" ? value.toFixed(2) : Math.round(value)}</span>
             </span>
             <input
               type="range"
@@ -78,13 +78,13 @@ export function AdjustmentsPanel({ layer, onChange, onBeginHistory }: Props) {
               onChange={(event) => setKey(key, Number(event.target.value))}
               className="w-full accent-[#22c55e]"
             />
-            <button type="button" className={cn("mt-1 text-[10px] text-[#294532]/45")} onClick={() => setKey(key, key === "opacity" ? 1 : 0, true)}>
+            <button type="button" className={cn("mt-1 text-[10px] text-[#59645d]/45")} onClick={() => setKey(key, key === "opacity" ? 1 : 0, true)}>
               {t.studio.resetOne}
             </button>
           </label>
         );
       })}
-      <p className="text-[11px] text-[#294532]/45">{t.studio.bgRemovalSoon}</p>
+      <p className="text-[11px] text-[#59645d]/45">{t.studio.bgRemovalSoon}</p>
     </div>
   );
 }
@@ -98,12 +98,12 @@ export function ImageQualityCard({
 }) {
   const tone =
     level === "excellent"
-      ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-100"
+      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
       : level === "good"
-        ? "border-sky-400/30 bg-sky-500/10 text-sky-100"
+        ? "border-sky-200 bg-sky-50 text-sky-800"
         : level === "low"
-          ? "border-amber-400/30 bg-amber-500/10 text-amber-100"
-          : "border-red-400/30 bg-red-500/10 text-red-100";
+          ? "border-amber-200 bg-amber-50 text-amber-800"
+          : "border-red-200 bg-red-50 text-red-700";
   return (
     <div className={`space-y-1 rounded-xl border px-3 py-2 text-xs ${tone}`}>
       {lines.map((line) => (

@@ -312,7 +312,7 @@ export function StudioWorkspace() {
           onBeginHistory={editor.begin}
           onReplaceFile={onReplaceFile}
         />
-        {replaceError ? <p className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs text-red-100">{replaceError}</p> : null}
+        {replaceError ? <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{replaceError}</p> : null}
       </div>
     );
   }
@@ -328,30 +328,30 @@ export function StudioWorkspace() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="mb-2 flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-[#244832]/[0.13] px-0.5 pb-2 sm:mb-3 sm:min-h-[60px] sm:px-1">
-        <div className="inline-flex min-w-0 items-center gap-3 text-sm text-[#203b29]/80">
-          <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#244832]/[0.14] bg-[#eef5ef] transition hover:border-[#22c55e]/35 hover:bg-[#22c55e]/10 hover:text-[#16803a]">
+      <header className="mb-2 flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-[#dce2dd] px-0.5 pb-2 sm:mb-3 sm:min-h-[60px] sm:px-1">
+        <div className="inline-flex min-w-0 items-center gap-3 text-sm text-[#3c473f]/80">
+          <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#dce2dd] bg-[#f8faf8] transition hover:border-[#22c55e]/35 hover:bg-[#22c55e]/10 hover:text-[#16803a]">
             <House size={16} />
           </Link>
-          <div className="hidden min-w-0 sm:block"><p className="text-[13px] font-semibold tracking-tight text-[#14251a]">CustomifyPro <span className="font-normal text-[#294532]/55">Studio</span></p><p className="max-w-36 truncate text-[10px] text-[#294532]/50">{config.settings.shopName}</p></div>
-          <span className="hidden h-7 w-px bg-[#deeadf] sm:block" />
-          <button type="button" onClick={() => setProductPickerOpen(true)} aria-label={t.studio.productPickerTitle} className="group inline-flex h-10 min-w-0 items-center gap-2 rounded-xl border border-[#244832]/[0.14] bg-[#edf4ee] px-2.5 text-left transition hover:border-[#22c55e]/35 hover:bg-[#22c55e]/[0.06] sm:gap-3 sm:px-3">
-            <span className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg border border-[#244832]/[0.13] bg-[#f6faf7]">
+          <div className="hidden min-w-0 sm:block"><p className="text-[13px] font-semibold tracking-tight text-[#18221b]">CustomifyPro <span className="font-normal text-[#59645d]/55">Studio</span></p><p className="max-w-36 truncate text-[10px] text-[#59645d]/50">{config.settings.shopName}</p></div>
+          <span className="hidden h-7 w-px bg-[#e9ede9] sm:block" />
+          <button type="button" onClick={() => setProductPickerOpen(true)} aria-label={t.studio.productPickerTitle} className="group inline-flex h-10 min-w-0 items-center gap-2 rounded-xl border border-[#dce2dd] bg-[#f5f7f5] px-2.5 text-left transition hover:border-[#22c55e]/35 hover:bg-[#22c55e]/[0.06] sm:gap-3 sm:px-3">
+            <span className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg border border-[#dce2dd] bg-[#ffffff]">
               {/* eslint-disable-next-line @next/next/no-img-element */}<img src={config.optionSet.mockupSrc} alt="" className="h-full w-full object-contain" />
             </span>
-            <span className="min-w-0"><span className="block max-w-[min(42vw,220px)] truncate text-xs font-semibold text-[#14251a] sm:text-sm">{config.optionSet.name}</span><span className="hidden text-[10px] text-[#294532]/50 sm:block">{t.studio.product}</span></span>
-            <ChevronDown size={14} className="shrink-0 text-[#294532]/50 transition group-hover:text-[#16803a]" />
+            <span className="min-w-0"><span className="block max-w-[min(42vw,220px)] truncate text-xs font-semibold text-[#18221b] sm:text-sm">{config.optionSet.name}</span><span className="hidden text-[10px] text-[#59645d]/50 sm:block">{t.studio.product}</span></span>
+            <ChevronDown size={14} className="shrink-0 text-[#59645d]/50 transition group-hover:text-[#16803a]" />
           </button>
         </div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <div className="hidden sm:block"><LanguageToggle theme="light" /></div>
-          <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex h-9 items-center gap-2 rounded-xl border border-[#22c55e]/25 bg-[#22c55e]/[0.09] px-3 text-xs font-semibold text-[#147a35] transition hover:border-[#22c55e]/50 hover:bg-[#22c55e]/15 hover:text-[#14251a]" aria-label={t.studio.cartTitle}>
+          <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex h-9 items-center gap-2 rounded-xl border border-[#22c55e]/25 bg-[#22c55e]/[0.09] px-3 text-xs font-semibold text-[#147a35] transition hover:border-[#22c55e]/50 hover:bg-[#22c55e]/15 hover:text-[#18221b]" aria-label={t.studio.cartTitle}>
             <ShoppingBag size={15} /><span className="hidden sm:inline">{t.studio.cartTitle}</span><span className="grid min-w-[20px] h-5 place-items-center rounded-full bg-[#22c55e]/15 px-1 text-[10px] font-semibold text-[#16803a]">{cartCount(cartLines)}</span>
           </button>
           <div className="sm:hidden"><LanguageToggle theme="light" /></div>
           <button
             type="button"
-            className="hidden h-10 w-10 place-items-center rounded-xl border border-[#244832]/15 sm:grid xl:hidden"
+            className="hidden h-10 w-10 place-items-center rounded-xl border border-[#dce2dd] sm:grid xl:hidden"
             onClick={() => setTabletRight((open) => !open)}
             aria-label={t.studio.openProperties}
           >
@@ -363,15 +363,15 @@ export function StudioWorkspace() {
       <StudioProductPicker open={productPickerOpen} products={products} selectedId={config.optionSet.id} onClose={closeProductPicker} onSelect={(id) => router.push(`/studio?set=${encodeURIComponent(id)}`)} />
 
       <div className="min-h-0 flex-1 sm:grid sm:grid-rows-[minmax(0,1fr)] sm:grid-cols-[minmax(210px,235px)_minmax(0,1fr)] sm:items-stretch sm:gap-2.5 xl:grid-cols-[minmax(238px,260px)_minmax(0,1fr)_minmax(285px,310px)] xl:gap-3">
-        <div className="studio-scroll studio-scroll-visible hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-[#244832]/[0.12] bg-white/90 sm:flex">
-          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#244832]/[0.11] bg-white/95 p-1.5 backdrop-blur">
+        <div className="studio-scroll studio-scroll-visible hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-[#e0e5e0] bg-white/90 sm:flex">
+          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#e3e8e3] bg-white/95 p-1.5 backdrop-blur">
             {([["design", SlidersHorizontal, t.studio.customize], ["layers", Layers3, t.studio.layers]] as const).map(([id, Icon, label]) => (
-              <button key={id} type="button" onClick={() => setLeftTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", leftTab === id ? "bg-[#e4eee6] text-[#14251a]" : "text-[#294532]/55 hover:bg-[#eaf2ec] hover:text-[#172f20]/90")}><Icon size={14} />{label}</button>
+              <button key={id} type="button" onClick={() => setLeftTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", leftTab === id ? "bg-[#e9ede9] text-[#18221b]" : "text-[#59645d]/55 hover:bg-[#f3f5f3] hover:text-[#253029]/90")}><Icon size={14} />{label}</button>
             ))}
           </div>
           <div className="min-h-0 px-2 pb-2 pt-1.5">{leftTab === "design" ? renderTools() : <LayersPanel state={editor.state} onChange={editor.update} lockAll={config.optionSet.lockLayers} />}</div>
         </div>
-        <div className="min-h-0 min-w-0 space-y-2 rounded-2xl border border-[#244832]/[0.1] bg-[#eff5f0]/55 p-2.5 pb-14 sm:p-3 sm:pb-3 xl:flex xl:flex-col xl:overflow-hidden xl:p-3.5">
+        <div className="min-h-0 min-w-0 space-y-2 rounded-2xl border border-[#e5e9e5] bg-white/80 p-2.5 pb-14 sm:p-3 sm:pb-3 xl:flex xl:flex-col xl:overflow-hidden xl:p-3.5">
           <input
             ref={replaceRef}
             type="file"
@@ -415,10 +415,10 @@ export function StudioWorkspace() {
             snapshotRef={snapshotRef}
           />
         </div>
-        <div className="studio-scroll hidden min-h-0 flex-col overflow-y-auto rounded-2xl border border-[#244832]/[0.12] bg-white/90 p-2 xl:flex">
-          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#244832]/[0.11] bg-white/95 p-1 backdrop-blur">
+        <div className="studio-scroll hidden min-h-0 flex-col overflow-y-auto rounded-2xl border border-[#e0e5e0] bg-white/90 p-2 xl:flex">
+          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#e3e8e3] bg-white/95 p-1 backdrop-blur">
             {([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => (
-              <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-[#e4eee6] text-[#14251a]" : "text-[#294532]/55 hover:bg-[#eaf2ec] hover:text-[#172f20]/90")}><Icon size={14} />{label}</button>
+              <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-[#e9ede9] text-[#18221b]" : "text-[#59645d]/55 hover:bg-[#f3f5f3] hover:text-[#253029]/90")}><Icon size={14} />{label}</button>
             ))}
           </div>
           <div className="min-h-0 pt-2.5">{rightTab === "properties" ? renderProperties() : renderRecap()}</div>
@@ -426,27 +426,27 @@ export function StudioWorkspace() {
       </div>
 
       {tabletRight ? (
-        <div className="studio-scroll fixed inset-y-0 right-0 z-40 hidden w-[min(380px,92vw)] overflow-y-auto border-l border-[#244832]/15 bg-[#f5f8f5] p-4 shadow-2xl sm:block xl:hidden">
+        <div className="studio-scroll fixed inset-y-0 right-0 z-40 hidden w-[min(380px,92vw)] overflow-y-auto border-l border-[#dce2dd] bg-[#ffffff] p-4 shadow-2xl sm:block xl:hidden">
           <div className="mb-3 flex justify-end">
-            <button type="button" className="grid h-9 w-9 place-items-center rounded-lg border border-[#244832]/15" onClick={() => setTabletRight(false)} aria-label={t.studio.closePanel}>
+            <button type="button" className="grid h-9 w-9 place-items-center rounded-lg border border-[#dce2dd]" onClick={() => setTabletRight(false)} aria-label={t.studio.closePanel}>
               <X className="h-4 w-4" />
             </button>
           </div>
-            <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-[#244832]/[0.11] bg-[#edf4ee] p-1">{([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-xs", rightTab === id ? "bg-[#e4eee6] text-[#14251a]" : "text-[#294532]/55")}><Icon size={14} />{label}</button>)}</div>
+            <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-[#e3e8e3] bg-[#f5f7f5] p-1">{([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-xs", rightTab === id ? "bg-[#e9ede9] text-[#18221b]" : "text-[#59645d]/55")}><Icon size={14} />{label}</button>)}</div>
             <div className="flex flex-col gap-4">{rightTab === "properties" ? renderProperties() : renderRecap()}</div>
         </div>
       ) : null}
 
       {sheet ? (
-        <div className="studio-scroll fixed inset-x-0 bottom-16 z-40 max-h-[70vh] overflow-y-auto rounded-t-3xl border border-[#244832]/15 bg-white p-4 shadow-[0_-20px_60px_rgba(0,0,0,0.45)] md:hidden">
+        <div className="studio-scroll fixed inset-x-0 bottom-16 z-40 max-h-[70vh] overflow-y-auto rounded-t-3xl border border-[#dce2dd] bg-white p-4 shadow-[0_-20px_60px_rgba(0,0,0,0.45)] md:hidden">
           <div className="mb-3 flex justify-end">
-            <button type="button" className="grid h-10 w-10 place-items-center rounded-xl border border-[#244832]/15" onClick={() => setSheet(null)} aria-label={t.studio.closePanel}>
+            <button type="button" className="grid h-10 w-10 place-items-center rounded-xl border border-[#dce2dd]" onClick={() => setSheet(null)} aria-label={t.studio.closePanel}>
               <X className="h-4 w-4" />
             </button>
           </div>
           {sheet === "tools" ? (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#244832]/[0.11] bg-[#edf4ee] p-1">{([["design", SlidersHorizontal, t.studio.customize], ["layers", Layers3, t.studio.layers]] as const).map(([id, Icon, label]) => <button key={id} type="button" onClick={() => setLeftTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-xs", leftTab === id ? "bg-[#e4eee6] text-[#14251a]" : "text-[#294532]/55")}><Icon size={14} />{label}</button>)}</div>
+              <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#e3e8e3] bg-[#f5f7f5] p-1">{([["design", SlidersHorizontal, t.studio.customize], ["layers", Layers3, t.studio.layers]] as const).map(([id, Icon, label]) => <button key={id} type="button" onClick={() => setLeftTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-xs", leftTab === id ? "bg-[#e9ede9] text-[#18221b]" : "text-[#59645d]/55")}><Icon size={14} />{label}</button>)}</div>
               {leftTab === "design" ? renderTools() : <LayersPanel state={editor.state} onChange={editor.update} lockAll={config.optionSet.lockLayers} />}
             </div>
           ) : null}
@@ -457,36 +457,36 @@ export function StudioWorkspace() {
       {cartOpen ? (
         <div className="fixed inset-0 z-[70] flex justify-end">
           <button type="button" className="absolute inset-0 bg-black/70 backdrop-blur-[2px]" aria-label={t.studio.closePanel} onClick={() => setCartOpen(false)} />
-          <aside role="dialog" aria-modal="true" aria-label={t.studio.cartTitle} className="relative flex h-full w-full max-w-[440px] flex-col border-l border-[#244832]/15 bg-[#f6faf7] shadow-[-24px_0_80px_rgba(0,0,0,.45)]">
-            <div className="flex items-center justify-between border-b border-[#244832]/[0.13] px-5 py-4">
-              <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#16803a]">CustomifyPro Studio</p><h2 className="mt-1 text-lg font-semibold">{t.studio.cartTitle}<span className="ml-2 text-sm font-medium text-[#294532]/50">{t.studio.cartCount(cartCount(cartLines))}</span></h2></div>
-              <button type="button" className="grid h-9 w-9 place-items-center rounded-xl border border-[#244832]/15 text-[#294532]/75 transition hover:bg-[#e7f0e9]" onClick={() => setCartOpen(false)} aria-label={t.studio.closePanel}><X size={16} /></button>
+          <aside role="dialog" aria-modal="true" aria-label={t.studio.cartTitle} className="relative flex h-full w-full max-w-[440px] flex-col border-l border-[#dce2dd] bg-[#ffffff] shadow-[-24px_0_80px_rgba(29,42,32,.18)]">
+            <div className="flex items-center justify-between border-b border-[#dce2dd] px-5 py-4">
+              <div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#16803a]">CustomifyPro Studio</p><h2 className="mt-1 text-lg font-semibold">{t.studio.cartTitle}<span className="ml-2 text-sm font-medium text-[#59645d]/50">{t.studio.cartCount(cartCount(cartLines))}</span></h2></div>
+              <button type="button" className="grid h-9 w-9 place-items-center rounded-xl border border-[#dce2dd] text-[#59645d]/75 transition hover:bg-[#eef2ef]" onClick={() => setCartOpen(false)} aria-label={t.studio.closePanel}><X size={16} /></button>
             </div>
             {cartLines.length ? <>
               <ul className="flex-1 space-y-3 overflow-y-auto p-4">
-                {cartLines.map((line) => <li key={line.id} className="flex gap-3 rounded-2xl border border-[#244832]/[0.13] bg-[#eef5ef] p-3">
-                  <div className="grid h-[88px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-xl border border-[#244832]/[0.13] bg-[#e9f1ea]">
+                {cartLines.map((line) => <li key={line.id} className="flex gap-3 rounded-2xl border border-[#dce2dd] bg-[#f8faf8] p-3">
+                  <div className="grid h-[88px] w-[72px] shrink-0 place-items-center overflow-hidden rounded-xl border border-[#dce2dd] bg-[#f3f5f3]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}<img src={line.overlay || line.photo} alt="" className="h-full w-full object-contain" />
                   </div>
-                  <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-sm font-semibold">{line.title}</p><p className="mt-1 truncate text-[11px] text-[#294532]/50">{line.finish}</p>{line.text ? <p className="mt-1 truncate text-[11px] text-[#294532]/70">“{line.text}” · {line.font}</p> : null}</div><button type="button" onClick={() => updateQty(line.id, 0)} className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[#294532]/45 transition hover:bg-red-400/10 hover:text-red-200" aria-label={t.studio.cartRemove}><Trash2 size={14} /></button></div>
-                    <div className="mt-3 flex items-center justify-between"><div className="inline-flex h-7 items-center rounded-lg border border-[#244832]/15"><button type="button" onClick={() => updateQty(line.id, line.qty - 1)} className="grid h-7 w-7 place-items-center text-[#294532]/65 hover:text-[#14251a]" aria-label={`${t.studio.quantity} −`}><Minus size={12} /></button><span className="min-w-6 text-center text-[11px]">{line.qty}</span><button type="button" onClick={() => updateQty(line.id, line.qty + 1)} className="grid h-7 w-7 place-items-center text-[#294532]/65 hover:text-[#14251a]" aria-label={`${t.studio.quantity} +`}><Plus size={12} /></button></div><p className="text-sm font-semibold text-[#14251a]">{(line.total * line.qty).toFixed(2)} <span className="text-[10px] font-medium text-[#294532]/50">{line.currency === "EUR" ? "€" : line.currency === "CAD" ? "CA$" : "$"}</span></p></div>
+                  <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate text-sm font-semibold">{line.title}</p><p className="mt-1 truncate text-[11px] text-[#59645d]/50">{line.finish}</p>{line.text ? <p className="mt-1 truncate text-[11px] text-[#59645d]/70">“{line.text}” · {line.font}</p> : null}</div><button type="button" onClick={() => updateQty(line.id, 0)} className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[#59645d]/45 transition hover:bg-red-400/10 hover:text-red-700" aria-label={t.studio.cartRemove}><Trash2 size={14} /></button></div>
+                    <div className="mt-3 flex items-center justify-between"><div className="inline-flex h-7 items-center rounded-lg border border-[#dce2dd]"><button type="button" onClick={() => updateQty(line.id, line.qty - 1)} className="grid h-7 w-7 place-items-center text-[#59645d]/65 hover:text-[#18221b]" aria-label={`${t.studio.quantity} −`}><Minus size={12} /></button><span className="min-w-6 text-center text-[11px]">{line.qty}</span><button type="button" onClick={() => updateQty(line.id, line.qty + 1)} className="grid h-7 w-7 place-items-center text-[#59645d]/65 hover:text-[#18221b]" aria-label={`${t.studio.quantity} +`}><Plus size={12} /></button></div><p className="text-sm font-semibold text-[#18221b]">{(line.total * line.qty).toFixed(2)} <span className="text-[10px] font-medium text-[#59645d]/50">{line.currency === "EUR" ? "€" : line.currency === "CAD" ? "CA$" : "$"}</span></p></div>
                   </div>
                 </li>)}
               </ul>
-              <div className="border-t border-[#244832]/[0.13] p-5">
-                <div className="flex items-center justify-between"><span className="text-sm text-[#294532]/60">{t.studio.cartTotal}</span><strong className="text-lg">{cartTotal(cartLines).toFixed(2)} <span className="text-xs font-medium text-[#294532]/50">{cartLines[0]?.currency === "EUR" ? "€" : cartLines[0]?.currency === "CAD" ? "CA$" : "$"}</span></strong></div>
-                <p role="status" className={cn("mt-2 text-[11px] leading-relaxed", cartSyncState === "error" ? "text-rose-200" : "text-[#294532]/45")}>{cartSyncState === "saving" ? t.studio.cartSyncing : cartSyncState === "saved" ? t.studio.cartSynced : cartSyncState === "error" ? t.studio.cartSyncError : t.studio.cartSavedLocal}</p>
-                <p className="mt-2 text-[11px] leading-relaxed text-amber-100/60">{t.studio.orderPendingPayment}</p>
-                {orderError ? <p role="alert" className="mt-2 rounded-lg border border-rose-400/20 bg-rose-400/[0.07] px-3 py-2 text-xs text-rose-200">{orderError}</p> : null}
+              <div className="border-t border-[#dce2dd] p-5">
+                <div className="flex items-center justify-between"><span className="text-sm text-[#59645d]/60">{t.studio.cartTotal}</span><strong className="text-lg">{cartTotal(cartLines).toFixed(2)} <span className="text-xs font-medium text-[#59645d]/50">{cartLines[0]?.currency === "EUR" ? "€" : cartLines[0]?.currency === "CAD" ? "CA$" : "$"}</span></strong></div>
+                <p role="status" className={cn("mt-2 text-[11px] leading-relaxed", cartSyncState === "error" ? "text-rose-700" : "text-[#59645d]/45")}>{cartSyncState === "saving" ? t.studio.cartSyncing : cartSyncState === "saved" ? t.studio.cartSynced : cartSyncState === "error" ? t.studio.cartSyncError : t.studio.cartSavedLocal}</p>
+                <p className="mt-2 text-[11px] leading-relaxed text-amber-800/70">{t.studio.orderPendingPayment}</p>
+                {orderError ? <p role="alert" className="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">{orderError}</p> : null}
                 {orderNumber ? <p role="status" className="mt-2 rounded-lg border border-[#22c55e]/20 bg-[#22c55e]/[0.07] px-3 py-2 text-xs text-[#147a35]">{t.studio.orderCreated(orderNumber)} <Link href="/merchant/orders" onClick={() => setCartOpen(false)} className="ml-1 underline underline-offset-2">{t.merchantOrders.title}</Link></p> : null}
                 <button type="button" onClick={() => void createCartOrder()} disabled={orderSaving || cartSyncState !== "saved"} className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#22c55e] text-sm font-semibold text-[#06120a] transition hover:bg-[#4ade80] disabled:cursor-not-allowed disabled:opacity-45">{orderSaving ? t.studio.placingOrder : t.studio.placeOrder}</button>
-                <button type="button" onClick={() => setCartOpen(false)} className="mt-2 h-10 w-full rounded-xl border border-[#244832]/15 bg-[#eaf2ec] text-sm font-medium text-[#203b29]/85 transition hover:bg-[#e4eee6]">{t.studio.cartContinue}</button>
+                <button type="button" onClick={() => setCartOpen(false)} className="mt-2 h-10 w-full rounded-xl border border-[#dce2dd] bg-[#f3f5f3] text-sm font-medium text-[#3c473f]/85 transition hover:bg-[#e9ede9]">{t.studio.cartContinue}</button>
               </div>
-            </> : <div className="flex flex-1 flex-col items-center justify-center px-8 text-center"><span className="grid h-14 w-14 place-items-center rounded-2xl border border-[#22c55e]/15 bg-[#22c55e]/[0.06] text-[#16803a]"><ShoppingBag size={22} /></span><p className="mt-4 max-w-[260px] text-sm text-[#294532]/55">{orderNumber ? t.studio.orderCreated(orderNumber) : t.studio.cartEmpty}</p>{orderNumber ? <Link href="/merchant/orders" onClick={() => setCartOpen(false)} className="mt-3 text-xs font-medium text-[#16803a] underline underline-offset-2">{t.merchantOrders.title}</Link> : null}<button type="button" onClick={() => setCartOpen(false)} className="mt-5 rounded-xl border border-[#244832]/15 px-4 py-2 text-xs text-[#294532]/75 hover:bg-[#e7f0e9]">{t.studio.cartContinue}</button></div>}
+            </> : <div className="flex flex-1 flex-col items-center justify-center px-8 text-center"><span className="grid h-14 w-14 place-items-center rounded-2xl border border-[#22c55e]/15 bg-[#22c55e]/[0.06] text-[#16803a]"><ShoppingBag size={22} /></span><p className="mt-4 max-w-[260px] text-sm text-[#59645d]/55">{orderNumber ? t.studio.orderCreated(orderNumber) : t.studio.cartEmpty}</p>{orderNumber ? <Link href="/merchant/orders" onClick={() => setCartOpen(false)} className="mt-3 text-xs font-medium text-[#16803a] underline underline-offset-2">{t.merchantOrders.title}</Link> : null}<button type="button" onClick={() => setCartOpen(false)} className="mt-5 rounded-xl border border-[#dce2dd] px-4 py-2 text-xs text-[#59645d]/75 hover:bg-[#eef2ef]">{t.studio.cartContinue}</button></div>}
           </aside>
         </div>
       ) : null}
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#244832]/15 bg-[#f5f8f5]/95 px-2 py-2 backdrop-blur-xl sm:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#dce2dd] bg-[#ffffff]/95 px-2 py-2 backdrop-blur-xl sm:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-3 gap-2">
           {(
             [
@@ -501,7 +501,7 @@ export function StudioWorkspace() {
               onClick={() => setSheet((current) => (current === id ? null : id))}
               className={cn(
                 "inline-flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[11px]",
-                sheet === id ? "bg-[#22c55e]/20 text-[#14251a]" : "text-[#203b29]/80",
+                sheet === id ? "bg-[#22c55e]/20 text-[#18221b]" : "text-[#3c473f]/80",
               )}
             >
               <Icon className="h-4 w-4" />

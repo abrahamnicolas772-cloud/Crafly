@@ -24,7 +24,7 @@ export function CheckoutLegal() {
 
   if (!terms && !privacy) return null;
   return (
-    <p className="mt-6 text-center text-xs text-[#294532]/50">
+    <p className="mt-6 text-center text-xs text-[#59645d]/50">
       {t.checkout.legalPay}{" "}
       {terms ? (
         <a href={terms} className="underline" target="_blank" rel="noreferrer">

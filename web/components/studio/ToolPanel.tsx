@@ -19,13 +19,13 @@ type Props = {
 
 function ToolSection({ title, icon: Icon, children, open, onToggle }: { title: string; icon: typeof ImagePlus; children: React.ReactNode; open: boolean; onToggle: () => void }) {
   return (
-    <section className="group overflow-hidden rounded-xl border border-[#244832]/[0.11] bg-[#f4f8f5]">
-      <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 py-3 text-left text-sm font-semibold text-[#203b29]/85 transition hover:bg-[#eef5ef]">
+    <section className="group overflow-hidden rounded-xl border border-[#e3e8e3] bg-[#ffffff]">
+      <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 py-3 text-left text-sm font-semibold text-[#3c473f]/85 transition hover:bg-[#f8faf8]">
         <Icon size={15} className="text-[#16803a]" />
         <span className="flex-1">{title}</span>
-        <ChevronDown size={14} className={cn("text-[#294532]/45 transition", open && "rotate-180")} />
+        <ChevronDown size={14} className={cn("text-[#59645d]/45 transition", open && "rotate-180")} />
       </button>
-      {open ? <div className="space-y-3 border-t border-[#244832]/[0.1] px-3 py-3">{children}</div> : null}
+      {open ? <div className="space-y-3 border-t border-[#e5e9e5] px-3 py-3">{children}</div> : null}
     </section>
   );
 }
@@ -68,7 +68,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
   }
 
   function extraLabel(cost: number) {
-    return cost ? <span className="ml-2 text-xs text-[#294532]/55">{t.studio.extra(cost)}</span> : null;
+    return cost ? <span className="ml-2 text-xs text-[#59645d]/55">{t.studio.extra(cost)}</span> : null;
   }
 
   function renderField(field: OptionFieldConfig, index: number) {
@@ -99,12 +99,12 @@ export function ToolPanel({ state, onChange, config }: Props) {
             }}
             className={cn(
               "flex cursor-pointer items-center gap-3 rounded-2xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ade80]/70",
-              dragOver ? "border-[#22c55e] bg-[#22c55e]/15" : state.imageName ? "border-[#22c55e]/25 bg-[#22c55e]/[0.055] hover:border-[#22c55e]/45" : "border-dashed border-[#244832]/20 bg-[#edf4ee] hover:border-[#244832]/30",
+              dragOver ? "border-[#22c55e] bg-[#22c55e]/15" : state.imageName ? "border-[#22c55e]/25 bg-[#22c55e]/[0.055] hover:border-[#22c55e]/45" : "border-dashed border-[#d8dfd9] bg-[#f5f7f5] hover:border-[#244832]/30",
             )}
           >
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#22c55e]/15 bg-[#22c55e]/[0.08] text-[#16803a]"><ImagePlus className="h-5 w-5" /></span>
             <span className="min-w-0 flex-1">
-              {state.imageName ? <><span className="block truncate text-xs font-medium text-[#172f20]/95">{state.imageName}</span><span className="mt-1 block text-[10px] text-[#16803a]/75">{t.studio.replace}</span></> : <><span className="block text-xs font-medium">{t.studio.drop}</span><span className="mt-1 block text-[10px] text-[#294532]/55">{config.settings.dpi} DPI · max {maxMb} Mo{field.required ? ` · ${t.studio.requiredMark}` : ""}</span></>}
+              {state.imageName ? <><span className="block truncate text-xs font-medium text-[#253029]/95">{state.imageName}</span><span className="mt-1 block text-[10px] text-[#16803a]/75">{t.studio.replace}</span></> : <><span className="block text-xs font-medium">{t.studio.drop}</span><span className="mt-1 block text-[10px] text-[#59645d]/55">{config.settings.dpi} DPI · max {maxMb} Mo{field.required ? ` · ${t.studio.requiredMark}` : ""}</span></>}
               {extraLabel(field.extraCost)}
             </span>
             <input
@@ -119,11 +119,11 @@ export function ToolPanel({ state, onChange, config }: Props) {
             />
           </div>
           {progress !== null ? (
-            <p className="mt-2 text-xs text-[#294532]/60">
+            <p className="mt-2 text-xs text-[#59645d]/60">
               {t.studio.uploading} {progress}%
             </p>
           ) : null}
-          {error ? <p className="mt-2 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs text-red-100">{error}</p> : null}
+          {error ? <p className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p> : null}
         </div>
       );
     }
@@ -133,10 +133,10 @@ export function ToolPanel({ state, onChange, config }: Props) {
         <div key={`text-${index}`} className="block text-sm">
           <label htmlFor={`studio-text-${index}`}>
             {t.studio.text}
-            {field.required ? <span className="ml-1 text-[#294532]/50">({t.studio.requiredMark})</span> : null}
+            {field.required ? <span className="ml-1 text-[#59645d]/50">({t.studio.requiredMark})</span> : null}
             {extraLabel(field.extraCost)}
           </label>
-          <div className="mt-1.5 flex h-10 items-center rounded-xl border border-[#244832]/15 bg-[#eaf2ec] pr-1.5 transition focus-within:border-[#22c55e]/50">
+          <div className="mt-1.5 flex h-10 items-center rounded-xl border border-[#dce2dd] bg-[#f3f5f3] pr-1.5 transition focus-within:border-[#22c55e]/50">
             <input
               id={`studio-text-${index}`}
               value={state.text}
@@ -149,9 +149,9 @@ export function ToolPanel({ state, onChange, config }: Props) {
               }
               className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none"
             />
-            {state.text ? <button type="button" aria-label="Clear text" title="Clear text" onClick={() => onChange((current) => upsertText(current, ""))} className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[#294532]/50 transition hover:bg-[#e4eee6] hover:text-[#14251a]"><X size={14} /></button> : null}
+            {state.text ? <button type="button" aria-label="Clear text" title="Clear text" onClick={() => onChange((current) => upsertText(current, ""))} className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[#59645d]/50 transition hover:bg-[#e9ede9] hover:text-[#18221b]"><X size={14} /></button> : null}
           </div>
-          <span className="mt-1 block text-right text-[10px] text-[#294532]/50">
+          <span className="mt-1 block text-right text-[10px] text-[#59645d]/50">
             {state.text.length}/{maxChars}
           </span>
         </div>
@@ -172,11 +172,11 @@ export function ToolPanel({ state, onChange, config }: Props) {
                   onClick={() => onChange((current) => ({ ...current, choiceIndex }))}
                   className={cn(
                     "rounded-xl border px-2.5 py-2 text-left text-xs",
-                    state.choiceIndex === choiceIndex ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-[#244832]/15 bg-[#edf4ee] hover:bg-[#e7f0e9]",
+                    state.choiceIndex === choiceIndex ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-[#dce2dd] bg-[#f5f7f5] hover:bg-[#eef2ef]",
                   )}
                 >
                   {option.label}
-                  {option.extra ? <span className="ml-2 text-xs text-[#294532]/55">{t.studio.extra(option.extra)}</span> : null}
+                  {option.extra ? <span className="ml-2 text-xs text-[#59645d]/55">{t.studio.extra(option.extra)}</span> : null}
                 </button>
               ))}
             </div>
@@ -194,11 +194,11 @@ export function ToolPanel({ state, onChange, config }: Props) {
                 onClick={() => onChange((current) => ({ ...current, optionId: option.id }))}
                 className={cn(
                   "rounded-xl border px-2.5 py-2 text-left text-xs",
-                  state.optionId === option.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-[#244832]/15 bg-[#edf4ee] hover:bg-[#e7f0e9]",
+                  state.optionId === option.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-[#dce2dd] bg-[#f5f7f5] hover:bg-[#eef2ef]",
                 )}
               >
                 {option.label}
-                {option.extra ? <span className="ml-2 text-xs text-[#294532]/55">{t.studio.extra(option.extra)}</span> : null}
+                {option.extra ? <span className="ml-2 text-xs text-[#59645d]/55">{t.studio.extra(option.extra)}</span> : null}
               </button>
             ))}
           </div>
@@ -208,7 +208,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
 
     if (field.type === "checkbox") {
       return (
-        <label key={`checkbox-${index}`} className="flex items-center gap-2 rounded-xl border border-[#244832]/15 bg-[#edf4ee] px-3 py-3 text-sm">
+        <label key={`checkbox-${index}`} className="flex items-center gap-2 rounded-xl border border-[#dce2dd] bg-[#f5f7f5] px-3 py-3 text-sm">
           <input
             type="checkbox"
             checked={state.extraPrint}
@@ -216,7 +216,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
             className="accent-[#22c55e]"
           />
           {t.studio.extraPrint}
-          <span className="ml-auto text-xs text-[#294532]/55">{t.studio.extra(field.extraCost)}</span>
+          <span className="ml-auto text-xs text-[#59645d]/55">{t.studio.extra(field.extraCost)}</span>
         </label>
       );
     }
@@ -237,9 +237,9 @@ export function ToolPanel({ state, onChange, config }: Props) {
                 return textId ? patchLayers(next, [textId], { color: event.target.value }) : next;
               })
             }
-            className="h-10 w-14 cursor-pointer rounded-lg border border-[#244832]/15 bg-transparent"
+            className="h-10 w-14 cursor-pointer rounded-lg border border-[#dce2dd] bg-transparent"
           />
-          <span className="text-xs uppercase tracking-wide text-[#294532]/60">{state.color}</span>
+          <span className="text-xs uppercase tracking-wide text-[#59645d]/60">{state.color}</span>
         </div>
       </label>
     );
@@ -273,13 +273,13 @@ export function ToolPanel({ state, onChange, config }: Props) {
           <div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#16803a]">{t.studio.tools}</p><h2 className="mt-1 text-sm font-semibold">{t.studio.customize}</h2></div>
           <span className="grid h-8 w-8 place-items-center rounded-lg border border-[#22c55e]/15 bg-[#22c55e]/[0.06] text-[#16803a]"><SlidersHorizontal size={15} /></span>
         </div>
-        <p className="mt-1.5 text-[10px] leading-relaxed text-[#294532]/50">{t.studio.instructions}</p>
+        <p className="mt-1.5 text-[10px] leading-relaxed text-[#59645d]/50">{t.studio.instructions}</p>
       </div>
 
-      <label className="flex h-10 items-center gap-2 rounded-xl border border-[#244832]/[0.13] bg-[#edf4ee] px-3 text-[#294532]/50 transition focus-within:border-[#22c55e]/35 focus-within:text-[#16803a]">
+      <label className="flex h-10 items-center gap-2 rounded-xl border border-[#dce2dd] bg-[#f5f7f5] px-3 text-[#59645d]/50 transition focus-within:border-[#22c55e]/35 focus-within:text-[#16803a]">
         <Search size={15} className="shrink-0" />
-        <input value={searchTools} onChange={(event) => setSearchTools(event.target.value)} placeholder={t.studio.searchTools} aria-label={t.studio.searchTools} className="min-w-0 flex-1 bg-transparent text-sm text-[#14251a] outline-none placeholder:text-[#294532]/45" />
-        {searchTools ? <button type="button" onClick={() => setSearchTools("")} aria-label={t.studio.clearSearch} className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-[#294532]/50 hover:bg-[#e4eee6] hover:text-[#14251a]"><X size={13} /></button> : null}
+        <input value={searchTools} onChange={(event) => setSearchTools(event.target.value)} placeholder={t.studio.searchTools} aria-label={t.studio.searchTools} className="min-w-0 flex-1 bg-transparent text-sm text-[#18221b] outline-none placeholder:text-[#59645d]/45" />
+        {searchTools ? <button type="button" onClick={() => setSearchTools("")} aria-label={t.studio.clearSearch} className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-[#59645d]/50 hover:bg-[#e9ede9] hover:text-[#18221b]"><X size={13} /></button> : null}
       </label>
 
       {showBasic ? <ToolSection title={t.studio.basicTools} icon={ImagePlus} open={openSections[t.studio.basicTools] ?? (!query || matches(t.studio.basicTools))} onToggle={() => setOpenSections((current) => ({ ...current, [t.studio.basicTools]: !(current[t.studio.basicTools] ?? (!query || matches(t.studio.basicTools))) }))}>
@@ -289,8 +289,8 @@ export function ToolPanel({ state, onChange, config }: Props) {
       {showTypography ? (
         <ToolSection title={t.studio.typographyTools} icon={Type} open={openSections[t.studio.typographyTools] ?? Boolean(query)} onToggle={() => setOpenSections((current) => ({ ...current, [t.studio.typographyTools]: !(current[t.studio.typographyTools] ?? Boolean(query)) }))}>
           {typographyFields.map(({ field, index }) => renderField(field, index))}
-          {hasText ? <div className="border-t border-[#244832]/[0.1] pt-3">
-            <p className="mb-2 text-xs font-medium text-[#294532]/65">{t.studio.font}</p>
+          {hasText ? <div className="border-t border-[#e5e9e5] pt-3">
+            <p className="mb-2 text-xs font-medium text-[#59645d]/65">{t.studio.font}</p>
             <div className="grid grid-cols-2 gap-1.5">
               {STUDIO_FONTS.filter((font) => fonts.includes(font.id) && (matches(font.label) || matches(t.studio.font) || matches(t.studio.typographyTools) || !query)).map((font) => (
                 <button key={font.id} type="button" onClick={() => onChange((current) => {
@@ -300,8 +300,8 @@ export function ToolPanel({ state, onChange, config }: Props) {
                   const fontWeight = font.id === "montserrat" ? selectedText?.fontWeight ?? current.fontWeight : 400;
                   const next = { ...current, fontId: font.id as StudioFontId, customFontId: null, fontWeight, textBold: false };
                   return textId ? patchLayers(next, [textId], { fontId: font.id, customFontId: null, fontWeight, bold: false }) : next;
-                })} className={cn("flex min-h-14 flex-col items-start justify-center gap-0.5 rounded-xl border px-2.5 py-1.5", !(activeText?.customFontId ?? state.customFontId) && (activeText?.fontId ?? state.fontId) === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-[#244832]/15 bg-[#eef5ef] hover:bg-[#e7f0e9]")}>
-                  <span className="text-[10px] text-[#294532]/55">{font.label}</span><span className="max-w-full truncate text-[13px] leading-tight text-[#172f20]/90" style={{ fontFamily: font.family, fontWeight: activeText?.fontWeight ?? state.fontWeight }}>{font.preview}</span>
+                })} className={cn("flex min-h-14 flex-col items-start justify-center gap-0.5 rounded-xl border px-2.5 py-1.5", !(activeText?.customFontId ?? state.customFontId) && (activeText?.fontId ?? state.fontId) === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-[#dce2dd] bg-[#f8faf8] hover:bg-[#eef2ef]")}>
+                  <span className="text-[10px] text-[#59645d]/55">{font.label}</span><span className="max-w-full truncate text-[13px] leading-tight text-[#253029]/90" style={{ fontFamily: font.family, fontWeight: activeText?.fontWeight ?? state.fontWeight }}>{font.preview}</span>
                 </button>
               ))}
               {config.settings.customFonts.filter((font) => matches(font.name) || matches(t.studio.font) || matches(t.studio.typographyTools) || !query).map((font) => (
@@ -310,11 +310,11 @@ export function ToolPanel({ state, onChange, config }: Props) {
                     ?? current.layers.find((layer) => layer.kind === "text")?.id;
                   const next = { ...current, customFontId: font.id };
                   return textId ? patchLayers(next, [textId], { customFontId: font.id }) : next;
-                })} className={cn("min-h-14 rounded-xl border px-2.5 py-2 text-left text-xs", (activeText?.customFontId ?? state.customFontId) === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-[#244832]/15 bg-[#eef5ef]")}>{font.name}</button>
+                })} className={cn("min-h-14 rounded-xl border px-2.5 py-2 text-left text-xs", (activeText?.customFontId ?? state.customFontId) === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-[#dce2dd] bg-[#f8faf8]")}>{font.name}</button>
               ))}
             </div>
-            {(activeText?.fontId ?? state.fontId) === "montserrat" && !(activeText?.customFontId ?? state.customFontId) ? <label className="mt-3 block text-xs text-[#294532]/65">
-              <span className="flex items-center justify-between"><span>{t.studio.fontWeight}</span><span className="tabular-nums text-[#203b29]/85">{activeText?.fontWeight ?? state.fontWeight}</span></span>
+            {(activeText?.fontId ?? state.fontId) === "montserrat" && !(activeText?.customFontId ?? state.customFontId) ? <label className="mt-3 block text-xs text-[#59645d]/65">
+              <span className="flex items-center justify-between"><span>{t.studio.fontWeight}</span><span className="tabular-nums text-[#3c473f]/85">{activeText?.fontWeight ?? state.fontWeight}</span></span>
               <input type="range" min={100} max={900} step={100} value={activeText?.fontWeight ?? state.fontWeight} onChange={(event) => {
                 const fontWeight = Number(event.target.value);
                 onChange((current) => {
@@ -324,7 +324,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
                   return textId ? patchLayers(next, [textId], { fontWeight, bold: false }) : next;
                 });
               }} className="mt-2 w-full accent-[#22c55e]" />
-              <span className="flex justify-between text-[10px] text-[#294532]/45"><span>{STUDIO_FONT_WEIGHTS[0].label}</span><span>{STUDIO_FONT_WEIGHTS[4].label}</span><span>{STUDIO_FONT_WEIGHTS[8].label}</span></span>
+              <span className="flex justify-between text-[10px] text-[#59645d]/45"><span>{STUDIO_FONT_WEIGHTS[0].label}</span><span>{STUDIO_FONT_WEIGHTS[4].label}</span><span>{STUDIO_FONT_WEIGHTS[8].label}</span></span>
             </label> : null}
           </div> : null}
         </ToolSection>
@@ -343,11 +343,11 @@ export function ToolPanel({ state, onChange, config }: Props) {
                 onClick={() => onChange((current) => ({ ...current, optionId: option.id }))}
                 className={cn(
                   "rounded-xl border px-3 py-2.5 text-left text-sm",
-                  state.optionId === option.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-[#244832]/15 bg-[#edf4ee] hover:bg-[#e7f0e9]",
+                  state.optionId === option.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-[#dce2dd] bg-[#f5f7f5] hover:bg-[#eef2ef]",
                 )}
               >
                 {option.label}
-                {option.extra ? <span className="ml-2 text-xs text-[#294532]/55">{t.studio.extra(option.extra)}</span> : null}
+                {option.extra ? <span className="ml-2 text-xs text-[#59645d]/55">{t.studio.extra(option.extra)}</span> : null}
               </button>
             ))}
           </div>
@@ -355,7 +355,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
         ) : null}
 
         {showPrintZones ? <fieldset>
-        <legend className="text-xs font-medium text-[#294532]/65">{t.studio.zone}</legend>
+        <legend className="text-xs font-medium text-[#59645d]/65">{t.studio.zone}</legend>
         <div className="mt-2 grid grid-cols-3 gap-1.5">
           {(
             [
@@ -372,7 +372,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
                 onClick={() => onChange((current) => ({ ...current, printSide: id as PrintSide }))}
                 className={cn(
                   "rounded-lg border px-2 py-2 text-center text-xs",
-                  state.printSide === id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-[#244832]/15 bg-[#edf4ee]",
+                  state.printSide === id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-[#dce2dd] bg-[#f5f7f5]",
                 )}
               >
                 {label}
@@ -385,14 +385,14 @@ export function ToolPanel({ state, onChange, config }: Props) {
       {mediaQueryMatch && config.settings.cliparts.length ? (
         <ToolSection title={t.studio.mediaTools} icon={Shapes} open={openSections[t.studio.mediaTools] ?? Boolean(query)} onToggle={() => setOpenSections((current) => ({ ...current, [t.studio.mediaTools]: !(current[t.studio.mediaTools] ?? Boolean(query)) }))}>
           {config.settings.cliparts.length ? <div>
-            <p className="mb-2 text-xs font-medium text-[#294532]/60">{t.studio.cliparts}</p>
+            <p className="mb-2 text-xs font-medium text-[#59645d]/60">{t.studio.cliparts}</p>
             <div className="flex flex-wrap gap-2">
             {config.settings.cliparts.filter((art) => matches(art.name) || matches(t.studio.cliparts) || matches(t.studio.mediaTools) || !query).map((art) => (
               <button
                 key={art.id}
                 type="button"
                 onClick={() => onChange((current) => addClipartLayer(current, art.id, art.name))}
-                className="rounded-lg border border-[#244832]/15 px-2.5 py-1.5 text-xs hover:border-[#22c55e]"
+                className="rounded-lg border border-[#dce2dd] px-2.5 py-1.5 text-xs hover:border-[#22c55e]"
               >
                 {art.name}
               </button>
@@ -401,7 +401,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
           </div> : null}
         </ToolSection>
       ) : null}
-      {query && !showBasic && !showTypography && !showStructure && !(mediaQueryMatch && config.settings.cliparts.length) ? <p className="rounded-xl border border-[#244832]/[0.11] bg-[#f0f6f1] px-3 py-4 text-center text-xs text-[#294532]/55">{t.studio.noToolsFound}</p> : null}
+      {query && !showBasic && !showTypography && !showStructure && !(mediaQueryMatch && config.settings.cliparts.length) ? <p className="rounded-xl border border-[#e3e8e3] bg-[#f8faf8] px-3 py-4 text-center text-xs text-[#59645d]/55">{t.studio.noToolsFound}</p> : null}
     </section>
   );
 }
