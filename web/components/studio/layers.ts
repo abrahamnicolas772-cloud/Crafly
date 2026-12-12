@@ -259,8 +259,14 @@ export type ImageAsset = {
 };
 
 export function resetImageEdits(layer: StudioLayer, asset: ImageAsset): StudioLayer {
+  const maxEdge = Math.max(layer.w, layer.h);
+  const ratio = asset.naturalWidth > 0 && asset.naturalHeight > 0 ? asset.naturalWidth / asset.naturalHeight : layer.w / Math.max(layer.h, 0.01);
+  const w = ratio >= 1 ? maxEdge : maxEdge * ratio;
+  const h = ratio >= 1 ? maxEdge / ratio : maxEdge;
   return {
     ...layer,
+    w,
+    h,
     src: asset.previewSrc,
     originalSrc: asset.originalSrc,
     fileName: asset.fileName,

@@ -9,7 +9,7 @@ import { useAppCopy } from "@/components/landing/LandingLocale";
 import { cn } from "@/lib/cn";
 import type { OptionFieldConfig } from "@/lib/settings-schema";
 import { ChevronDown, ImagePlus, Layers3, Type, Shapes, SlidersHorizontal, Search, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 type Props = {
   state: StudioState;
@@ -17,21 +17,16 @@ type Props = {
   config: StudioConfig;
 };
 
-function ToolSection({ title, icon: Icon, children, open = false }: { title: string; icon: typeof ImagePlus; children: React.ReactNode; open?: boolean }) {
-  const detailsRef = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    if (detailsRef.current) detailsRef.current.open = open;
-  }, [open]);
-
+function ToolSection({ title, icon: Icon, children, open, onToggle }: { title: string; icon: typeof ImagePlus; children: React.ReactNode; open: boolean; onToggle: () => void }) {
   return (
-    <details ref={detailsRef} className="group overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.018]">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 px-3 py-3 text-sm font-semibold text-white/75 transition hover:bg-white/[0.025]">
+    <section className="group overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.018]">
+      <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 py-3 text-left text-sm font-semibold text-white/75 transition hover:bg-white/[0.025]">
         <Icon size={15} className="text-[#4ade80]" />
         <span className="flex-1">{title}</span>
-        <ChevronDown size={14} className="text-white/35 transition group-open:rotate-180" />
-      </summary>
-      <div className="space-y-3 border-t border-white/[0.06] px-3 py-3">{children}</div>
-    </details>
+        <ChevronDown size={14} className={cn("text-white/35 transition", open && "rotate-180")} />
+      </button>
+      {open ? <div className="space-y-3 border-t border-white/[0.06] px-3 py-3">{children}</div> : null}
+    </section>
   );
 }
 
@@ -41,6 +36,8 @@ export function ToolPanel({ state, onChange, config }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [searchTools, setSearchTools] = useState("");
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const imageField = fieldOf(config, "image");
   const dropdownField = fieldOf(config, "dropdown");
   const maxChars = textMax(config);
@@ -77,8 +74,10 @@ export function ToolPanel({ state, onChange, config }: Props) {
   function renderField(field: OptionFieldConfig, index: number) {
     if (field.type === "image") {
       return (
-        <div key={`image-${index}`}>
-          <label
+        <div key={`image-${index}`} className="space-y-2">
+          <div
+            role="button"
+            tabIndex={0}
             onDragOver={(event) => {
               event.preventDefault();
               setDragOver(true);
@@ -89,20 +88,27 @@ export function ToolPanel({ state, onChange, config }: Props) {
               setDragOver(false);
               void applyFile(event.dataTransfer.files[0]);
             }}
+            onClick={(event) => {
+              if (event.target !== imageInputRef.current) imageInputRef.current?.click();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                imageInputRef.current?.click();
+              }
+            }}
             className={cn(
-              "flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-3 py-4 text-center transition",
-              dragOver ? "border-[#22c55e] bg-[#22c55e]/15" : "border-white/15 bg-white/[0.03] hover:border-white/30",
+              "flex cursor-pointer items-center gap-3 rounded-2xl border px-3 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ade80]/70",
+              dragOver ? "border-[#22c55e] bg-[#22c55e]/15" : state.imageName ? "border-[#22c55e]/25 bg-[#22c55e]/[0.055] hover:border-[#22c55e]/45" : "border-dashed border-white/15 bg-white/[0.03] hover:border-white/30",
             )}
           >
-            <ImagePlus className="h-5 w-5 text-[#22c55e]" />
-            <span className="mt-1.5 text-xs font-medium">{t.studio.drop}</span>
-            <span className="mt-1 text-[10px] text-white/45">
-              {config.settings.dpi} DPI · max {maxMb} Mo
-              {field.required ? ` · ${t.studio.requiredMark}` : ""}
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#22c55e]/15 bg-[#22c55e]/[0.08] text-[#4ade80]"><ImagePlus className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1">
+              {state.imageName ? <><span className="block truncate text-xs font-medium text-white/85">{state.imageName}</span><span className="mt-1 block text-[10px] text-[#86efac]/75">{t.studio.replace}</span></> : <><span className="block text-xs font-medium">{t.studio.drop}</span><span className="mt-1 block text-[10px] text-white/45">{config.settings.dpi} DPI · max {maxMb} Mo{field.required ? ` · ${t.studio.requiredMark}` : ""}</span></>}
+              {extraLabel(field.extraCost)}
             </span>
-            {extraLabel(field.extraCost)}
-            {state.imageName ? <span className="mt-2 truncate text-xs text-white/70">{state.imageName}</span> : null}
             <input
+              ref={imageInputRef}
               type="file"
               accept={accept}
               className="sr-only"
@@ -111,7 +117,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
                 event.target.value = "";
               }}
             />
-          </label>
+          </div>
           {progress !== null ? (
             <p className="mt-2 text-xs text-white/50">
               {t.studio.uploading} {progress}%
@@ -270,12 +276,12 @@ export function ToolPanel({ state, onChange, config }: Props) {
         {searchTools ? <button type="button" onClick={() => setSearchTools("")} aria-label={t.studio.clearSearch} className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-white/40 hover:bg-white/[0.07] hover:text-white"><X size={13} /></button> : null}
       </label>
 
-      {showBasic ? <ToolSection key={`${t.studio.basicTools}-${query}`} title={t.studio.basicTools} icon={ImagePlus} open={!query || matches(t.studio.basicTools)}>
+      {showBasic ? <ToolSection title={t.studio.basicTools} icon={ImagePlus} open={openSections[t.studio.basicTools] ?? (!query || matches(t.studio.basicTools))} onToggle={() => setOpenSections((current) => ({ ...current, [t.studio.basicTools]: !(current[t.studio.basicTools] ?? (!query || matches(t.studio.basicTools))) }))}>
         {contentFields.map(({ field, index }) => renderField(field, index))}
       </ToolSection> : null}
 
       {showTypography ? (
-        <ToolSection key={`${t.studio.typographyTools}-${query}`} title={t.studio.typographyTools} icon={Type} open={Boolean(query)}>
+        <ToolSection title={t.studio.typographyTools} icon={Type} open={openSections[t.studio.typographyTools] ?? Boolean(query)} onToggle={() => setOpenSections((current) => ({ ...current, [t.studio.typographyTools]: !(current[t.studio.typographyTools] ?? Boolean(query)) }))}>
           {typographyFields.map(({ field, index }) => renderField(field, index))}
           {hasText ? <div className="border-t border-white/[0.06] pt-3">
             <p className="mb-2 text-xs font-medium text-white/55">{t.studio.font}</p>
@@ -318,7 +324,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
         </ToolSection>
       ) : null}
 
-      {showStructure ? <ToolSection key={`${t.studio.structureTools}-${query}`} title={t.studio.structureTools} icon={Layers3} open={Boolean(query)}>
+      {showStructure ? <ToolSection title={t.studio.structureTools} icon={Layers3} open={openSections[t.studio.structureTools] ?? Boolean(query)} onToggle={() => setOpenSections((current) => ({ ...current, [t.studio.structureTools]: !(current[t.studio.structureTools] ?? Boolean(query)) }))}>
         {structureFields.map(({ field, index }) => renderField(field, index))}
         {!dropdownField && (!query || optionMatches || matches(t.studio.cut) || matches(t.studio.structureTools)) ? (
           <fieldset>
@@ -371,7 +377,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
       </ToolSection> : null}
 
       {mediaQueryMatch && config.settings.cliparts.length ? (
-        <ToolSection key={`${t.studio.mediaTools}-${query}`} title={t.studio.mediaTools} icon={Shapes} open={Boolean(query)}>
+        <ToolSection title={t.studio.mediaTools} icon={Shapes} open={openSections[t.studio.mediaTools] ?? Boolean(query)} onToggle={() => setOpenSections((current) => ({ ...current, [t.studio.mediaTools]: !(current[t.studio.mediaTools] ?? Boolean(query)) }))}>
           {config.settings.cliparts.length ? <div>
             <p className="mb-2 text-xs font-medium text-white/50">{t.studio.cliparts}</p>
             <div className="flex flex-wrap gap-2">

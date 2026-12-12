@@ -165,13 +165,24 @@ export function drawEditedImage(
   const sy = Math.max(0, layer.cropY) * ih;
   const sw = Math.max(1, Math.min(iw - sx, layer.cropW * iw));
   const sh = Math.max(1, Math.min(ih - sy, layer.cropH * ih));
+  let drawW = dest.w;
+  let drawH = dest.h;
+  if (layer.keepAspect && sw > 0 && sh > 0 && dest.w > 0 && dest.h > 0) {
+    const quarterTurn = Math.abs(layer.orient % 180) === 90;
+    const visibleRatio = quarterTurn ? sh / sw : sw / sh;
+    const boxRatio = dest.w / dest.h;
+    const visibleW = visibleRatio > boxRatio ? dest.w : dest.h * visibleRatio;
+    const visibleH = visibleRatio > boxRatio ? dest.w / visibleRatio : dest.h;
+    drawW = quarterTurn ? visibleH : visibleW;
+    drawH = quarterTurn ? visibleW : visibleH;
+  }
   ctx.save();
   ctx.translate(dest.x + dest.w / 2, dest.y + dest.h / 2);
   if (layer.orient) ctx.rotate((layer.orient * Math.PI) / 180);
   ctx.scale(layer.flipH ? -1 : 1, layer.flipV ? -1 : 1);
   ctx.globalAlpha = Math.min(1, Math.max(0, layer.opacity));
   ctx.filter = cssFilter(layer);
-  ctx.drawImage(img, sx, sy, sw, sh, -dest.w / 2, -dest.h / 2, dest.w, dest.h);
+  ctx.drawImage(img, sx, sy, sw, sh, -drawW / 2, -drawH / 2, drawW, drawH);
   ctx.filter = "none";
   if (layer.temperature) {
     ctx.globalCompositeOperation = "source-atop";

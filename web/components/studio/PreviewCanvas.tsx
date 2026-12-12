@@ -534,7 +534,9 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       const box = layerWorldBox(zone, origin);
       let { x, y, w, h } = box;
       const maxW = cfg.optionSet.scaleMax * zone.w;
+      const maxH = cfg.optionSet.scaleMax * zone.h;
       const minW = cfg.optionSet.scaleMin * zone.w * 0.2;
+      const minH = cfg.optionSet.scaleMin * zone.h * 0.2;
       if (drag.handle.includes("e")) w = Math.min(maxW, Math.max(minW, world.x - x));
       if (drag.handle.includes("s")) h = Math.min(maxW, Math.max(minW, world.y - y));
       if (drag.handle.includes("w")) {
@@ -547,9 +549,19 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         y = Math.min(bottom - minW, world.y);
         h = bottom - y;
       }
-      if (shiftKey) {
+      if ((origin.kind === "image" && origin.keepAspect) || shiftKey) {
         const ratio = box.w / Math.max(box.h, 1);
-        h = w / ratio;
+        const anchorX = drag.handle.includes("w") ? box.x + box.w : box.x;
+        const anchorY = drag.handle.includes("n") ? box.y + box.h : box.y;
+        let nextW = Math.max(minW, Math.abs(world.x - anchorX));
+        let nextH = Math.max(minH, Math.abs(world.y - anchorY));
+        if (nextW / nextH > ratio) nextH = nextW / ratio;
+        else nextW = nextH * ratio;
+        const scale = Math.min(1, maxW / nextW, maxH / nextH);
+        w = Math.max(minW, nextW * scale);
+        h = Math.max(minH, nextH * scale);
+        x = drag.handle.includes("w") ? anchorX - w : anchorX;
+        y = drag.handle.includes("n") ? anchorY - h : anchorY;
       }
       const mapped = boxToLayer(zone, { x, y, w, h });
       livePatch((item) => patchLayers(item, [drag.id], mapped));
