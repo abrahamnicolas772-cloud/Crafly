@@ -790,11 +790,12 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
               onChange((current) => ({ ...current, selectedIds: [] }));
               return;
             }
-            if ((key === "delete" || key === "backspace") && !config.optionSet.lockLayers) {
+            if (key === "delete" || key === "backspace") {
+              event.preventDefault();
+              if (config.optionSet.lockLayers) return;
               const ids = stateRef.current.selectedIds;
               const selected = stateRef.current.layers.filter((layer) => ids.includes(layer.id));
               if (selected.length && selected.every((layer) => !layer.locked)) {
-                event.preventDefault();
                 onChange((current) => removeLayers(current, ids));
               }
             }
