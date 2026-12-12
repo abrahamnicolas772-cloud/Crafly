@@ -64,6 +64,44 @@ function wrapCanvasText(ctx: CanvasRenderingContext2D, value: string, maxWidth: 
   return lines;
 }
 
+function drawMockupLighting(ctx: CanvasRenderingContext2D, zone: Rect, surface: ReturnType<typeof productSurface>) {
+  ctx.save();
+  clipPrintSurface(ctx, zone, surface);
+
+  // Subtle surface lighting keeps artwork integrated with the product photo,
+  // while preserving its original colors and leaving the production export flat.
+  if (surface === "cylinder" || surface === "tapered") {
+    const shade = ctx.createLinearGradient(zone.x, 0, zone.x + zone.w, 0);
+    shade.addColorStop(0, "rgba(16, 24, 32, 0.16)");
+    shade.addColorStop(0.12, "rgba(16, 24, 32, 0.04)");
+    shade.addColorStop(0.34, "rgba(255, 255, 255, 0)");
+    shade.addColorStop(0.5, "rgba(255, 255, 255, 0.04)");
+    shade.addColorStop(0.68, "rgba(255, 255, 255, 0)");
+    shade.addColorStop(0.88, "rgba(16, 24, 32, 0.04)");
+    shade.addColorStop(1, "rgba(16, 24, 32, 0.14)");
+    ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = shade;
+    ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+
+    const highlight = ctx.createLinearGradient(zone.x + zone.w * 0.28, 0, zone.x + zone.w * 0.52, 0);
+    highlight.addColorStop(0, "rgba(255, 255, 255, 0)");
+    highlight.addColorStop(0.52, "rgba(255, 255, 255, 0.16)");
+    highlight.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.globalCompositeOperation = "screen";
+    ctx.fillStyle = highlight;
+    ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+  } else {
+    const fabricLight = ctx.createLinearGradient(zone.x, zone.y, zone.x + zone.w, zone.y + zone.h);
+    fabricLight.addColorStop(0, "rgba(255, 255, 255, 0.10)");
+    fabricLight.addColorStop(0.42, "rgba(255, 255, 255, 0)");
+    fabricLight.addColorStop(1, "rgba(16, 24, 32, 0.07)");
+    ctx.globalCompositeOperation = "soft-light";
+    ctx.fillStyle = fabricLight;
+    ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+  }
+  ctx.restore();
+}
+
 export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onBeginHistory, onUndo, onRedo, canUndo, canRedo, snapshotRef }: Props) {
   const t = useAppCopy();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -238,7 +276,18 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         }
         ctx.restore();
 
-        if (!exportModeRef.current && mode === "edit" && (selected || overflow)) {
+      }
+
+      if (!exportModeRef.current) drawMockupLighting(ctx, zone, surface);
+
+      // Draw selection controls after the lighting pass so handles stay crisp.
+      if (!exportModeRef.current && mode === "edit") {
+        for (const layer of current.layers) {
+          if (!layer.visible) continue;
+          const box = layerWorldBox(zone, layer);
+          const selected = current.selectedIds.includes(layer.id);
+          const overflow = !containsRect(zone, box, 2);
+          if (!(selected || overflow)) continue;
           ctx.save();
           ctx.strokeStyle = overflow ? "#F59E0B" : "#22c55e";
           ctx.lineWidth = 2;
