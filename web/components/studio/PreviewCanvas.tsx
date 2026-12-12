@@ -206,8 +206,6 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       for (const layer of current.layers) {
         if (!layer.visible) continue;
         const box = layerWorldBox(zone, layer);
-        const selected = current.selectedIds.includes(layer.id);
-        const overflow = !containsRect(zone, box, 2);
         ctx.save();
         clipPrintSurface(ctx, zone, surface);
         ctx.translate(box.x + box.w / 2, box.y + box.h / 2);
