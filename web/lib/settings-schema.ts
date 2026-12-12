@@ -4,7 +4,7 @@ export const LOCALES = ["fr", "en"] as const;
 export const CURRENCIES = ["USD", "EUR", "CAD"] as const;
 export const WIDGET_POSITIONS = ["bottom-right", "bottom-left", "inline"] as const;
 export const FILE_FORMATS = ["png", "jpg", "webp"] as const;
-export const FONT_IDS = ["script", "serif", "sans"] as const;
+export const FONT_IDS = ["script", "serif", "sans", "montserrat", "montserrat-alternates", "montserrat-subrayada"] as const;
 export const FIELD_TYPES = ["image", "text", "dropdown", "checkbox", "color"] as const;
 export const TIMEZONES = ["America/Toronto", "America/New_York", "Europe/Paris", "UTC"] as const;
 export const STORAGE_DRIVERS = ["disk", "s3"] as const;
@@ -237,7 +237,7 @@ export const OPTION_SET_EXTRAS = {
 
 export function defaultField(type: OptionFieldConfig["type"]): OptionFieldConfig {
   if (type === "text") {
-    return { type, required: true, extraCost: 0, maxChars: 30, fonts: ["script", "serif", "sans"] };
+    return { type, required: true, extraCost: 0, maxChars: 30, fonts: [...FONT_IDS] };
   }
   if (type === "image") {
     return { type, required: true, extraCost: 0, fileTypes: ["png", "jpg", "webp"], maxFileMb: 5 };

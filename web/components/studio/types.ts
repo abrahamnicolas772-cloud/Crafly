@@ -2,9 +2,23 @@ export const STUDIO_FONTS = [
   { id: "script", label: "Script", family: '"Segoe Script", "Brush Script MT", cursive', preview: "Emma" },
   { id: "serif", label: "Serif", family: 'Georgia, "Times New Roman", serif', preview: "Emma" },
   { id: "sans", label: "Sans", family: "Inter, system-ui, sans-serif", preview: "EMMA" },
+  { id: "montserrat", label: "Montserrat", family: "var(--font-montserrat), sans-serif", preview: "CustomifyPro" },
+  { id: "montserrat-alternates", label: "Montserrat Alternates", family: "var(--font-montserrat-alternates), sans-serif", preview: "CustomifyPro" },
+  { id: "montserrat-subrayada", label: "Montserrat Subrayada", family: "var(--font-montserrat-subrayada), sans-serif", preview: "CustomifyPro" },
 ] as const;
 
 export type StudioFontId = (typeof STUDIO_FONTS)[number]["id"];
+export const STUDIO_FONT_WEIGHTS = [
+  { value: 100, label: "Thin" },
+  { value: 200, label: "ExtraLight" },
+  { value: 300, label: "Light" },
+  { value: 400, label: "Regular" },
+  { value: 500, label: "Medium" },
+  { value: 600, label: "SemiBold" },
+  { value: 700, label: "Bold" },
+  { value: 800, label: "ExtraBold" },
+  { value: 900, label: "Black" },
+] as const;
 
 export const STUDIO_OPTIONS = [
   { id: "classic", label: "Coupe classique", extra: 0 },
@@ -37,6 +51,7 @@ export type StudioLayer = {
   fontId: StudioFontId;
   customFontId: string | null;
   fontSize: number;
+  fontWeight: number;
   bold: boolean;
   italic: boolean;
   align: TextAlign;
@@ -89,6 +104,7 @@ export type StudioState = {
   imageW: number;
   imageH: number;
   textSize: number;
+  fontWeight: number;
   textBold: boolean;
   textItalic: boolean;
   textAlign: TextAlign;
@@ -134,6 +150,7 @@ export const INITIAL_STUDIO: StudioState = {
   imageW: 1,
   imageH: 1,
   textSize: 42,
+  fontWeight: 500,
   textBold: true,
   textItalic: false,
   textAlign: "center",

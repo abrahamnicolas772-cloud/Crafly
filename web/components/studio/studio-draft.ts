@@ -1,6 +1,7 @@
 import { parseLayer, syncLegacyFields } from "@/components/studio/layers";
 import {
   INITIAL_STUDIO,
+  STUDIO_FONTS,
   type PrintSide,
   type StudioFontId,
   type StudioOptionId,
@@ -35,7 +36,7 @@ export function parseStudioDraft(raw: unknown): StudioDraft | null {
   const textAlign: TextAlign =
     raw.textAlign === "left" || raw.textAlign === "right" || raw.textAlign === "center" ? raw.textAlign : "center";
   const printSide: PrintSide = raw.printSide === "back" || raw.printSide === "sleeve" ? raw.printSide : "front";
-  const fontId: StudioFontId = raw.fontId === "serif" || raw.fontId === "sans" || raw.fontId === "script" ? raw.fontId : "script";
+  const fontId: StudioFontId = STUDIO_FONTS.some((font) => font.id === raw.fontId) ? raw.fontId as StudioFontId : "script";
   const optionId: StudioOptionId =
     raw.optionId === "oversize" || raw.optionId === "fitted" || raw.optionId === "classic" ? raw.optionId : "classic";
   const selectedIds = Array.isArray(raw.selectedIds)
@@ -67,6 +68,7 @@ export function parseStudioDraft(raw: unknown): StudioDraft | null {
     extraPrint: Boolean(raw.extraPrint),
     color: typeof raw.color === "string" ? raw.color : INITIAL_STUDIO.color,
     fontId,
+    fontWeight: Math.min(900, Math.max(100, num(raw.fontWeight, INITIAL_STUDIO.fontWeight))),
     customFontId: typeof raw.customFontId === "string" ? raw.customFontId : null,
     textX: num(raw.textX, INITIAL_STUDIO.textX),
     textY: num(raw.textY, INITIAL_STUDIO.textY),

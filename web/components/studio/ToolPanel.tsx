@@ -4,7 +4,7 @@ import { ingestImageFile } from "@/components/studio/image-edit";
 import type { StudioPatch } from "@/components/studio/history";
 import { addClipartLayer, patchLayers, upsertImage, upsertText } from "@/components/studio/layers";
 import { allowedFonts, fieldOf, filterText, textMax, type StudioConfig } from "@/components/studio/studio-config";
-import { STUDIO_FONTS, STUDIO_OPTIONS, type PrintSide, type StudioFontId, type StudioState } from "@/components/studio/types";
+import { STUDIO_FONTS, STUDIO_FONT_WEIGHTS, STUDIO_OPTIONS, type PrintSide, type StudioFontId, type StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { cn } from "@/lib/cn";
 import type { OptionFieldConfig } from "@/lib/settings-schema";
@@ -226,9 +226,9 @@ export function ToolPanel({ state, onChange, config }: Props) {
   const contentFields = allFields.filter(({ field }) => field.type === "image" && (matches(describeField(field)) || matches(t.studio.basicTools)));
   const typographyFields = allFields.filter(({ field }) => (field.type === "text" || field.type === "color") && (matches(describeField(field)) || matches(t.studio.typographyTools)));
   const structureFields = allFields.filter(({ field }) => (field.type === "dropdown" || field.type === "checkbox") && (matches(describeField(field)) || matches(t.studio.structureTools)));
-  const mediaQueryMatch = !query || matches(t.studio.mediaTools) || matches(t.studio.font) || matches(t.studio.cliparts) || config.settings.cliparts.some((art) => matches(art.name)) || STUDIO_FONTS.some((font) => matches(font.label) && fonts.includes(font.id)) || config.settings.customFonts.some((font) => matches(font.name));
+  const mediaQueryMatch = !query || matches(t.studio.mediaTools) || matches(t.studio.cliparts) || config.settings.cliparts.some((art) => matches(art.name));
   const showBasic = contentFields.length > 0;
-  const showTypography = typographyFields.length > 0;
+  const showTypography = typographyFields.length > 0 || (hasText && (!query || matches(t.studio.typographyTools) || matches(t.studio.font) || STUDIO_FONTS.some((font) => fonts.includes(font.id) && matches(font.label)) || config.settings.customFonts.some((font) => matches(font.name))));
   const optionMatches = !dropdownField && STUDIO_OPTIONS.some((option) => matches(option.label));
   const showPrintZones = !query || matches(t.studio.structureTools) || matches(t.studio.zone) || matches(t.studio.front) || matches(t.studio.back) || matches(t.studio.sleeve);
   const showStructure = !query || matches(t.studio.structureTools) || structureFields.length > 0 || matches(t.studio.zone) || matches(t.studio.cut) || optionMatches;
@@ -269,6 +269,40 @@ export function ToolPanel({ state, onChange, config }: Props) {
       {showTypography ? (
         <ToolSection title={t.studio.typographyTools} icon={Type} open={Boolean(query)}>
           {typographyFields.map(({ field, index }) => renderField(field, index))}
+          {hasText ? <div className="border-t border-white/[0.06] pt-3">
+            <p className="mb-2 text-xs font-medium text-white/55">{t.studio.font}</p>
+            <div className="grid gap-1.5">
+              {STUDIO_FONTS.filter((font) => fonts.includes(font.id) && (matches(font.label) || matches(t.studio.font) || matches(t.studio.typographyTools) || !query)).map((font) => (
+                <button key={font.id} type="button" onClick={() => onChange((current) => {
+                  const textId = current.layers.find((layer) => layer.kind === "text")?.id;
+                  const fontWeight = font.id === "montserrat" ? current.fontWeight : 400;
+                  const next = { ...current, fontId: font.id as StudioFontId, customFontId: null, fontWeight, bold: false };
+                  return textId ? patchLayers(next, [textId], { fontId: font.id, customFontId: null, fontWeight, bold: false }) : next;
+                })} className={cn("flex items-center justify-between rounded-xl border px-3 py-2", !state.customFontId && state.fontId === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-white/10 bg-white/[0.025] hover:bg-white/[0.05]")}>
+                  <span className="text-sm text-white/65">{font.label}</span><span className="text-base" style={{ fontFamily: font.family, fontWeight: state.fontWeight }}>{font.preview}</span>
+                </button>
+              ))}
+              {config.settings.customFonts.filter((font) => matches(font.name) || matches(t.studio.font) || matches(t.studio.typographyTools) || !query).map((font) => (
+                <button key={font.id} type="button" onClick={() => onChange((current) => {
+                  const textId = current.layers.find((layer) => layer.kind === "text")?.id;
+                  const next = { ...current, customFontId: font.id };
+                  return textId ? patchLayers(next, [textId], { customFontId: font.id }) : next;
+                })} className={cn("rounded-xl border px-3 py-2 text-left text-sm", state.customFontId === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-white/10 bg-white/[0.025]")}>{font.name}</button>
+              ))}
+            </div>
+            {state.fontId === "montserrat" && !state.customFontId ? <label className="mt-3 block text-xs text-white/55">
+              <span className="flex items-center justify-between"><span>{t.studio.fontWeight}</span><span className="tabular-nums text-white/75">{state.fontWeight}</span></span>
+              <input type="range" min={100} max={900} step={100} value={state.fontWeight} onChange={(event) => {
+                const fontWeight = Number(event.target.value);
+                onChange((current) => {
+                  const textId = current.layers.find((layer) => layer.kind === "text")?.id;
+                  const next = { ...current, fontWeight, bold: false };
+                  return textId ? patchLayers(next, [textId], { fontWeight, bold: false }) : next;
+                });
+              }} className="mt-2 w-full accent-[#22c55e]" />
+              <span className="flex justify-between text-[10px] text-white/35"><span>{STUDIO_FONT_WEIGHTS[0].label}</span><span>{STUDIO_FONT_WEIGHTS[4].label}</span><span>{STUDIO_FONT_WEIGHTS[8].label}</span></span>
+            </label> : null}
+          </div> : null}
         </ToolSection>
       ) : null}
 
@@ -324,7 +358,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
         </fieldset> : null}
       </ToolSection> : null}
 
-      {mediaQueryMatch && (config.settings.cliparts.length || hasText) ? (
+      {mediaQueryMatch && config.settings.cliparts.length ? (
         <ToolSection title={t.studio.mediaTools} icon={Shapes} open={Boolean(query)}>
           {config.settings.cliparts.length ? <div>
             <p className="mb-2 text-xs font-medium text-white/50">{t.studio.cliparts}</p>
@@ -341,30 +375,9 @@ export function ToolPanel({ state, onChange, config }: Props) {
             ))}
             </div>
           </div> : null}
-          {hasText ? <div>
-            <p className="mb-2 text-xs font-medium text-white/50">{t.studio.font}</p>
-            <div className="grid gap-2">
-            {STUDIO_FONTS.filter((font) => fonts.includes(font.id) && (matches(font.label) || matches(t.studio.font) || matches(t.studio.mediaTools) || !query)).map((font) => (
-              <button key={font.id} type="button" onClick={() => onChange((current) => {
-                const textId = current.layers.find((layer) => layer.kind === "text")?.id;
-                const next = { ...current, fontId: font.id as StudioFontId, customFontId: null };
-                return textId ? patchLayers(next, [textId], { fontId: font.id, customFontId: null }) : next;
-              })} className={cn("flex items-center justify-between rounded-xl border px-3 py-2.5", !state.customFontId && state.fontId === font.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]")}>
-                <span className="text-sm text-white/65">{font.label}</span><span className="text-lg" style={{ fontFamily: font.family }}>{font.preview}</span>
-              </button>
-            ))}
-            {config.settings.customFonts.filter((font) => matches(font.name) || matches(t.studio.font) || matches(t.studio.mediaTools) || !query).map((font) => (
-              <button key={font.id} type="button" onClick={() => onChange((current) => {
-                const textId = current.layers.find((layer) => layer.kind === "text")?.id;
-                const next = { ...current, customFontId: font.id };
-                return textId ? patchLayers(next, [textId], { customFontId: font.id }) : next;
-              })} className={cn("rounded-xl border px-3 py-2.5 text-left text-sm", state.customFontId === font.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10 bg-white/[0.03]")}>{font.name}</button>
-            ))}
-            </div>
-          </div> : null}
         </ToolSection>
       ) : null}
-      {query && !showBasic && !showTypography && !showStructure && !(mediaQueryMatch && (config.settings.cliparts.length || hasText)) ? <p className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-4 text-center text-xs text-white/45">{t.studio.noToolsFound}</p> : null}
+      {query && !showBasic && !showTypography && !showStructure && !(mediaQueryMatch && config.settings.cliparts.length) ? <p className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-4 text-center text-xs text-white/45">{t.studio.noToolsFound}</p> : null}
     </section>
   );
 }

@@ -14,7 +14,7 @@ import {
   ungroupSelected,
 } from "@/components/studio/layers";
 import { fieldOf, type StudioConfig } from "@/components/studio/studio-config";
-import { STUDIO_FONTS, type StudioState, type TextAlign } from "@/components/studio/types";
+import { STUDIO_FONTS, STUDIO_FONT_WEIGHTS, type StudioState, type TextAlign } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { cn } from "@/lib/cn";
 import { AlignCenter, AlignLeft, AlignRight, Copy, Trash2 } from "lucide-react";
@@ -319,14 +319,32 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
                 key={font.id}
                 type="button"
                 disabled={locked}
-                onClick={() => onChange((current) => patchLayers(current, [layer.id], { fontId: font.id, customFontId: null }))}
+                onClick={() => onChange((current) => patchLayers(current, [layer.id], { fontId: font.id, customFontId: null, fontWeight: font.id === "montserrat" ? current.fontWeight : 400, bold: false }))}
                 className={cn("rounded-xl border px-3 py-2 text-left text-sm", layer.fontId === font.id && !layer.customFontId ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10")}
+                style={{ fontFamily: font.family, fontWeight: layer.fontWeight }}
               >
-                {font.label}
+                {font.label}<span className="ml-2 text-xs text-white/40">{font.preview}</span>
               </button>
             ))}
           </div>
         </fieldset>
+        {layer.fontId === "montserrat" && !layer.customFontId ? (
+          <label className="block text-sm">
+            <span className="flex items-center justify-between"><span>{t.studio.fontWeight}</span><span className="text-xs tabular-nums text-white/50">{STUDIO_FONT_WEIGHTS.find((weight) => weight.value === layer.fontWeight)?.label ?? layer.fontWeight}</span></span>
+            <input
+              type="range"
+              min={100}
+              max={900}
+              step={100}
+              value={layer.fontWeight}
+              disabled={locked}
+              onPointerDown={onBeginHistory}
+              onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { fontWeight: Number(event.target.value), bold: false }), false)}
+              className="mt-2 w-full accent-[#22c55e]"
+            />
+            <span className="flex justify-between text-[10px] text-white/35"><span>{STUDIO_FONT_WEIGHTS[0].label}</span><span>{STUDIO_FONT_WEIGHTS[4].label}</span><span>{STUDIO_FONT_WEIGHTS[8].label}</span></span>
+          </label>
+        ) : null}
         <label className="block text-sm">
           {t.studio.fontSize}
           <input

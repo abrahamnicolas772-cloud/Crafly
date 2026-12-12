@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppCopy } from "@/components/landing/LandingLocale";
+import { STUDIO_FONTS } from "@/components/studio/types";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { OPTION_FIELD_TYPES, OPTION_SETS, PRODUCT_MOCKUPS, type OptionFieldType, type OptionSet } from "@/lib/mock-merchant";
 import { cn } from "@/lib/cn";
@@ -498,7 +499,7 @@ function FieldRules({ field, onChange }: { field: OptionFieldConfig; onChange: (
                         onChange({ ...field, fonts: fonts.length ? fonts : current });
                       }}
                     />
-                    {font}
+                    {STUDIO_FONTS.find((item) => item.id === font)?.label ?? font}
                   </label>
                 );
               })}

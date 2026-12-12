@@ -2,6 +2,7 @@ import { LandingLocaleProvider } from "@/components/landing/LandingLocale";
 import { DEFAULT_LANDING_LOCALE, LANDING_LOCALE_KEY, parseLandingLocale } from "@/lib/locale";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { montserrat, montserratAlternates, montserratSubrayada } from "@/app/studio-fonts";
 import { cookies } from "next/headers";
 import "./globals.css";
 
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const locale = parseLandingLocale(cookies().get(LANDING_LOCALE_KEY)?.value) ?? DEFAULT_LANDING_LOCALE;
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className={`${geist.variable} antialiased`}>
+      <body className={`${geist.variable} ${montserrat.variable} ${montserratAlternates.variable} ${montserratSubrayada.variable} antialiased`}>
         <LandingLocaleProvider>{children}</LandingLocaleProvider>
       </body>
     </html>

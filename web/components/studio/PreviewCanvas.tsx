@@ -181,7 +181,11 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           ctx.fillStyle = layer.color;
           ctx.textAlign = layer.align;
           ctx.textBaseline = "middle";
-          ctx.font = `${layer.italic ? "italic " : ""}${layer.bold ? "700" : "400"} ${px}px ${fontFamily(layer.fontId, custom?.name ?? null)}`;
+          const configuredFamily = fontFamily(layer.fontId, custom?.name ?? null);
+          const familyVariable = /^var\((--[\w-]+)/.exec(configuredFamily)?.[1];
+          const canvasFamily = familyVariable ? getComputedStyle(document.body).getPropertyValue(familyVariable).trim() : configuredFamily;
+          const weight = layer.bold ? Math.max(layer.fontWeight, 700) : layer.fontWeight;
+          ctx.font = `${layer.italic ? "italic " : ""}${weight} ${px}px ${canvasFamily || "sans-serif"}`;
           ctx.shadowColor = "rgba(0,0,0,0.45)";
           ctx.shadowBlur = 10;
           if (cfg.optionSet.curvedText) {

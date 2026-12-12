@@ -2,7 +2,7 @@
 
 import { containsForbidden, fieldOf, productionFileName, studioTotalFor, type StudioConfig } from "@/components/studio/studio-config";
 import { serializeStudioDraft, writeStudioDraft } from "@/components/studio/studio-draft";
-import { STUDIO_FONTS, STUDIO_OPTIONS, type StudioState } from "@/components/studio/types";
+import { STUDIO_FONTS, STUDIO_FONT_WEIGHTS, STUDIO_OPTIONS, type StudioState } from "@/components/studio/types";
 import { addCartLine } from "@/lib/studio-cart";
 import { saveStudioDraftAction } from "@/lib/studio-draft-actions";
 import { useAppCopy } from "@/components/landing/LandingLocale";
@@ -20,6 +20,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   const total = studioTotalFor(state, config);
   const option = STUDIO_OPTIONS.find((item) => item.id === state.optionId);
   const font = STUDIO_FONTS.find((item) => item.id === state.fontId);
+  const fontWeightLabel = STUDIO_FONT_WEIGHTS.find((item) => item.value === state.fontWeight)?.label;
   const dropdown = fieldOf(config, "dropdown");
   const choice = dropdown?.choices?.[state.choiceIndex];
   const currency = config.settings.currency === "EUR" ? "€" : config.settings.currency === "CAD" ? "CA$" : "$";
@@ -52,7 +53,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         photo: config.optionSet.mockupSrc,
         overlay: captureSnapshot() || state.imageSrc,
         text: state.text,
-        font: font?.label ?? "",
+        font: [font?.label, state.fontId.startsWith("montserrat") ? fontWeightLabel : null].filter(Boolean).join(" · "),
         finish: [optionLabel, side].filter(Boolean).join(" · "),
         giftWrap: false,
         total,
@@ -118,7 +119,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         {fieldOf(config, "text") ? (
           <div className="flex justify-between gap-3">
             <dt className="text-white/50">{t.studio.font}</dt>
-            <dd>{font?.label}</dd>
+            <dd>{[font?.label, state.fontId.startsWith("montserrat") ? fontWeightLabel : null].filter(Boolean).join(" · ")}</dd>
           </div>
         ) : null}
         <div className="flex justify-between gap-3">
