@@ -25,7 +25,7 @@ export function TextToolbar({ layer, locked, onChange }: Props) {
         aria-label="Edit text"
         value={layer.text}
         disabled={locked}
-        onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { text: event.target.value }))}
+        onChange={(event) => onChange((current) => event.target.value.trim() ? patchLayers(current, [layer.id], { text: event.target.value }) : removeLayers(current, [layer.id]))}
         className="h-9 min-w-28 flex-1 rounded-xl border border-white/10 bg-white/[0.045] px-3 text-sm text-white outline-none transition placeholder:text-white/30 focus:border-[#22c55e]/50 disabled:opacity-50 sm:max-w-52"
       />
       <select

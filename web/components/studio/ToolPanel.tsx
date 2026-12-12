@@ -130,25 +130,31 @@ export function ToolPanel({ state, onChange, config }: Props) {
 
     if (field.type === "text") {
       return (
-        <label key={`text-${index}`} className="block text-sm">
-          {t.studio.text}
-          {field.required ? <span className="ml-1 text-white/40">({t.studio.requiredMark})</span> : null}
-          {extraLabel(field.extraCost)}
-          <input
-            value={state.text}
-            maxLength={maxChars}
-            required={field.required}
-            onChange={(event) =>
-              onChange((current) =>
-                upsertText(current, filterText(event.target.value, config.optionSet.charWhitelist).slice(0, maxChars)),
-              )
-            }
-            className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm outline-none focus:border-[#22c55e]/50"
-          />
-          <span className="mt-1 block text-right text-xs text-white/40">
+        <div key={`text-${index}`} className="block text-sm">
+          <label htmlFor={`studio-text-${index}`}>
+            {t.studio.text}
+            {field.required ? <span className="ml-1 text-white/40">({t.studio.requiredMark})</span> : null}
+            {extraLabel(field.extraCost)}
+          </label>
+          <div className="mt-1.5 flex h-10 items-center rounded-xl border border-white/10 bg-white/[0.04] pr-1.5 transition focus-within:border-[#22c55e]/50">
+            <input
+              id={`studio-text-${index}`}
+              value={state.text}
+              maxLength={maxChars}
+              required={field.required}
+              onChange={(event) =>
+                onChange((current) =>
+                  upsertText(current, filterText(event.target.value, config.optionSet.charWhitelist).slice(0, maxChars)),
+                )
+              }
+              className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none"
+            />
+            {state.text ? <button type="button" aria-label="Clear text" title="Clear text" onClick={() => onChange((current) => upsertText(current, ""))} className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white/40 transition hover:bg-white/[0.08] hover:text-white"><X size={14} /></button> : null}
+          </div>
+          <span className="mt-1 block text-right text-[10px] text-white/40">
             {state.text.length}/{maxChars}
           </span>
-        </label>
+        </div>
       );
     }
 
@@ -285,7 +291,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
           {typographyFields.map(({ field, index }) => renderField(field, index))}
           {hasText ? <div className="border-t border-white/[0.06] pt-3">
             <p className="mb-2 text-xs font-medium text-white/55">{t.studio.font}</p>
-            <div className="grid gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5">
               {STUDIO_FONTS.filter((font) => fonts.includes(font.id) && (matches(font.label) || matches(t.studio.font) || matches(t.studio.typographyTools) || !query)).map((font) => (
                 <button key={font.id} type="button" onClick={() => onChange((current) => {
                   const textId = current.layers.find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
@@ -294,8 +300,8 @@ export function ToolPanel({ state, onChange, config }: Props) {
                   const fontWeight = font.id === "montserrat" ? selectedText?.fontWeight ?? current.fontWeight : 400;
                   const next = { ...current, fontId: font.id as StudioFontId, customFontId: null, fontWeight, textBold: false };
                   return textId ? patchLayers(next, [textId], { fontId: font.id, customFontId: null, fontWeight, bold: false }) : next;
-                })} className={cn("flex items-center justify-between rounded-xl border px-3 py-2", !(activeText?.customFontId ?? state.customFontId) && (activeText?.fontId ?? state.fontId) === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-white/10 bg-white/[0.025] hover:bg-white/[0.05]")}>
-                  <span className="text-sm text-white/65">{font.label}</span><span className="text-base" style={{ fontFamily: font.family, fontWeight: activeText?.fontWeight ?? state.fontWeight }}>{font.preview}</span>
+                })} className={cn("flex min-h-14 flex-col items-start justify-center gap-0.5 rounded-xl border px-2.5 py-1.5", !(activeText?.customFontId ?? state.customFontId) && (activeText?.fontId ?? state.fontId) === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-white/10 bg-white/[0.025] hover:bg-white/[0.05]")}>
+                  <span className="text-[10px] text-white/45">{font.label}</span><span className="max-w-full truncate text-[13px] leading-tight text-white/80" style={{ fontFamily: font.family, fontWeight: activeText?.fontWeight ?? state.fontWeight }}>{font.preview}</span>
                 </button>
               ))}
               {config.settings.customFonts.filter((font) => matches(font.name) || matches(t.studio.font) || matches(t.studio.typographyTools) || !query).map((font) => (
@@ -304,7 +310,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
                     ?? current.layers.find((layer) => layer.kind === "text")?.id;
                   const next = { ...current, customFontId: font.id };
                   return textId ? patchLayers(next, [textId], { customFontId: font.id }) : next;
-                })} className={cn("rounded-xl border px-3 py-2 text-left text-sm", (activeText?.customFontId ?? state.customFontId) === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-white/10 bg-white/[0.025]")}>{font.name}</button>
+                })} className={cn("min-h-14 rounded-xl border px-2.5 py-2 text-left text-xs", (activeText?.customFontId ?? state.customFontId) === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-white/10 bg-white/[0.025]")}>{font.name}</button>
               ))}
             </div>
             {(activeText?.fontId ?? state.fontId) === "montserrat" && !(activeText?.customFontId ?? state.customFontId) ? <label className="mt-3 block text-xs text-white/55">

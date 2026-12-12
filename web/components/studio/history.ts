@@ -10,55 +10,56 @@ export type StudioPatch = (fn: (current: StudioState) => StudioState, record?: b
 
 export function useStudioEditor(initial: StudioState = INITIAL_STUDIO) {
   const [state, setState] = useState<StudioState>(initial);
+  const stateRef = useRef(state);
   const past = useRef<StudioState[]>([]);
   const future = useRef<StudioState[]>([]);
   const [, bump] = useState(0);
 
   const update = useCallback((fn: (current: StudioState) => StudioState, record = true) => {
-    setState((current) => {
-      const next = syncLegacyFields(fn(current));
-      if (next === current) return current;
-      if (record) {
-        past.current = [...past.current.slice(-LIMIT), current];
-        future.current = [];
-        bump((value) => value + 1);
-      }
-      return next;
-    });
+    const current = stateRef.current;
+    const next = syncLegacyFields(fn(current));
+    if (next === current) return;
+    if (record) {
+      past.current = [...past.current.slice(-LIMIT), current];
+      future.current = [];
+    }
+    stateRef.current = next;
+    setState(next);
+    if (record) bump((value) => value + 1);
   }, []);
 
   const undo = useCallback(() => {
     const prev = past.current.pop();
     if (!prev) return;
-    setState((current) => {
-      future.current = [...future.current, current];
-      bump((value) => value + 1);
-      return prev;
-    });
+    future.current = [...future.current, stateRef.current];
+    stateRef.current = prev;
+    setState(prev);
+    bump((value) => value + 1);
   }, []);
 
   const redo = useCallback(() => {
     const next = future.current.pop();
     if (!next) return;
-    setState((current) => {
-      past.current = [...past.current, current];
-      bump((value) => value + 1);
-      return next;
-    });
+    past.current = [...past.current, stateRef.current];
+    stateRef.current = next;
+    setState(next);
+    bump((value) => value + 1);
   }, []);
 
   const replace = useCallback((next: StudioState) => {
-    setState(syncLegacyFields(next));
+    const normalized = syncLegacyFields(next);
+    stateRef.current = normalized;
+    setState(normalized);
     past.current = [];
     future.current = [];
     bump((value) => value + 1);
   }, []);
 
   const begin = useCallback(() => {
-    past.current = [...past.current.slice(-LIMIT), state];
+    past.current = [...past.current.slice(-LIMIT), stateRef.current];
     future.current = [];
     bump((value) => value + 1);
-  }, [state]);
+  }, []);
 
   return {
     state,
