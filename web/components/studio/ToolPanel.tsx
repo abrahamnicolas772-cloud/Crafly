@@ -267,7 +267,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
   const showStructure = !query || matches(t.studio.structureTools) || structureFields.length > 0 || matches(t.studio.zone) || matches(t.studio.cut) || optionMatches;
 
   return (
-    <section className="flex flex-col gap-2 rounded-2xl border border-white/[0.07] bg-[#0e1310] p-2.5 shadow-[0_16px_40px_rgba(0,0,0,.14)]">
+    <section className="flex flex-col gap-2">
       <div className="px-1 pb-1">
         <div className="flex items-center justify-between">
           <div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#4ade80]">{t.studio.tools}</p><h2 className="mt-1 text-sm font-semibold">{t.studio.customize}</h2></div>

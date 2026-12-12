@@ -328,24 +328,24 @@ export function StudioWorkspace() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="mb-3 flex shrink-0 items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-[#0d110e]/90 px-3 py-2 shadow-[0_14px_42px_rgba(0,0,0,.18)] backdrop-blur-xl sm:px-4">
+      <header className="mb-2 flex min-h-14 shrink-0 items-center justify-between gap-2 border-b border-white/[0.08] px-0.5 pb-2 sm:mb-3 sm:min-h-[60px] sm:px-1">
         <div className="inline-flex min-w-0 items-center gap-3 text-sm text-white/70">
-          <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.03] transition hover:border-[#22c55e]/35 hover:bg-[#22c55e]/10 hover:text-[#86efac]">
+          <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/[0.09] bg-white/[0.025] transition hover:border-[#22c55e]/35 hover:bg-[#22c55e]/10 hover:text-[#86efac]">
             <House size={16} />
           </Link>
-          <div className="hidden min-w-0 sm:block"><p className="text-xs font-semibold tracking-tight text-white">CustomifyPro Studio</p><p className="max-w-32 truncate text-[10px] text-white/40">{config.settings.shopName}</p></div>
-          <span className="hidden h-6 w-px bg-white/10 sm:block" />
-          <button type="button" onClick={() => setProductPickerOpen(true)} aria-label={t.studio.productPickerTitle} className="group inline-flex h-10 min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 text-left transition hover:border-[#22c55e]/35 hover:bg-[#22c55e]/[0.06] sm:gap-3 sm:px-3">
-            <span className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg border border-white/[0.08] bg-[#202723]">
+          <div className="hidden min-w-0 sm:block"><p className="text-[13px] font-semibold tracking-tight text-white">CustomifyPro <span className="font-normal text-white/45">Studio</span></p><p className="max-w-36 truncate text-[10px] text-white/40">{config.settings.shopName}</p></div>
+          <span className="hidden h-7 w-px bg-white/10 sm:block" />
+          <button type="button" onClick={() => setProductPickerOpen(true)} aria-label={t.studio.productPickerTitle} className="group inline-flex h-10 min-w-0 items-center gap-2 rounded-xl border border-white/[0.09] bg-white/[0.035] px-2.5 text-left transition hover:border-[#22c55e]/35 hover:bg-[#22c55e]/[0.06] sm:gap-3 sm:px-3">
+            <span className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg border border-white/[0.08] bg-[#171d19]">
               {/* eslint-disable-next-line @next/next/no-img-element */}<img src={config.optionSet.mockupSrc} alt="" className="h-full w-full object-contain" />
             </span>
             <span className="min-w-0"><span className="block max-w-[min(42vw,220px)] truncate text-xs font-semibold text-white sm:text-sm">{config.optionSet.name}</span><span className="hidden text-[10px] text-white/40 sm:block">{t.studio.product}</span></span>
             <ChevronDown size={14} className="shrink-0 text-white/40 transition group-hover:text-[#86efac]" />
           </button>
         </div>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <div className="hidden sm:block"><LanguageToggle /></div>
-          <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-white/75 transition hover:border-[#22c55e]/30 hover:bg-[#22c55e]/[0.07] hover:text-white" aria-label={t.studio.cartTitle}>
+          <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex h-9 items-center gap-2 rounded-xl border border-[#4ade80]/25 bg-[#22c55e]/[0.09] px-3 text-xs font-semibold text-[#b5f4ca] transition hover:border-[#22c55e]/50 hover:bg-[#22c55e]/15 hover:text-white" aria-label={t.studio.cartTitle}>
             <ShoppingBag size={15} /><span className="hidden sm:inline">{t.studio.cartTitle}</span><span className="grid min-w-[20px] h-5 place-items-center rounded-full bg-[#22c55e]/15 px-1 text-[10px] font-semibold text-[#86efac]">{cartCount(cartLines)}</span>
           </button>
           <div className="sm:hidden"><LanguageToggle /></div>
@@ -362,26 +362,16 @@ export function StudioWorkspace() {
 
       <StudioProductPicker open={productPickerOpen} products={products} selectedId={config.optionSet.id} onClose={closeProductPicker} onSelect={(id) => router.push(`/studio?set=${encodeURIComponent(id)}`)} />
 
-      <div className="min-h-0 flex-1 sm:grid sm:grid-rows-[minmax(0,1fr)] sm:grid-cols-[minmax(190px,220px)_minmax(0,1fr)] sm:items-stretch sm:gap-3 xl:grid-cols-[48px_minmax(210px,235px)_minmax(0,1fr)_minmax(300px,340px)]">
-        <nav aria-label={t.studio.tools} className="hidden min-h-0 flex-col items-center gap-2 rounded-2xl border border-white/[0.08] bg-[#0b0e0c]/75 p-2 xl:flex">
-          <button type="button" onClick={() => setLeftTab("design")} aria-label={t.studio.customize} aria-pressed={leftTab === "design"} title={t.studio.customize} className={cn("grid h-10 w-10 place-items-center rounded-xl border transition", leftTab === "design" ? "border-[#4ade80]/30 bg-[#22c55e]/15 text-[#86efac]" : "border-transparent text-white/45 hover:bg-white/[0.05] hover:text-white")}>
-            <SlidersHorizontal size={17} />
-          </button>
-          <button type="button" onClick={() => setLeftTab("layers")} aria-label={t.studio.layers} aria-pressed={leftTab === "layers"} title={t.studio.layers} className={cn("grid h-10 w-10 place-items-center rounded-xl border transition", leftTab === "layers" ? "border-[#4ade80]/30 bg-[#22c55e]/15 text-[#86efac]" : "border-transparent text-white/45 hover:bg-white/[0.05] hover:text-white")}>
-            <Layers3 size={17} />
-          </button>
-          <span className="my-1 h-px w-6 bg-white/10" />
-          <span className="mt-auto mb-1 h-1.5 w-1.5 rounded-full bg-[#4ade80]/80 shadow-[0_0_12px_rgba(74,222,128,.5)]" />
-        </nav>
-        <div className="studio-scroll studio-scroll-visible hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto sm:flex">
-          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-white/[0.07] bg-[#0a0d0b] p-1.5 xl:hidden">
+      <div className="min-h-0 flex-1 sm:grid sm:grid-rows-[minmax(0,1fr)] sm:grid-cols-[minmax(210px,235px)_minmax(0,1fr)] sm:items-stretch sm:gap-2.5 xl:grid-cols-[minmax(238px,260px)_minmax(0,1fr)_minmax(285px,310px)] xl:gap-3">
+        <div className="studio-scroll studio-scroll-visible hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-white/[0.075] bg-[#0b0f0c]/80 sm:flex">
+          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-white/[0.07] bg-[#0a0e0b]/95 p-1.5 backdrop-blur">
             {([["design", SlidersHorizontal, t.studio.customize], ["layers", Layers3, t.studio.layers]] as const).map(([id, Icon, label]) => (
               <button key={id} type="button" onClick={() => setLeftTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", leftTab === id ? "bg-white/[0.07] text-white" : "text-white/45 hover:bg-white/[0.04] hover:text-white/80")}><Icon size={14} />{label}</button>
             ))}
           </div>
-          <div className="pt-2.5">{leftTab === "design" ? renderTools() : <LayersPanel state={editor.state} onChange={editor.update} lockAll={config.optionSet.lockLayers} />}</div>
+          <div className="min-h-0 px-2 pb-2 pt-1.5">{leftTab === "design" ? renderTools() : <LayersPanel state={editor.state} onChange={editor.update} lockAll={config.optionSet.lockLayers} />}</div>
         </div>
-        <div className="min-h-0 min-w-0 space-y-2 pb-14 sm:pb-0 xl:flex xl:flex-col xl:overflow-hidden">
+        <div className="min-h-0 min-w-0 space-y-2 rounded-2xl border border-white/[0.06] bg-[#090d0a]/55 p-2.5 pb-14 sm:p-3 sm:pb-3 xl:flex xl:flex-col xl:overflow-hidden xl:p-3.5">
           <input
             ref={replaceRef}
             type="file"
@@ -425,8 +415,8 @@ export function StudioWorkspace() {
             snapshotRef={snapshotRef}
           />
         </div>
-        <div className="studio-scroll hidden min-h-0 flex-col overflow-y-auto rounded-2xl border border-white/[0.08] bg-[#0b0e0c]/75 p-2 xl:flex">
-          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 rounded-xl border border-white/[0.07] bg-[#0a0d0b] p-1">
+        <div className="studio-scroll hidden min-h-0 flex-col overflow-y-auto rounded-2xl border border-white/[0.075] bg-[#0b0f0c]/80 p-2 xl:flex">
+          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-white/[0.07] bg-[#0b0f0c]/95 p-1 backdrop-blur">
             {([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => (
               <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-white/[0.07] text-white" : "text-white/45 hover:bg-white/[0.04] hover:text-white/80")}><Icon size={14} />{label}</button>
             ))}

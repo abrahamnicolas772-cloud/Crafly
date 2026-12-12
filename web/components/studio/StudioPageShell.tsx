@@ -11,17 +11,17 @@ export function StudioFallback() {
 
 export function StudioPageShell({ children }: { children: ReactNode }) {
   return (
-    <main className="relative h-dvh overflow-hidden bg-[#080a09] text-white">
+    <main className="relative h-dvh overflow-hidden bg-[#070a08] text-white">
       <MaintenanceBanner />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 50% 40% at 20% 10%, rgba(34,197,94,0.16), transparent 55%), radial-gradient(ellipse 40% 35% at 85% 80%, rgba(34,197,94,0.1), transparent 50%)",
+            "radial-gradient(ellipse 48% 42% at 4% 0%, rgba(34,197,94,0.13), transparent 62%), radial-gradient(ellipse 36% 40% at 96% 100%, rgba(34,197,94,0.09), transparent 58%), linear-gradient(145deg, #080d0a 0%, #070a08 52%, #090e0b 100%)",
         }}
       />
-      <div className="relative mx-auto flex h-full w-full max-w-[1680px] flex-col px-3 py-2.5 sm:px-5 sm:py-3 xl:px-7">{children}</div>
+      <div className="relative mx-auto flex h-full w-full max-w-[1920px] flex-col px-3 py-2 sm:px-4 sm:py-2.5 2xl:px-6">{children}</div>
     </main>
   );
 }

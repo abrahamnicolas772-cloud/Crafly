@@ -59,13 +59,13 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
 
   function AlignRow() {
     return (
-      <div className="grid grid-cols-3 gap-1">
+      <div className="grid grid-cols-3 gap-1 rounded-xl border border-white/[0.08] bg-[#0b100d] p-1.5">
         {(["left", "centerX", "right", "top", "centerY", "bottom"] as const).map((mode) => (
           <button
             key={mode}
             type="button"
             disabled={locked}
-            className="rounded-lg border border-white/10 py-2 text-[10px] disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg border border-transparent bg-white/[0.025] py-2 text-[10px] text-white/65 transition hover:border-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
             onClick={() => onChange((current) => alignLayers(current, current.selectedIds, mode))}
           >
             {mode === "left"
@@ -87,7 +87,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
 
   if (selected.length > 1) {
     return (
-      <aside className="flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.16)] backdrop-blur-xl md:p-5">
+      <aside className="flex flex-col gap-4 px-1 py-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
           <h2 className="mt-1 text-lg font-semibold">{t.studio.multiSelect}</h2>
@@ -124,14 +124,14 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
   if (selected[0] && (selected[0].kind === "image" || selected[0].kind === "clipart" || selected[0].kind === "shape")) {
     const layer = selected[0];
     return (
-      <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.16)] backdrop-blur-xl md:p-5">
+      <aside className="flex flex-col gap-4 px-1 py-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
           <h2 className="mt-1 text-lg font-semibold">{layer.kind === "clipart" ? t.studio.cliparts : t.studio.image}</h2>
         </div>
         {locked ? <p className="text-xs text-white/50">{t.studio.lockedHint}</p> : null}
         {overflow ? <p className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">{t.studio.overflowWarn}</p> : null}
-        <label className="block text-sm">
+        <label className="block rounded-xl border border-white/[0.07] bg-white/[0.02] p-2.5 text-xs text-white/65">
           {t.studio.width}
           <input
             type="number"
@@ -146,10 +146,10 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
               const h = layer.keepAspect ? w * (layer.h / Math.max(0.05, layer.w)) : layer.h;
               onChange((current) => patchLayers(current, [layer.id], { w, h }), false);
             }}
-            className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm"
+            className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.08] bg-[#101611] px-2.5 text-xs text-white outline-none focus:border-[#22c55e]/40"
           />
         </label>
-        <label className="block text-sm">
+        <label className="block rounded-xl border border-white/[0.07] bg-white/[0.02] p-2.5 text-xs text-white/65">
           {t.studio.height}
           <input
             type="number"
@@ -164,11 +164,11 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
               const w = layer.keepAspect ? h * (layer.w / Math.max(0.05, layer.h)) : layer.w;
               onChange((current) => patchLayers(current, [layer.id], { w, h }), false);
             }}
-            className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm"
+            className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.08] bg-[#101611] px-2.5 text-xs text-white outline-none focus:border-[#22c55e]/40"
           />
         </label>
-        <fieldset>
-          <legend className="text-sm">{t.studio.position}</legend>
+        <fieldset className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-2.5">
+          <legend className="px-1 text-xs text-white/65">{t.studio.position}</legend>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <label className="block text-sm">
               X
@@ -179,7 +179,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
                 value={Number(layer.x.toFixed(2))}
                 onPointerDown={onBeginHistory}
                 onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { x: Number(event.target.value) }), false)}
-                className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm"
+                className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.08] bg-[#101611] px-2.5 text-xs text-white outline-none focus:border-[#22c55e]/40"
               />
             </label>
             <label className="block text-sm">
@@ -191,13 +191,13 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
                 value={Number(layer.y.toFixed(2))}
                 onPointerDown={onBeginHistory}
                 onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { y: Number(event.target.value) }), false)}
-                className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-sm"
+                className="mt-1.5 h-9 w-full rounded-lg border border-white/[0.08] bg-[#101611] px-2.5 text-xs text-white outline-none focus:border-[#22c55e]/40"
               />
             </label>
           </div>
         </fieldset>
         {layer.kind === "image" ? (
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5 text-xs text-white/65">
             <input
               type="checkbox"
               checked={layer.keepAspect}
@@ -208,7 +208,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
           </label>
         ) : null}
         {config.optionSet.rotateEnabled ? (
-          <label className="block text-sm">
+          <label className="block rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs text-white/65">
             {t.studio.rotation} {Math.round(layer.rotation)}°
             <input
               type="range"
@@ -305,22 +305,22 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
       { id: "right", icon: AlignRight, label: t.studio.alignRight },
     ];
     return (
-      <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.16)] backdrop-blur-xl md:p-5">
+      <aside className="flex flex-col gap-4 px-1 py-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
           <h2 className="mt-1 text-lg font-semibold">{t.studio.text}</h2>
         </div>
         {overflow ? <p className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">{t.studio.overflowWarn}</p> : null}
-        <fieldset>
-          <legend className="text-sm">{t.studio.font}</legend>
-          <div className="mt-2 grid gap-2">
+        <fieldset className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-2.5">
+          <legend className="px-1 text-xs text-white/65">{t.studio.font}</legend>
+          <div className="mt-1 grid grid-cols-2 gap-1.5">
             {STUDIO_FONTS.filter((font) => fonts.includes(font.id)).map((font) => (
               <button
                 key={font.id}
                 type="button"
                 disabled={locked}
                 onClick={() => onChange((current) => patchLayers(current, [layer.id], { fontId: font.id, customFontId: null, fontWeight: font.id === "montserrat" ? current.fontWeight : 400, bold: false }))}
-                className={cn("rounded-xl border px-3 py-2 text-left text-sm", layer.fontId === font.id && !layer.customFontId ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10")}
+                className={cn("min-w-0 truncate rounded-lg border px-2 py-2 text-left text-[11px] transition", layer.fontId === font.id && !layer.customFontId ? "border-[#22c55e]/45 bg-[#22c55e]/[0.09] text-[#b9f6cc]" : "border-white/[0.07] bg-black/15 text-white/70 hover:bg-white/[0.05]")}
                 style={{ fontFamily: font.family, fontWeight: layer.fontWeight }}
               >
                 {font.label}<span className="ml-2 text-xs text-white/40">{font.preview}</span>
@@ -329,7 +329,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
           </div>
         </fieldset>
         {layer.fontId === "montserrat" && !layer.customFontId ? (
-          <label className="block text-sm">
+          <label className="block rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs text-white/65">
             <span className="flex items-center justify-between"><span>{t.studio.fontWeight}</span><span className="text-xs tabular-nums text-white/50">{STUDIO_FONT_WEIGHTS.find((weight) => weight.value === layer.fontWeight)?.label ?? layer.fontWeight}</span></span>
             <input
               type="range"
@@ -345,7 +345,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
             <span className="flex justify-between text-[10px] text-white/35"><span>{STUDIO_FONT_WEIGHTS[0].label}</span><span>{STUDIO_FONT_WEIGHTS[4].label}</span><span>{STUDIO_FONT_WEIGHTS[8].label}</span></span>
           </label>
         ) : null}
-        <label className="block text-sm">
+        <label className="block rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs text-white/65">
           {t.studio.fontSize}
           <input
             type="range"
@@ -358,21 +358,21 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
             className="mt-2 w-full accent-[#22c55e]"
           />
         </label>
-        <label className="block text-sm">
+        <label className="block rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs text-white/65">
           {t.studio.color}
           <input
             type="color"
             disabled={locked}
             value={layer.color}
             onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { color: event.target.value }))}
-            className="mt-2 h-10 w-full cursor-pointer rounded-lg border border-white/10 bg-transparent"
+            className="mt-2 h-9 w-full cursor-pointer rounded-lg border border-white/[0.08] bg-[#101611] p-1"
           />
         </label>
-        <div className="flex gap-2">
+        <div className="flex gap-1 rounded-xl border border-white/[0.08] bg-[#0b100d] p-1.5">
           <button
             type="button"
             disabled={locked}
-            className={cn("h-10 flex-1 rounded-xl border text-sm font-bold", layer.bold ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10")}
+            className={cn("h-9 flex-1 rounded-lg border border-transparent text-sm font-bold transition", layer.bold ? "border-[#22c55e]/35 bg-[#22c55e]/15 text-[#a7f3c1]" : "text-white/65 hover:bg-white/[0.05]")}
             onClick={() => onChange((current) => patchLayers(current, [layer.id], { bold: !layer.bold }))}
           >
             B
@@ -380,13 +380,13 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
           <button
             type="button"
             disabled={locked}
-            className={cn("h-10 flex-1 rounded-xl border text-sm italic", layer.italic ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10")}
+            className={cn("h-9 flex-1 rounded-lg border border-transparent text-sm italic transition", layer.italic ? "border-[#22c55e]/35 bg-[#22c55e]/15 text-[#a7f3c1]" : "text-white/65 hover:bg-white/[0.05]")}
             onClick={() => onChange((current) => patchLayers(current, [layer.id], { italic: !layer.italic }))}
           >
             I
           </button>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-1 rounded-xl border border-white/[0.08] bg-[#0b100d] p-1.5">
           {aligns.map((item) => {
             const Icon = item.icon;
             return (
@@ -395,7 +395,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
                 type="button"
                 disabled={locked}
                 aria-label={item.label}
-                className={cn("grid h-10 flex-1 place-items-center rounded-xl border", layer.align === item.id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-white/10")}
+                className={cn("grid h-9 flex-1 place-items-center rounded-lg border border-transparent transition", layer.align === item.id ? "border-[#22c55e]/35 bg-[#22c55e]/15 text-[#a7f3c1]" : "text-white/60 hover:bg-white/[0.05]")}
                 onClick={() => onChange((current) => patchLayers(current, [layer.id], { align: item.id }))}
               >
                 <Icon className="h-4 w-4" />
@@ -403,7 +403,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
             );
           })}
         </div>
-        <label className="block text-sm">
+        <label className="block rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs text-white/65">
           {t.studio.rotation} {Math.round(layer.rotation)}°
           <input
             type="range"
@@ -422,17 +422,17 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
   }
 
   return (
-    <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.16)] backdrop-blur-xl md:p-5">
+    <aside className="flex flex-col gap-4 px-1 py-3">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
         <h2 className="mt-1 text-lg font-semibold">{config.optionSet.name}</h2>
       </div>
-      <dl className="space-y-3">
+      <dl className="space-y-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
         <Row label={t.studio.product} value={config.optionSet.name} />
         <Row label={t.studio.sku} value={sku} />
       </dl>
-      <p className="text-sm leading-relaxed text-white/55">{t.studio.instructions}</p>
-      <div>
+      <p className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs leading-relaxed text-white/55">{t.studio.instructions}</p>
+      <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
         <p className="text-xs uppercase tracking-wide text-white/40">{t.studio.zones}</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {zones.map((zone) => (
@@ -448,7 +448,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
           ))}
         </div>
       </div>
-      <p className={cn("rounded-xl border px-3 py-2 text-sm", complete ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100" : "border-white/10 text-white/60")}>
+      <p className={cn("rounded-xl border px-3 py-2.5 text-xs", complete ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-100" : "border-white/10 bg-white/[0.02] text-white/60")}>
         {complete ? t.studio.statusReady : t.studio.statusIncomplete}
       </p>
     </aside>

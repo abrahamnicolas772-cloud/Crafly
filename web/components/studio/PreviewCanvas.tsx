@@ -704,7 +704,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     return !containsRect(zone, layerWorldBox(zone, layer), 2);
   });
 
-  const toolBtn = "grid h-9 w-9 place-items-center rounded-lg border border-white/[0.08] bg-white/[0.025] text-white/65 transition hover:border-[#22c55e]/30 hover:bg-[#22c55e]/[0.06] hover:text-white disabled:opacity-30";
+  const toolBtn = "grid h-8 w-8 place-items-center rounded-lg border border-transparent text-white/60 transition hover:border-[#22c55e]/25 hover:bg-[#22c55e]/[0.08] hover:text-white disabled:opacity-30";
 
   return (
     <section className="flex min-w-0 flex-col gap-2 xl:min-h-0 xl:flex-1 xl:justify-center">
@@ -713,8 +713,8 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           <span className="h-2 w-2 rounded-full bg-[#4ade80] shadow-[0_0_12px_rgba(74,222,128,.55)]" />
           <p className="text-xs font-medium text-white/65">{mode === "customer" ? t.studio.customerPreview : t.studio.preview}</p>
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-1">
-          <div className="mr-1 inline-flex h-9 rounded-lg border border-white/[0.08] bg-black/20 p-0.5" role="group" aria-label={t.studio.previewMode}>
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          <div className="mr-0.5 inline-flex h-9 rounded-xl border border-white/[0.08] bg-[#0d1310] p-0.5" role="group" aria-label={t.studio.previewMode}>
             <button type="button" onClick={() => onModeChange("edit")} aria-pressed={mode === "edit"} className={`inline-flex items-center gap-1.5 rounded-md px-2 text-[11px] transition ${mode === "edit" ? "bg-white/[0.1] text-white" : "text-white/45 hover:text-white/75"}`}>
               <MousePointer2 size={13} /><span>{t.studio.editDesign}</span>
             </button>
@@ -722,31 +722,20 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
               <Eye size={13} /><span>{t.studio.customerPreview}</span>
             </button>
           </div>
-          <button type="button" className={toolBtn} onClick={onUndo} disabled={!canUndo} aria-label={t.studio.undo}>
-            <Undo2 className="h-4 w-4" />
-          </button>
-          <button type="button" className={toolBtn} onClick={onRedo} disabled={!canRedo} aria-label={t.studio.redo}>
-            <Redo2 className="h-4 w-4" />
-          </button>
-          <button type="button" className={toolBtn} onClick={() => bumpZoom(state.zoom - 0.15, true)} aria-label={t.studio.zoomOut}>
-            <ZoomOut className="h-4 w-4" />
-          </button>
-          <span aria-live="polite" className="grid h-9 min-w-12 place-items-center rounded-lg border border-white/[0.06] bg-black/20 px-2 text-xs tabular-nums text-white/65">{Math.round(state.zoom * 100)}%</span>
-          <button type="button" className={toolBtn} onClick={() => bumpZoom(state.zoom + 0.15, true)} aria-label={t.studio.zoomIn}>
-            <ZoomIn className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            className={toolBtn}
-            onClick={() => onChange((current) => ({ ...current, zoom: 1, panX: 0, panY: 0 }))}
-            aria-label={t.studio.fitView}
-          >
-            <Maximize2 className="h-4 w-4" />
-          </button>
+          <div className="inline-flex h-9 items-center rounded-xl border border-white/[0.08] bg-[#0d1310] p-0.5">
+            <button type="button" className={toolBtn} onClick={onUndo} disabled={!canUndo} aria-label={t.studio.undo} title={t.studio.undo}><Undo2 className="h-4 w-4" /></button>
+            <button type="button" className={toolBtn} onClick={onRedo} disabled={!canRedo} aria-label={t.studio.redo} title={t.studio.redo}><Redo2 className="h-4 w-4" /></button>
+          </div>
+          <div className="inline-flex h-9 items-center rounded-xl border border-white/[0.08] bg-[#0d1310] p-0.5">
+            <button type="button" className={toolBtn} onClick={() => bumpZoom(state.zoom - 0.15, true)} aria-label={t.studio.zoomOut} title={t.studio.zoomOut}><ZoomOut className="h-4 w-4" /></button>
+            <span aria-live="polite" className="grid h-8 min-w-11 place-items-center px-1 text-[11px] tabular-nums text-white/65">{Math.round(state.zoom * 100)}%</span>
+            <button type="button" className={toolBtn} onClick={() => bumpZoom(state.zoom + 0.15, true)} aria-label={t.studio.zoomIn} title={t.studio.zoomIn}><ZoomIn className="h-4 w-4" /></button>
+            <button type="button" className={toolBtn} onClick={() => onChange((current) => ({ ...current, zoom: 1, panX: 0, panY: 0 }))} aria-label={t.studio.fitView} title={t.studio.fitView}><Maximize2 className="h-4 w-4" /></button>
+          </div>
           <button
             type="button"
             onClick={() => onChange((current) => ({ ...current, zoom: 1 }))}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.025] px-2.5 text-xs text-white/65 transition hover:bg-white/[0.06]"
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-white/[0.08] bg-[#0d1310] px-2.5 text-[11px] text-white/65 transition hover:border-[#22c55e]/25 hover:bg-[#22c55e]/[0.06] hover:text-white"
             aria-label={t.studio.resetZoom}
           >
             <RotateCcw className="h-4 w-4" />
@@ -757,7 +746,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       <div
         role={mode === "edit" ? "application" : "img"}
         aria-label={mode === "customer" ? `${t.studio.customerPreview}: ${config.optionSet.name}` : t.studio.canvasAria}
-        className={`relative isolate mx-auto grid aspect-square w-full max-w-full place-items-center overflow-hidden rounded-2xl border shadow-[0_28px_70px_rgba(0,0,0,0.32)] transition-colors xl:flex-1 xl:shrink ${mode === "edit" ? "border-white/[0.07] bg-[radial-gradient(ellipse_at_50%_48%,#1a211d_0%,#101411_62%,#0c0f0d_100%)] before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(rgba(255,255,255,.028)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.028)_1px,transparent_1px)] before:bg-[size:36px_36px] before:opacity-40" : "border-white/[0.12] bg-[radial-gradient(ellipse_at_50%_48%,#243329_0%,#151b17_58%,#0c0f0d_100%)]"}`}
+        className={`relative isolate mx-auto grid aspect-square w-full max-w-full place-items-center overflow-hidden rounded-[22px] border shadow-[0_28px_70px_rgba(0,0,0,0.3)] transition-colors xl:flex-1 xl:shrink ${mode === "edit" ? "border-white/[0.075] bg-[radial-gradient(ellipse_at_50%_48%,#1b241e_0%,#111713_62%,#0b0f0c_100%)] before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(rgba(255,255,255,.026)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.026)_1px,transparent_1px)] before:bg-[size:34px_34px] before:opacity-50" : "border-white/[0.12] bg-[radial-gradient(ellipse_at_50%_48%,#243329_0%,#151b17_58%,#0c0f0d_100%)]"}`}
         style={{ width: "min(100%, calc(100dvh - 190px))" }}
       >
         <canvas

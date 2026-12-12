@@ -27,7 +27,7 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
   const hasSelection = state.selectedIds.length > 0;
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.16)] backdrop-blur-xl">
+    <section className="flex flex-col gap-3 px-1 py-3">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.layers}</p>
         <h2 className="mt-1 text-lg font-semibold">{t.studio.layersTitle}</h2>

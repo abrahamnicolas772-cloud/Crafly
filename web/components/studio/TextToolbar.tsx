@@ -19,8 +19,8 @@ export function TextToolbar({ layer, locked, onChange }: Props) {
   ];
 
   return (
-    <div className="flex min-h-12 flex-wrap items-center gap-2 rounded-2xl border border-white/[0.09] bg-[#101512]/95 p-2 shadow-[0_12px_32px_rgba(0,0,0,.24)] backdrop-blur-xl" aria-label="Text formatting toolbar">
-      <span className="hidden items-center gap-1.5 px-1 text-xs font-medium text-white/50 md:inline-flex"><Type size={14} />Text</span>
+    <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-2xl border border-white/[0.09] bg-[#0b0f0c]/95 p-2 shadow-[0_12px_32px_rgba(0,0,0,.2)]" aria-label="Text formatting toolbar">
+      <span className="hidden items-center gap-1.5 rounded-lg border border-white/[0.07] bg-white/[0.025] px-2 py-2 text-[11px] font-medium text-white/50 md:inline-flex"><Type size={14} />Text</span>
       <input
         aria-label="Edit text"
         value={layer.text}
@@ -60,16 +60,19 @@ export function TextToolbar({ layer, locked, onChange }: Props) {
         <span className="sr-only">Text color</span>
         <input aria-label="Text color" type="color" value={layer.color} disabled={locked} onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { color: event.target.value }))} className="h-6 w-6 cursor-pointer rounded-md border-0 bg-transparent disabled:opacity-50" />
       </label>
-      <div className="flex h-9 items-center rounded-xl border border-white/10 bg-white/[0.035] p-0.5">
+      <div className="flex h-9 items-center rounded-xl border border-white/[0.08] bg-black/20 p-0.5">
         {alignments.map(({ value, icon: Icon, label }) => (
           <button key={value} type="button" aria-label={label} aria-pressed={layer.align === value} disabled={locked} onClick={() => onChange((current) => patchLayers(current, [layer.id], { align: value }))} className={cn("grid h-8 w-8 place-items-center rounded-lg transition", layer.align === value ? "bg-[#22c55e]/15 text-[#86efac]" : "text-white/50 hover:bg-white/[0.06] hover:text-white", "disabled:opacity-40")}><Icon size={15} /></button>
         ))}
       </div>
-      <button type="button" aria-label="Toggle bold" aria-pressed={layer.bold} disabled={locked} onClick={() => onChange((current) => patchLayers(current, [layer.id], { bold: !layer.bold }))} className={cn("h-9 w-9 rounded-xl border text-sm font-bold transition", layer.bold ? "border-[#22c55e]/30 bg-[#22c55e]/10 text-[#86efac]" : "border-white/10 text-white/60", "disabled:opacity-40")}>B</button>
-      <button type="button" aria-label="Toggle italic" aria-pressed={layer.italic} disabled={locked} onClick={() => onChange((current) => patchLayers(current, [layer.id], { italic: !layer.italic }))} className={cn("grid h-9 w-9 place-items-center rounded-xl border transition", layer.italic ? "border-[#22c55e]/30 bg-[#22c55e]/10 text-[#86efac]" : "border-white/10 text-white/60", "disabled:opacity-40")}><Italic size={15} /></button>
-      <span className="mx-0.5 hidden h-6 w-px bg-white/10 sm:block" />
-      <button type="button" aria-label="Duplicate text" title="Duplicate text" disabled={locked} onClick={() => onChange((current) => duplicateLayers(current, [layer.id]))} className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 text-white/55 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-40"><Copy size={15} /></button>
-      <button type="button" aria-label="Delete text" title="Delete text" disabled={locked} onClick={() => onChange((current) => removeLayers(current, [layer.id]))} className="grid h-9 w-9 place-items-center rounded-xl border border-red-400/20 text-red-200 transition hover:bg-red-500/10 disabled:opacity-40"><Trash2 size={15} /></button>
+      <div className="flex items-center gap-0.5 rounded-xl border border-white/[0.08] bg-black/20 p-0.5">
+        <button type="button" aria-label="Toggle bold" aria-pressed={layer.bold} disabled={locked} onClick={() => onChange((current) => patchLayers(current, [layer.id], { bold: !layer.bold }))} className={cn("grid h-8 w-8 place-items-center rounded-lg border border-transparent text-sm font-bold transition", layer.bold ? "border-[#22c55e]/30 bg-[#22c55e]/10 text-[#86efac]" : "text-white/60 hover:bg-white/[0.06]", "disabled:opacity-40")}>B</button>
+        <button type="button" aria-label="Toggle italic" aria-pressed={layer.italic} disabled={locked} onClick={() => onChange((current) => patchLayers(current, [layer.id], { italic: !layer.italic }))} className={cn("grid h-8 w-8 place-items-center rounded-lg border border-transparent transition", layer.italic ? "border-[#22c55e]/30 bg-[#22c55e]/10 text-[#86efac]" : "text-white/60 hover:bg-white/[0.06]", "disabled:opacity-40")}><Italic size={15} /></button>
+      </div>
+      <div className="flex items-center gap-0.5 rounded-xl border border-white/[0.08] bg-black/20 p-0.5">
+        <button type="button" aria-label="Duplicate text" title="Duplicate text" disabled={locked} onClick={() => onChange((current) => duplicateLayers(current, [layer.id]))} className="grid h-8 w-8 place-items-center rounded-lg text-white/55 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-40"><Copy size={15} /></button>
+        <button type="button" aria-label="Delete text" title="Delete text" disabled={locked} onClick={() => onChange((current) => removeLayers(current, [layer.id]))} className="grid h-8 w-8 place-items-center rounded-lg text-red-200/70 transition hover:bg-red-500/10 hover:text-red-100 disabled:opacity-40"><Trash2 size={15} /></button>
+      </div>
     </div>
   );
 }
