@@ -6,6 +6,7 @@ import { useStudioEditor } from "@/components/studio/history";
 import { LayersPanel } from "@/components/studio/LayersPanel";
 import { CropEditor } from "@/components/studio/CropEditor";
 import { ImageToolbar } from "@/components/studio/ImageToolbar";
+import { TextToolbar } from "@/components/studio/TextToolbar";
 import { duplicateLayers, patchLayers, removeLayers, resetImageEdits, selectedLayers, syncLegacyFields, upsertImage } from "@/components/studio/layers";
 import { PreviewCanvas } from "@/components/studio/PreviewCanvas";
 import { PropertiesPanel, replaceStudioImage } from "@/components/studio/PropertiesPanel";
@@ -249,6 +250,7 @@ export function StudioWorkspace() {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      if (event.defaultPrevented || previewMode !== "edit") return;
       const target = event.target as HTMLElement | null;
       const typing = Boolean(target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable));
       if (event.code === "Space" && !typing) event.preventDefault();
@@ -266,6 +268,7 @@ export function StudioWorkspace() {
         return;
       }
       if (event.key === "Delete" || event.key === "Backspace") {
+        if (!editor.state.selectedIds.length) return;
         event.preventDefault();
         editor.update((current) => removeLayers(current, current.selectedIds));
         return;
@@ -292,7 +295,7 @@ export function StudioWorkspace() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [editor, config.optionSet.lockLayers]);
+  }, [editor, config.optionSet.lockLayers, previewMode]);
 
   const loaded = config;
 
@@ -390,16 +393,24 @@ export function StudioWorkspace() {
               if (file) void onReplaceFile(file);
             }}
           />
-          <ImageToolbar
-            state={editor.state}
-            locked={config.optionSet.lockLayers || selectedLayers(editor.state).some((layer) => layer.locked)}
-            onChange={editor.update}
-            onCrop={() => setCropOpen(true)}
-            onAdjust={openImageProperties}
-            onReplace={() => replaceRef.current?.click()}
-            onDuplicate={() => editor.update((current) => duplicateLayers(current, current.selectedIds))}
-            onDelete={() => editor.update((current) => removeLayers(current, current.selectedIds))}
-          />
+          {selectedLayers(editor.state).length === 1 && selectedLayers(editor.state)[0]?.kind === "text" ? (
+            <TextToolbar
+              layer={selectedLayers(editor.state)[0]}
+              locked={config.optionSet.lockLayers || selectedLayers(editor.state)[0].locked}
+              onChange={editor.update}
+            />
+          ) : (
+            <ImageToolbar
+              state={editor.state}
+              locked={config.optionSet.lockLayers || selectedLayers(editor.state).some((layer) => layer.locked)}
+              onChange={editor.update}
+              onCrop={() => setCropOpen(true)}
+              onAdjust={openImageProperties}
+              onReplace={() => replaceRef.current?.click()}
+              onDuplicate={() => editor.update((current) => duplicateLayers(current, current.selectedIds))}
+              onDelete={() => editor.update((current) => removeLayers(current, current.selectedIds))}
+            />
+          )}
           <PreviewCanvas
             state={editor.state}
             config={config}

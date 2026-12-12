@@ -27,6 +27,8 @@ export function ToolPanel({ state, onChange, config }: Props) {
   const dropdownField = fieldOf(config, "dropdown");
   const maxChars = textMax(config);
   const fonts = allowedFonts(config);
+  const activeText = state.layers.find((layer) => state.selectedIds.includes(layer.id) && layer.kind === "text")
+    ?? state.layers.find((layer) => layer.kind === "text");
   const formats = (imageField?.fileTypes ?? config.settings.allowedFormats).map((item) => (item === "jpg" ? "jpeg" : item));
   const accept = formats.map((item) => `image/${item}`).join(",");
   const maxMb = imageField?.maxFileMb ?? config.settings.maxFileMb;
@@ -199,7 +201,8 @@ export function ToolPanel({ state, onChange, config }: Props) {
             value={state.color}
             onChange={(event) =>
               onChange((current) => {
-                const textId = current.layers.find((layer) => layer.kind === "text")?.id;
+                const textId = current.layers.find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
+                  ?? current.layers.find((layer) => layer.kind === "text")?.id;
                 const next = { ...current, color: event.target.value };
                 return textId ? patchLayers(next, [textId], { color: event.target.value }) : next;
               })
@@ -274,28 +277,32 @@ export function ToolPanel({ state, onChange, config }: Props) {
             <div className="grid gap-1.5">
               {STUDIO_FONTS.filter((font) => fonts.includes(font.id) && (matches(font.label) || matches(t.studio.font) || matches(t.studio.typographyTools) || !query)).map((font) => (
                 <button key={font.id} type="button" onClick={() => onChange((current) => {
-                  const textId = current.layers.find((layer) => layer.kind === "text")?.id;
-                  const fontWeight = font.id === "montserrat" ? current.fontWeight : 400;
-                  const next = { ...current, fontId: font.id as StudioFontId, customFontId: null, fontWeight, bold: false };
+                  const textId = current.layers.find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
+                    ?? current.layers.find((layer) => layer.kind === "text")?.id;
+                  const selectedText = current.layers.find((layer) => layer.id === textId);
+                  const fontWeight = font.id === "montserrat" ? selectedText?.fontWeight ?? current.fontWeight : 400;
+                  const next = { ...current, fontId: font.id as StudioFontId, customFontId: null, fontWeight, textBold: false };
                   return textId ? patchLayers(next, [textId], { fontId: font.id, customFontId: null, fontWeight, bold: false }) : next;
-                })} className={cn("flex items-center justify-between rounded-xl border px-3 py-2", !state.customFontId && state.fontId === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-white/10 bg-white/[0.025] hover:bg-white/[0.05]")}>
-                  <span className="text-sm text-white/65">{font.label}</span><span className="text-base" style={{ fontFamily: font.family, fontWeight: state.fontWeight }}>{font.preview}</span>
+                })} className={cn("flex items-center justify-between rounded-xl border px-3 py-2", !(activeText?.customFontId ?? state.customFontId) && (activeText?.fontId ?? state.fontId) === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-white/10 bg-white/[0.025] hover:bg-white/[0.05]")}>
+                  <span className="text-sm text-white/65">{font.label}</span><span className="text-base" style={{ fontFamily: font.family, fontWeight: activeText?.fontWeight ?? state.fontWeight }}>{font.preview}</span>
                 </button>
               ))}
               {config.settings.customFonts.filter((font) => matches(font.name) || matches(t.studio.font) || matches(t.studio.typographyTools) || !query).map((font) => (
                 <button key={font.id} type="button" onClick={() => onChange((current) => {
-                  const textId = current.layers.find((layer) => layer.kind === "text")?.id;
+                  const textId = current.layers.find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
+                    ?? current.layers.find((layer) => layer.kind === "text")?.id;
                   const next = { ...current, customFontId: font.id };
                   return textId ? patchLayers(next, [textId], { customFontId: font.id }) : next;
-                })} className={cn("rounded-xl border px-3 py-2 text-left text-sm", state.customFontId === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-white/10 bg-white/[0.025]")}>{font.name}</button>
+                })} className={cn("rounded-xl border px-3 py-2 text-left text-sm", (activeText?.customFontId ?? state.customFontId) === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-white/10 bg-white/[0.025]")}>{font.name}</button>
               ))}
             </div>
-            {state.fontId === "montserrat" && !state.customFontId ? <label className="mt-3 block text-xs text-white/55">
-              <span className="flex items-center justify-between"><span>{t.studio.fontWeight}</span><span className="tabular-nums text-white/75">{state.fontWeight}</span></span>
-              <input type="range" min={100} max={900} step={100} value={state.fontWeight} onChange={(event) => {
+            {(activeText?.fontId ?? state.fontId) === "montserrat" && !(activeText?.customFontId ?? state.customFontId) ? <label className="mt-3 block text-xs text-white/55">
+              <span className="flex items-center justify-between"><span>{t.studio.fontWeight}</span><span className="tabular-nums text-white/75">{activeText?.fontWeight ?? state.fontWeight}</span></span>
+              <input type="range" min={100} max={900} step={100} value={activeText?.fontWeight ?? state.fontWeight} onChange={(event) => {
                 const fontWeight = Number(event.target.value);
                 onChange((current) => {
-                  const textId = current.layers.find((layer) => layer.kind === "text")?.id;
+                  const textId = current.layers.find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
+                    ?? current.layers.find((layer) => layer.kind === "text")?.id;
                   const next = { ...current, fontWeight, bold: false };
                   return textId ? patchLayers(next, [textId], { fontWeight, bold: false }) : next;
                 });

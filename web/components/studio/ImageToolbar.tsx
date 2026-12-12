@@ -1,6 +1,7 @@
 "use client";
 
 import type { StudioPatch } from "@/components/studio/history";
+import { IMAGE_PRESETS } from "@/components/studio/image-edit";
 import { patchLayers, selectedLayers } from "@/components/studio/layers";
 import type { StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
@@ -36,7 +37,7 @@ export function ImageToolbar({ state, locked, onChange, onCrop, onAdjust, onRepl
     <div className="flex min-h-11 flex-wrap items-center gap-1 rounded-xl border border-white/[0.08] bg-[#0b0f0c]/95 px-2 py-1 shadow-[0_8px_24px_rgba(0,0,0,.16)]">
       <span className="mr-1 hidden max-w-[100px] truncate border-r border-white/[0.09] pr-2 text-[10px] font-medium text-white/45 sm:block">{t.studio.image}</span>
       <div className="flex items-center gap-0.5 rounded-lg bg-white/[0.025] p-0.5">
-        <button type="button" title={t.studio.editImage} aria-label={t.studio.editImage} className={btn} onClick={onAdjust} disabled={locked}><WandSparkles className="h-4 w-4" /></button>
+        <button type="button" title={t.studio.presets.natural} aria-label={t.studio.presets.natural} className={btn} onClick={() => onChange((current) => patchLayers(current, [layer.id], IMAGE_PRESETS.natural))} disabled={locked}><WandSparkles className="h-4 w-4" /></button>
         <button type="button" title={t.studio.crop} aria-label={t.studio.crop} className={btn} onClick={onCrop} disabled={locked}><Crop className="h-4 w-4" /></button>
         <button type="button" title={t.studio.adjustments} aria-label={t.studio.adjustments} className={btn} onClick={onAdjust} disabled={locked}><SlidersHorizontal className="h-4 w-4" /></button>
       </div>

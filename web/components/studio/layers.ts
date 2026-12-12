@@ -331,7 +331,7 @@ export function upsertText(state: StudioState, text: string): StudioState {
     const nextLayers = text.trim()
       ? layers.map((layer) => (layer.id === existing.id ? { ...layer, text } : layer))
       : layers.filter((layer) => layer.id !== existing.id);
-    return syncLegacyFields({ ...state, layers: nextLayers, selectedIds: text.trim() ? [existing.id] : [] });
+    return syncLegacyFields({ ...state, layers: nextLayers, text: text.trim() ? text : "", selectedIds: text.trim() ? [existing.id] : [] });
   }
   if (!text.trim()) return syncLegacyFields({ ...state, layers, text: "" });
   const id = `ly_${state.layerSeq}`;
@@ -407,9 +407,13 @@ export function duplicateLayers(state: StudioState, ids: string[]): StudioState 
 }
 
 export function removeLayers(state: StudioState, ids: string[]): StudioState {
+  const removedText = state.layers.some((layer) => ids.includes(layer.id) && layer.kind === "text");
+  const layers = state.layers.filter((layer) => !ids.includes(layer.id));
+  const clearLegacyText = removedText && !layers.some((layer) => layer.kind === "text");
   return syncLegacyFields({
     ...state,
-    layers: state.layers.filter((layer) => !ids.includes(layer.id)),
+    layers,
+    ...(clearLegacyText ? { text: "" } : {}),
     selectedIds: state.selectedIds.filter((id) => !ids.includes(id)),
   });
 }

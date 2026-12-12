@@ -47,6 +47,23 @@ type DragMode =
 
 const HANDLE = 8;
 
+function wrapCanvasText(ctx: CanvasRenderingContext2D, value: string, maxWidth: number) {
+  const words = value.trim().split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onBeginHistory, onUndo, onRedo, canUndo, canRedo, snapshotRef }: Props) {
   const t = useAppCopy();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -176,16 +193,27 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           }
         } else if (layer.kind === "text" && layer.text.trim()) {
           const custom = cfg.settings.customFonts.find((font) => font.id === layer.customFontId);
-          const px = Math.max(cfg.settings.minFontPx, layer.fontSize);
+          let px = Math.max(cfg.settings.minFontPx, layer.fontSize);
           ctx.globalCompositeOperation = "multiply";
           ctx.fillStyle = layer.color;
-          ctx.textAlign = layer.align;
-          ctx.textBaseline = "middle";
           const configuredFamily = fontFamily(layer.fontId, custom?.name ?? null);
           const familyVariable = /^var\((--[\w-]+)/.exec(configuredFamily)?.[1];
           const canvasFamily = familyVariable ? getComputedStyle(document.body).getPropertyValue(familyVariable).trim() : configuredFamily;
           const weight = layer.bold ? Math.max(layer.fontWeight, 700) : layer.fontWeight;
+          const maxWidth = Math.max(8, box.w - 12);
+          const maxHeight = Math.max(8, box.h - 8);
+          let lines: string[] = [];
+          let lineHeight = px * 1.16;
+          do {
+            ctx.font = `${layer.italic ? "italic " : ""}${weight} ${px}px ${canvasFamily || "sans-serif"}`;
+            lines = wrapCanvasText(ctx, layer.text, maxWidth);
+            lineHeight = px * 1.16;
+            if (lines.length * lineHeight <= maxHeight || px <= Math.max(8, cfg.settings.minFontPx)) break;
+            px = Math.max(Math.max(8, cfg.settings.minFontPx), px - 1);
+          } while (true);
           ctx.font = `${layer.italic ? "italic " : ""}${weight} ${px}px ${canvasFamily || "sans-serif"}`;
+          ctx.textAlign = layer.align;
+          ctx.textBaseline = "middle";
           ctx.shadowColor = "rgba(0,0,0,0.45)";
           ctx.shadowBlur = 10;
           if (cfg.optionSet.curvedText) {
@@ -198,7 +226,9 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
               ctx.restore();
             });
           } else {
-            ctx.fillText(layer.text, 0, 0);
+            const startY = -((lines.length - 1) * lineHeight) / 2;
+            const x = layer.align === "left" ? -box.w / 2 + 6 : layer.align === "right" ? box.w / 2 - 6 : 0;
+            lines.forEach((line, index) => ctx.fillText(line, x, startY + index * lineHeight, maxWidth));
           }
           ctx.shadowBlur = 0;
         } else if (layer.kind === "shape") {
