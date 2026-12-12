@@ -9,13 +9,31 @@ import { useAppCopy } from "@/components/landing/LandingLocale";
 import { cn } from "@/lib/cn";
 import type { OptionFieldConfig } from "@/lib/settings-schema";
 import { ChevronDown, ImagePlus, Layers3, Type, Shapes, SlidersHorizontal, Search, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Props = {
   state: StudioState;
   onChange: StudioPatch;
   config: StudioConfig;
 };
+
+function ToolSection({ title, icon: Icon, children, open = false }: { title: string; icon: typeof ImagePlus; children: React.ReactNode; open?: boolean }) {
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (detailsRef.current) detailsRef.current.open = open;
+  }, [open]);
+
+  return (
+    <details ref={detailsRef} className="group overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.018]">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 px-3 py-3 text-sm font-semibold text-white/75 transition hover:bg-white/[0.025]">
+        <Icon size={15} className="text-[#4ade80]" />
+        <span className="flex-1">{title}</span>
+        <ChevronDown size={14} className="text-white/35 transition group-open:rotate-180" />
+      </summary>
+      <div className="space-y-3 border-t border-white/[0.06] px-3 py-3">{children}</div>
+    </details>
+  );
+}
 
 export function ToolPanel({ state, onChange, config }: Props) {
   const t = useAppCopy();
@@ -236,19 +254,6 @@ export function ToolPanel({ state, onChange, config }: Props) {
   const showPrintZones = !query || matches(t.studio.structureTools) || matches(t.studio.zone) || matches(t.studio.front) || matches(t.studio.back) || matches(t.studio.sleeve);
   const showStructure = !query || matches(t.studio.structureTools) || structureFields.length > 0 || matches(t.studio.zone) || matches(t.studio.cut) || optionMatches;
 
-  function ToolSection({ title, icon: Icon, children, open = false }: { title: string; icon: typeof ImagePlus; children: React.ReactNode; open?: boolean }) {
-    return (
-      <details open={open} className="group overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.018]">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2.5 px-3 py-3 text-sm font-semibold text-white/75 transition hover:bg-white/[0.025]">
-          <Icon size={15} className="text-[#4ade80]" />
-          <span className="flex-1">{title}</span>
-          <ChevronDown size={14} className="text-white/35 transition group-open:rotate-180" />
-        </summary>
-        <div className="space-y-3 border-t border-white/[0.06] px-3 py-3">{children}</div>
-      </details>
-    );
-  }
-
   return (
     <section className="flex flex-col gap-2 rounded-2xl border border-white/[0.07] bg-[#0e1310] p-2.5 shadow-[0_16px_40px_rgba(0,0,0,.14)]">
       <div className="px-1 pb-1">
@@ -265,12 +270,12 @@ export function ToolPanel({ state, onChange, config }: Props) {
         {searchTools ? <button type="button" onClick={() => setSearchTools("")} aria-label={t.studio.clearSearch} className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-white/40 hover:bg-white/[0.07] hover:text-white"><X size={13} /></button> : null}
       </label>
 
-      {showBasic ? <ToolSection title={t.studio.basicTools} icon={ImagePlus} open={!query || matches(t.studio.basicTools)}>
+      {showBasic ? <ToolSection key={`${t.studio.basicTools}-${query}`} title={t.studio.basicTools} icon={ImagePlus} open={!query || matches(t.studio.basicTools)}>
         {contentFields.map(({ field, index }) => renderField(field, index))}
       </ToolSection> : null}
 
       {showTypography ? (
-        <ToolSection title={t.studio.typographyTools} icon={Type} open={Boolean(query)}>
+        <ToolSection key={`${t.studio.typographyTools}-${query}`} title={t.studio.typographyTools} icon={Type} open={Boolean(query)}>
           {typographyFields.map(({ field, index }) => renderField(field, index))}
           {hasText ? <div className="border-t border-white/[0.06] pt-3">
             <p className="mb-2 text-xs font-medium text-white/55">{t.studio.font}</p>
@@ -313,7 +318,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
         </ToolSection>
       ) : null}
 
-      {showStructure ? <ToolSection title={t.studio.structureTools} icon={Layers3} open={Boolean(query)}>
+      {showStructure ? <ToolSection key={`${t.studio.structureTools}-${query}`} title={t.studio.structureTools} icon={Layers3} open={Boolean(query)}>
         {structureFields.map(({ field, index }) => renderField(field, index))}
         {!dropdownField && (!query || optionMatches || matches(t.studio.cut) || matches(t.studio.structureTools)) ? (
           <fieldset>
@@ -366,7 +371,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
       </ToolSection> : null}
 
       {mediaQueryMatch && config.settings.cliparts.length ? (
-        <ToolSection title={t.studio.mediaTools} icon={Shapes} open={Boolean(query)}>
+        <ToolSection key={`${t.studio.mediaTools}-${query}`} title={t.studio.mediaTools} icon={Shapes} open={Boolean(query)}>
           {config.settings.cliparts.length ? <div>
             <p className="mb-2 text-xs font-medium text-white/50">{t.studio.cliparts}</p>
             <div className="flex flex-wrap gap-2">
