@@ -46,7 +46,7 @@ export function CropEditor({ layer, onApply, onClose }: Props) {
     const h = 520;
     canvas.width = w;
     canvas.height = h;
-    ctx.fillStyle = "#080a09";
+    ctx.fillStyle = "#f5f8f5";
     ctx.fillRect(0, 0, w, h);
     const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight) * viewZoom;
     const dw = img.naturalWidth * scale;
@@ -163,16 +163,16 @@ export function CropEditor({ layer, onApply, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center bg-black/70 p-3 sm:p-4">
-      <div className="studio-scroll max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#243128] bg-[#101411] p-3 shadow-2xl sm:p-4">
-        <div className="sticky top-0 z-10 mb-3 flex items-center justify-between bg-[#101411] py-1">
+      <div className="studio-scroll max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#d7e3da] bg-white p-3 shadow-2xl sm:p-4">
+        <div className="sticky top-0 z-10 mb-3 flex items-center justify-between bg-white py-1">
           <h2 className="text-lg font-semibold">{t.studio.cropEditor}</h2>
-          <button type="button" className="text-sm text-white/50" onClick={onClose}>
+          <button type="button" className="text-sm text-[#294532]/60" onClick={onClose}>
             {t.studio.cancel}
           </button>
         </div>
         <canvas
           ref={canvasRef}
-          className="block h-auto min-h-0 max-h-[min(48dvh,430px)] w-full cursor-move rounded-xl border border-[#243128] object-contain"
+          className="block h-auto min-h-0 max-h-[min(48dvh,430px)] w-full cursor-move rounded-xl border border-[#d7e3da] object-contain"
           onMouseDown={(event) => start(event.clientX, event.clientY)}
           onMouseMove={(event) => {
             if (event.buttons === 1) move(event.clientX, event.clientY);
@@ -190,7 +190,7 @@ export function CropEditor({ layer, onApply, onClose }: Props) {
                 setAspect(id);
                 setCrop((current) => applyAspect({ ...current }));
               }}
-              className={cn("rounded-lg border px-3 py-1.5 text-xs", aspect === id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-[#243128]")}
+              className={cn("rounded-lg border px-3 py-1.5 text-xs", aspect === id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-[#d7e3da]")}
             >
               {id === "free"
                 ? t.studio.cropFree
@@ -211,21 +211,21 @@ export function CropEditor({ layer, onApply, onClose }: Props) {
               step={0.05}
               value={custom}
               onChange={(event) => setCustom(Number(event.target.value))}
-              className="h-8 w-20 rounded-lg border border-[#243128] bg-[#080a09] px-2 text-xs"
+              className="h-8 w-20 rounded-lg border border-[#d7e3da] bg-[#f5f8f5] px-2 text-xs"
             />
           ) : null}
         </div>
-        <label className="mt-3 block text-xs text-white/60">
+        <label className="mt-3 block text-xs text-[#294532]/70">
           {t.studio.zoom}
           <input type="range" min={0.6} max={2} step={0.05} value={viewZoom} onChange={(event) => setViewZoom(Number(event.target.value))} className="mt-1 w-full accent-[#22c55e]" />
         </label>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className="h-10 rounded-xl border border-[#243128] px-4 text-sm" onClick={() => setOrient((value) => (value + 90) % 360)}>
+          <button type="button" className="h-10 rounded-xl border border-[#d7e3da] px-4 text-sm" onClick={() => setOrient((value) => (value + 90) % 360)}>
             {t.studio.rotateCw}
           </button>
           <button
             type="button"
-            className="h-10 rounded-xl border border-[#243128] px-4 text-sm"
+            className="h-10 rounded-xl border border-[#d7e3da] px-4 text-sm"
             onClick={() => {
               setCrop({ x: 0, y: 0, w: 1, h: 1 });
               setOrient(0);
@@ -233,7 +233,7 @@ export function CropEditor({ layer, onApply, onClose }: Props) {
           >
             {t.studio.resetCrop}
           </button>
-          <button type="button" className="ml-auto h-10 rounded-xl border border-[#243128] px-4 text-sm" onClick={onClose}>
+          <button type="button" className="ml-auto h-10 rounded-xl border border-[#d7e3da] px-4 text-sm" onClick={onClose}>
             {t.studio.cancel}
           </button>
           <button

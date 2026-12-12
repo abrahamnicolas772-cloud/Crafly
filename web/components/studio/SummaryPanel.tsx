@@ -95,7 +95,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   }
 
   return (
-    <aside className="flex flex-col gap-5 rounded-2xl border border-white/[0.08] bg-[#101411]/90 p-4 shadow-[0_18px_48px_rgba(0,0,0,.2)] backdrop-blur-xl md:p-5">
+    <aside className="flex flex-col gap-5 rounded-2xl border border-[#244832]/[0.13] bg-white/95 p-4 shadow-[0_18px_48px_rgba(0,0,0,.2)] backdrop-blur-xl md:p-5">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.recap}</p>
         <h2 className="mt-1 text-lg font-semibold">{t.studio.creation}</h2>
@@ -103,63 +103,63 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
 
       <dl className="space-y-3 text-sm">
         <div className="flex justify-between gap-3">
-          <dt className="text-white/50">{t.studio.product}</dt>
+          <dt className="text-[#294532]/60">{t.studio.product}</dt>
           <dd className="truncate text-right">{config.optionSet.name}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-white/50">{t.studio.sku}</dt>
+          <dt className="text-[#294532]/60">{t.studio.sku}</dt>
           <dd>{config.optionSet.sku || config.settings.sku}</dd>
         </div>
         {fieldOf(config, "text") ? (
           <div className="flex justify-between gap-3">
-            <dt className="text-white/50">{t.studio.text}</dt>
+            <dt className="text-[#294532]/60">{t.studio.text}</dt>
             <dd className="truncate text-right">{state.text || "—"}</dd>
           </div>
         ) : null}
         {fieldOf(config, "text") ? (
           <div className="flex justify-between gap-3">
-            <dt className="text-white/50">{t.studio.font}</dt>
+            <dt className="text-[#294532]/60">{t.studio.font}</dt>
             <dd>{[font?.label, state.fontId.startsWith("montserrat") ? fontWeightLabel : null].filter(Boolean).join(" · ")}</dd>
           </div>
         ) : null}
         <div className="flex justify-between gap-3">
-          <dt className="text-white/50">{t.studio.option}</dt>
+          <dt className="text-[#294532]/60">{t.studio.option}</dt>
           <dd>{choice?.label ?? option?.label}</dd>
         </div>
         {fieldOf(config, "color") ? (
           <div className="flex justify-between gap-3">
-            <dt className="text-white/50">{t.studio.color}</dt>
+            <dt className="text-[#294532]/60">{t.studio.color}</dt>
             <dd className="flex items-center gap-2">
-              <span className="h-3 w-3 rounded-full border border-white/20" style={{ background: state.color }} />
+              <span className="h-3 w-3 rounded-full border border-[#244832]/25" style={{ background: state.color }} />
               {state.color}
             </dd>
           </div>
         ) : null}
         {fieldOf(config, "image") ? (
           <div className="flex justify-between gap-3">
-            <dt className="text-white/50">{t.studio.image}</dt>
+            <dt className="text-[#294532]/60">{t.studio.image}</dt>
             <dd className="truncate text-right">{state.imageName ?? t.studio.noImage}</dd>
           </div>
         ) : null}
         {fieldOf(config, "checkbox") ? (
           <div className="flex justify-between gap-3">
-            <dt className="text-white/50">{t.studio.verso}</dt>
+            <dt className="text-[#294532]/60">{t.studio.verso}</dt>
             <dd>{state.extraPrint ? t.studio.yes : t.studio.no}</dd>
           </div>
         ) : null}
         <div className="flex justify-between gap-3">
-          <dt className="text-white/50">{t.studio.zone}</dt>
+          <dt className="text-[#294532]/60">{t.studio.zone}</dt>
           <dd>{state.printSide === "back" ? t.studio.back : state.printSide === "sleeve" ? t.studio.sleeve : t.studio.front}</dd>
         </div>
         <div className="flex justify-between gap-3">
-          <dt className="text-white/50">{t.studio.file}</dt>
+          <dt className="text-[#294532]/60">{t.studio.file}</dt>
           <dd className="truncate text-right">{productionFileName(config.settings.fileNamePattern, config.optionSet.sku || config.settings.sku, state.printSide)}</dd>
         </div>
       </dl>
       {config.settings.manualReview ? <p className="text-xs text-amber-200">{t.studio.review}</p> : null}
 
-      <div className="rounded-xl border border-white/10 bg-black/30 px-4 py-3">
-        <p className="text-xs uppercase tracking-wide text-white/45">{t.studio.total}</p>
+      <div className="rounded-xl border border-[#244832]/15 bg-[#e6eee7] px-4 py-3">
+        <p className="text-xs uppercase tracking-wide text-[#294532]/55">{t.studio.total}</p>
         <p className="mt-1 text-3xl font-semibold">
           {total} {currency}
         </p>
@@ -186,11 +186,11 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         {cart === "idle" ? t.studio.addCart : null}
       </button>
 
-      <button type="button" disabled={savingDraft} onClick={() => void saveDraft()} className="h-11 rounded-xl border border-white/10 bg-white/[0.04] text-sm hover:bg-white/[0.08] disabled:opacity-50">
+      <button type="button" disabled={savingDraft} onClick={() => void saveDraft()} className="h-11 rounded-xl border border-[#244832]/15 bg-[#eaf2ec] text-sm hover:bg-[#e4eee6] disabled:opacity-50">
         {savingDraft ? t.studio.savingDraft : t.studio.saveDraft}
       </button>
       {draft ? <p role={draftError ? "alert" : "status"} className={`text-center text-xs ${draftError ? "text-rose-200" : "text-emerald-200"}`}>{draft}</p> : null}
-      <p className="text-center text-[11px] text-white/35">
+      <p className="text-center text-[11px] text-[#294532]/45">
         {config.settings.termsUrl ? (
           <a href={config.settings.termsUrl} className="underline" target="_blank" rel="noreferrer">
             {t.studio.terms}

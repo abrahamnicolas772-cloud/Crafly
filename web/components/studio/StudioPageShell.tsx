@@ -6,12 +6,12 @@ import type { ReactNode } from "react";
 
 export function StudioFallback() {
   const t = useAppCopy();
-  return <p className="text-sm text-white/50">{t.studio.loading}</p>;
+  return <p className="text-sm text-[#294532]/60">{t.studio.loading}</p>;
 }
 
 export function StudioPageShell({ children }: { children: ReactNode }) {
   return (
-    <main className="relative h-dvh overflow-hidden bg-[#070a08] text-white">
+    <main className="relative h-dvh overflow-hidden bg-[#f5f8f5] text-[#14251a]">
       <MaintenanceBanner />
       <div
         aria-hidden
