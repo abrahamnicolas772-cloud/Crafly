@@ -165,8 +165,6 @@ export function drawEditedImage(
   let sy = Math.max(0, layer.cropY) * ih;
   let sw = Math.max(1, Math.min(iw - sx, layer.cropW * iw));
   let sh = Math.max(1, Math.min(ih - sy, layer.cropH * ih));
-  let drawW = dest.w;
-  let drawH = dest.h;
   if (layer.keepAspect && sw > 0 && sh > 0 && dest.w > 0 && dest.h > 0) {
     const quarterTurn = Math.abs(layer.orient % 180) === 90;
     const visibleRatio = quarterTurn ? sh / sw : sw / sh;
@@ -201,7 +199,7 @@ export function drawEditedImage(
   ctx.scale(layer.flipH ? -1 : 1, layer.flipV ? -1 : 1);
   ctx.globalAlpha = Math.min(1, Math.max(0, layer.opacity));
   ctx.filter = cssFilter(layer);
-  ctx.drawImage(img, sx, sy, sw, sh, -drawW / 2, -drawH / 2, drawW, drawH);
+  ctx.drawImage(img, sx, sy, sw, sh, -dest.w / 2, -dest.h / 2, dest.w, dest.h);
   ctx.filter = "none";
   if (layer.temperature) {
     ctx.globalCompositeOperation = "source-atop";
