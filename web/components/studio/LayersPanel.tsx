@@ -29,7 +29,6 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
   return (
     <section className="flex flex-col gap-3 px-1 py-3">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.layers}</p>
         <h2 className="mt-1 text-lg font-semibold">{t.studio.layersTitle}</h2>
       </div>
       <div className="rounded-xl border border-[#dce2dd] bg-[#f5f7f5] px-3 py-2.5 text-sm text-[#59645d]/65">{t.studio.background}</div>

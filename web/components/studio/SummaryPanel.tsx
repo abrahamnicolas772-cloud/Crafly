@@ -97,7 +97,6 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   return (
     <aside className="flex flex-col gap-5 rounded-2xl border border-[#dce2dd] bg-white/95 p-4 shadow-[0_18px_48px_rgba(29,42,32,.06)] backdrop-blur-xl md:p-5">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.recap}</p>
         <h2 className="mt-1 text-lg font-semibold">{t.studio.creation}</h2>
       </div>
 

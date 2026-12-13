@@ -89,7 +89,6 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
     return (
       <aside className="flex flex-col gap-4 px-1 py-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
           <h2 className="mt-1 text-lg font-semibold">{t.studio.multiSelect}</h2>
         </div>
         <AlignRow />
@@ -126,7 +125,6 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
     return (
       <aside className="flex flex-col gap-4 px-1 py-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
           <h2 className="mt-1 text-lg font-semibold">{layer.kind === "clipart" ? t.studio.cliparts : t.studio.image}</h2>
         </div>
         {locked ? <p className="text-xs text-[#59645d]/60">{t.studio.lockedHint}</p> : null}
@@ -307,7 +305,6 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
     return (
       <aside className="flex flex-col gap-4 px-1 py-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
           <h2 className="mt-1 text-lg font-semibold">{t.studio.text}</h2>
         </div>
         {overflow ? <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{t.studio.overflowWarn}</p> : null}
@@ -424,7 +421,6 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
   return (
     <aside className="flex flex-col gap-4 px-1 py-3">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#22c55e]">{t.studio.properties}</p>
         <h2 className="mt-1 text-lg font-semibold">{config.optionSet.name}</h2>
       </div>
       <dl className="space-y-3 rounded-xl border border-[#e3e8e3] bg-[#f8faf8] p-3">

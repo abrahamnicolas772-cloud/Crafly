@@ -270,7 +270,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
     <section className="flex flex-col gap-2">
       <div className="px-1 pb-1">
         <div className="flex items-center justify-between">
-          <div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#16803a]">{t.studio.tools}</p><h2 className="mt-1 text-sm font-semibold">{t.studio.customize}</h2></div>
+          <div><h2 className="text-sm font-semibold">{t.studio.customize}</h2></div>
           <span className="grid h-8 w-8 place-items-center rounded-lg border border-[#22c55e]/25 bg-[#e9f8ed] text-[#16803a]"><SlidersHorizontal size={15} /></span>
         </div>
         <p className="mt-1.5 text-[10px] leading-relaxed text-[#59645d]/50">{t.studio.instructions}</p>

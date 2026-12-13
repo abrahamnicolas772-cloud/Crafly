@@ -48,7 +48,6 @@ export function StudioProductPicker({ open, products, selectedId, onClose, onSel
       <section role="dialog" aria-modal="true" aria-label={t.studio.productPickerTitle} className="relative flex max-h-[90dvh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-[#dce2dd] bg-[#ffffff] shadow-[0_40px_140px_rgba(0,0,0,.7)]">
         <div className="flex flex-col gap-4 border-b border-[#dce2dd] p-5 sm:flex-row sm:items-end sm:justify-between sm:px-7 sm:py-6">
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#16803a]">CustomifyPro Studio · {t.studio.product}</p>
             <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#18221b] sm:text-2xl">{t.studio.productPickerTitle}</h2>
             <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#59645d]/55 sm:text-sm">{t.studio.productPickerBody}</p>
           </div>
@@ -92,7 +91,7 @@ export function StudioProductPicker({ open, products, selectedId, onClose, onSel
             </div>
           ) : <p className="grid min-h-48 place-items-center text-center text-sm text-[#59645d]/50">{t.studio.productPickerEmpty}</p>}
         </div>
-        <div className="flex items-center justify-between border-t border-[#dce2dd] px-5 py-3 sm:px-7"><p className="text-[10px] text-[#59645d]/45">{t.studio.productCount(visibleProducts.length)}</p><span className="hidden text-[10px] text-[#59645d]/40 sm:inline">CustomifyPro Studio</span></div>
+        <div className="flex items-center justify-between border-t border-[#dce2dd] px-5 py-3 sm:px-7"><p className="text-[10px] text-[#59645d]/45">{t.studio.productCount(visibleProducts.length)}</p></div>
       </section>
     </div>
   );
