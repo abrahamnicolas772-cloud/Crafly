@@ -8,18 +8,18 @@ import { Check } from "lucide-react";
 const plans = [
   {
     name: "Starter",
-    price: "29",
+    price: "14.99",
     items: ["300 commandes / mois", "Shopify", "Widget + stockage", "Support email"],
   },
   {
     name: "Pro",
-    price: "59",
+    price: "39.99",
     popular: true,
     items: ["1 500 commandes / mois", "Shopify, TikTok, Walmart", "Dashboard admin", "Fichiers atelier HD"],
   },
   {
     name: "Scale",
-    price: "119",
+    price: "119.99",
     items: ["Commandes illimitées", "Tous les canaux", "Support prioritaire", "Onboarding dédié"],
   },
 ];

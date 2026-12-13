@@ -10,9 +10,9 @@ import { useFormState, useFormStatus } from "react-dom";
 const initial: PayState = { error: null };
 
 const PLANS = [
-  { id: "starter" as const, name: "Starter", price: "29 $" },
-  { id: "pro" as const, name: "Pro", price: "59 $" },
-  { id: "scale" as const, name: "Scale", price: "119 $" },
+  { id: "starter" as const, name: "Starter", price: "14.99 $" },
+  { id: "pro" as const, name: "Pro", price: "39.99 $" },
+  { id: "scale" as const, name: "Scale", price: "119.99 $" },
 ];
 
 function Submit() {

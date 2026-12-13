@@ -8,9 +8,9 @@ import Link from "next/link";
 import { useState } from "react";
 
 const plans = [
-  { id: "starter" as const, name: "Starter", label: "CORE", price: 29, Icon: CircleDot },
-  { id: "pro" as const, name: "Pro", label: "OVERDRIVE", price: 59, popular: true, Icon: Layers3 },
-  { id: "scale" as const, name: "Scale", label: "TEAM", price: 119, Icon: Hexagon },
+  { id: "starter" as const, name: "Starter", label: "CORE", price: 14.99, Icon: CircleDot },
+  { id: "pro" as const, name: "Pro", label: "OVERDRIVE", price: 39.99, popular: true, Icon: Layers3 },
+  { id: "scale" as const, name: "Scale", label: "TEAM", price: 119.99, Icon: Hexagon },
 ];
 
 function PricingGlow() {
