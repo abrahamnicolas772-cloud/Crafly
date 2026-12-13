@@ -19,13 +19,13 @@ type Props = {
 
 function ToolSection({ title, icon: Icon, children, open, onToggle }: { title: string; icon: typeof ImagePlus; children: React.ReactNode; open: boolean; onToggle: () => void }) {
   return (
-    <section className="group overflow-hidden rounded-xl border border-[#e3e8e3] bg-[#ffffff]">
-      <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 py-3 text-left text-sm font-semibold text-[#3c473f]/85 transition hover:bg-[#f8faf8]">
-        <Icon size={15} className="text-[#16803a]" />
+    <section className={cn("group overflow-hidden rounded-xl border bg-white transition-colors", open ? "border-[#22c55e]/35 shadow-[0_5px_18px_rgba(34,197,94,.07)]" : "border-[#b9dfc4]/70 hover:border-[#22c55e]/35")}>
+      <button type="button" aria-expanded={open} onClick={onToggle} className={cn("flex min-h-11 w-full cursor-pointer items-center gap-2.5 px-3 py-3 text-left text-sm font-semibold text-[#26382c] transition", open ? "bg-[#effaf2] hover:bg-[#e9f8ed]" : "hover:bg-[#f3fbf5]")}>
+        <span className={cn("grid h-7 w-7 place-items-center rounded-lg transition-colors", open ? "bg-[#22c55e] text-white shadow-[0_3px_9px_rgba(34,197,94,.22)]" : "bg-[#e9f8ed] text-[#16803a]")}><Icon size={15} /></span>
         <span className="flex-1">{title}</span>
-        <ChevronDown size={14} className={cn("text-[#59645d]/45 transition", open && "rotate-180")} />
+        <ChevronDown size={14} className={cn("text-[#16803a]/60 transition", open && "rotate-180 text-[#16803a]")} />
       </button>
-      {open ? <div className="space-y-3 border-t border-[#e5e9e5] px-3 py-3">{children}</div> : null}
+      {open ? <div className="space-y-3 border-t border-[#d9efdf] px-3 py-3">{children}</div> : null}
     </section>
   );
 }
@@ -271,12 +271,12 @@ export function ToolPanel({ state, onChange, config }: Props) {
       <div className="px-1 pb-1">
         <div className="flex items-center justify-between">
           <div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#16803a]">{t.studio.tools}</p><h2 className="mt-1 text-sm font-semibold">{t.studio.customize}</h2></div>
-          <span className="grid h-8 w-8 place-items-center rounded-lg border border-[#22c55e]/15 bg-[#22c55e]/[0.06] text-[#16803a]"><SlidersHorizontal size={15} /></span>
+          <span className="grid h-8 w-8 place-items-center rounded-lg border border-[#22c55e]/25 bg-[#e9f8ed] text-[#16803a]"><SlidersHorizontal size={15} /></span>
         </div>
         <p className="mt-1.5 text-[10px] leading-relaxed text-[#59645d]/50">{t.studio.instructions}</p>
       </div>
 
-      <label className="flex h-10 items-center gap-2 rounded-xl border border-[#dce2dd] bg-[#f5f7f5] px-3 text-[#59645d]/50 transition focus-within:border-[#22c55e]/35 focus-within:text-[#16803a]">
+      <label className="flex h-10 items-center gap-2 rounded-xl border border-[#c9e5d0] bg-[#f3fbf5] px-3 text-[#16803a]/65 transition focus-within:border-[#22c55e]/60 focus-within:bg-white focus-within:text-[#16803a] focus-within:shadow-[0_0_0_3px_rgba(34,197,94,.09)]">
         <Search size={15} className="shrink-0" />
         <input value={searchTools} onChange={(event) => setSearchTools(event.target.value)} placeholder={t.studio.searchTools} aria-label={t.studio.searchTools} className="min-w-0 flex-1 bg-transparent text-sm text-[#18221b] outline-none placeholder:text-[#59645d]/45" />
         {searchTools ? <button type="button" onClick={() => setSearchTools("")} aria-label={t.studio.clearSearch} className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-[#59645d]/50 hover:bg-[#e9ede9] hover:text-[#18221b]"><X size={13} /></button> : null}
