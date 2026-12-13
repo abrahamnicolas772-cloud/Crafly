@@ -45,6 +45,13 @@ const PHOTOREALISTIC_MOCKUP_MIGRATIONS: Record<string, string> = {
 const PHOTOREALISTIC_PRINT_AREA_MIGRATIONS: Record<string, { from: number[]; to: number[] }> = {
   "/products/tote.svg": { from: [0.23, 0.32, 0.54, 0.42], to: [0.23, 0.4, 0.54, 0.4] },
   "/products/keychain.svg": { from: [0.32, 0.42, 0.36, 0.32], to: [0.37, 0.51, 0.26, 0.28] },
+  "/products/hoodie.svg": { from: [0.28, 0.3, 0.22, 0.28], to: [0.25, 0.18, 0.5, 0.64] },
+  "/products/mug.svg": { from: [0.32, 0.34, 0.18, 0.2], to: [0.14, 0.19, 0.58, 0.69] },
+  "/products/tee.svg": { from: [0.32, 0.28, 0.36, 0.34], to: [0.25, 0.17, 0.5, 0.66] },
+  "/products/hoodie-photo.png": { from: [0.32, 0.3, 0.36, 0.32], to: [0.25, 0.18, 0.5, 0.64] },
+  "/products/mug-photo.png": { from: [0.25, 0.42, 0.43, 0.25], to: [0.14, 0.19, 0.58, 0.69] },
+  "/products/tumbler-photo.png": { from: [0.29, 0.32, 0.42, 0.48], to: [0.29, 0.27, 0.42, 0.64] },
+  "/products/tee-photo.png": { from: [0.32, 0.28, 0.36, 0.34], to: [0.25, 0.17, 0.5, 0.66] },
 };
 
 function stateFromDraft(draft: StudioDraft) {

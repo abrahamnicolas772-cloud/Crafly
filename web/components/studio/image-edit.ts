@@ -171,10 +171,29 @@ export function drawEditedImage(
     const quarterTurn = Math.abs(layer.orient % 180) === 90;
     const visibleRatio = quarterTurn ? sh / sw : sw / sh;
     const boxRatio = dest.w / dest.h;
-    const visibleW = visibleRatio > boxRatio ? dest.w : dest.h * visibleRatio;
-    const visibleH = visibleRatio > boxRatio ? dest.w / visibleRatio : dest.h;
-    drawW = quarterTurn ? visibleH : visibleW;
-    drawH = quarterTurn ? visibleW : visibleH;
+    // Fill the print area like object-fit: cover, trimming the source instead
+    // of squeezing the uploaded photo or leaving blank strips on the product.
+    if (visibleRatio > boxRatio) {
+      if (quarterTurn) {
+        const nextH = Math.max(1, sw * boxRatio);
+        sy += (sh - nextH) / 2;
+        sh = nextH;
+      } else {
+        const nextW = Math.max(1, sh * boxRatio);
+        sx += (sw - nextW) / 2;
+        sw = nextW;
+      }
+    } else if (visibleRatio < boxRatio) {
+      if (quarterTurn) {
+        const nextW = Math.max(1, sh / boxRatio);
+        sx += (sw - nextW) / 2;
+        sw = nextW;
+      } else {
+        const nextH = Math.max(1, sw / boxRatio);
+        sy += (sh - nextH) / 2;
+        sh = nextH;
+      }
+    }
   }
   ctx.save();
   ctx.translate(dest.x + dest.w / 2, dest.y + dest.h / 2);

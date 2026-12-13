@@ -183,7 +183,18 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     let product: Rect | null = null;
     if (productImg?.complete && productImg.naturalWidth) {
       product = productRect(productImg);
-      ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
+      const supportsReverseView = /hoodie|tee|shirt|jersey|maillot|sweat/i.test(`${cfg.optionSet.mockupSrc} ${cfg.optionSet.name}`);
+      if (current.printSide === "back" && supportsReverseView) {
+        // A mirrored garment mockup gives the editor a distinct reverse-side
+        // view until a catalog-specific back photo is configured.
+        ctx.save();
+        ctx.translate(product.x + product.w / 2, product.y + product.h / 2);
+        ctx.scale(-1, 1);
+        ctx.drawImage(productImg, -product.w / 2, -product.h / 2, product.w, product.h);
+        ctx.restore();
+      } else {
+        ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
+      }
     }
     const zone = product ? printBox(product, cfg.optionSet) : null;
     const surface = productSurface(cfg.optionSet.mockupSrc);
