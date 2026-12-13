@@ -9,18 +9,18 @@ const plans = [
   {
     name: "Starter",
     price: "14.99",
-    items: ["300 commandes / mois", "Shopify", "Widget + stockage", "Support email"],
+    items: ["300 commandes / mois", "Shopify uniquement", "Widget + stockage", "Support email"],
   },
   {
     name: "Pro",
     price: "39.99",
     popular: true,
-    items: ["1 500 commandes / mois", "Shopify, TikTok, Walmart", "Dashboard admin", "Fichiers atelier HD"],
+    items: ["1 500 commandes / mois", "1 canal au choix", "Shopify, TikTok Shop ou Walmart", "Dashboard admin", "Fichiers atelier HD"],
   },
   {
     name: "Scale",
     price: "119.99",
-    items: ["Commandes illimitées", "Tous les canaux", "Support prioritaire", "Onboarding dédié"],
+    items: ["Commandes illimitées", "Tous les canaux sans limite", "Support prioritaire", "Onboarding dédié"],
   },
 ];
 

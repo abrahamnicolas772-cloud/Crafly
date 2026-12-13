@@ -7,11 +7,13 @@ import { disconnectChannelAction, getChannelConnectionsAction, startShopifyConne
 import { MerchantToast, useMerchantToast } from "./MerchantToast";
 
 type Connection = { id: "shopify" | "tiktok" | "walmart"; status: string; connectedAt: string | null; lastSyncedAt: string | null; shop: string | null };
+type PlanId = "starter" | "pro" | "scale";
 
 export function MerchantIntegrations() {
   const t = useAppCopy();
   const { message, toast } = useMerchantToast();
   const [connections, setConnections] = useState<Connection[]>([]);
+  const [plan, setPlan] = useState<PlanId>("starter");
   const [shop, setShop] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -26,6 +28,7 @@ export function MerchantIntegrations() {
       else {
         setError(null);
         setConnections(result.data?.data ?? []);
+        setPlan(result.data?.plan ?? "starter");
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Impossible de rafraîchir les intégrations.");
@@ -112,6 +115,12 @@ export function MerchantIntegrations() {
   const shopifyConnected = shopify?.status === "connected";
   const tiktokConnected = tiktok?.status === "connected";
   const walmartConnected = walmart?.status === "connected";
+  const selectedChannel = connections.find((connection) => connection.status === "connected" || connection.status === "pending");
+  const channelRestriction = (channel: Connection["id"]) => {
+    if (plan === "starter" && channel !== "shopify") return "Le plan Starter inclut Shopify uniquement.";
+    if (plan === "pro" && selectedChannel && selectedChannel.id !== channel) return `Le plan Pro inclut un seul canal. Déconnectez ${selectedChannel.id === "tiktok" ? "TikTok Shop" : selectedChannel.id === "walmart" ? "Walmart" : "Shopify"} pour en choisir un autre.`;
+    return null;
+  };
 
   return (
     <div className="space-y-6">
@@ -127,6 +136,9 @@ export function MerchantIntegrations() {
       </div>
       {error ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.07] px-4 py-3 text-sm text-rose-200">{error}</p> : null}
       {warning ? <p role="status" className="rounded-xl border border-amber-300/20 bg-amber-300/[0.07] px-4 py-3 text-sm text-amber-100">{warning}</p> : null}
+      <p className="rounded-xl border border-[#22c55e]/20 bg-[#22c55e]/[0.06] px-4 py-3 text-xs leading-5 text-white/70">
+        {plan === "starter" ? "Starter : Shopify uniquement." : plan === "pro" ? `Pro : un seul canal au choix${selectedChannel ? ` — ${selectedChannel.id === "tiktok" ? "TikTok Shop" : selectedChannel.id === "walmart" ? "Walmart" : "Shopify"} sélectionné` : " — choisissez Shopify, TikTok Shop ou Walmart"}.` : "Scale : commandes illimitées et accès à tous les canaux."}
+      </p>
       <div className="grid gap-4 md:grid-cols-3">
         {[
           { id: "shopify", name: "Shopify", ready: true, detail: "Import automatique des commandes et des personnalisations." },
@@ -164,6 +176,8 @@ export function MerchantIntegrations() {
                     {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Unplug className="h-4 w-4" />} Déconnecter
                   </button>
                 </div>
+              ) : channelRestriction("shopify") ? (
+                <p className="mt-5 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-3 text-xs leading-5 text-white/45">{channelRestriction("shopify")}</p>
               ) : (
                 <div className="mt-5 space-y-2.5">
                   <label className="block text-xs text-white/50" htmlFor="shopify-domain">Domaine de la boutique</label>
@@ -185,6 +199,8 @@ export function MerchantIntegrations() {
                     {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Unplug className="h-4 w-4" />} Déconnecter
                   </button>
                 </div>
+              ) : channelRestriction("tiktok") ? (
+                <p className="mt-5 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-3 text-xs leading-5 text-white/45">{channelRestriction("tiktok")}</p>
               ) : (
                 <button type="button" disabled={loading} onClick={() => void connect("tiktok")} className="landing-cta mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-[#06120a] disabled:opacity-50">
                   {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <><PlugZap className="h-4 w-4" /> Connecter TikTok Shop <ExternalLink className="h-3.5 w-3.5" /></>}
@@ -202,6 +218,8 @@ export function MerchantIntegrations() {
                     {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Unplug className="h-4 w-4" />} Déconnecter
                   </button>
                 </div>
+              ) : channelRestriction("walmart") ? (
+                <p className="mt-5 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-3 text-xs leading-5 text-white/45">{channelRestriction("walmart")}</p>
               ) : (
                 <button type="button" disabled={loading} onClick={() => void connect("walmart")} className="landing-cta mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-[#06120a] disabled:opacity-50">
                   {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <><PlugZap className="h-4 w-4" /> Connecter Walmart <ExternalLink className="h-3.5 w-3.5" /></>}

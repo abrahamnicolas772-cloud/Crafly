@@ -16,21 +16,21 @@ export const STUDIO_PLANS: Record<StudioPlanId, StudioPlan> = {
     name: "Starter",
     price: "14.99",
     detail: "300 commandes / mois",
-    items: ["300 commandes / mois", "Shopify", "Widget + stockage", "Support email"],
+    items: ["300 commandes / mois", "Shopify uniquement", "Widget + stockage", "Support email"],
   },
   pro: {
     id: "pro",
     name: "Pro",
     price: "39.99",
     detail: "1 500 commandes / mois",
-    items: ["1 500 commandes / mois", "Shopify, TikTok, Walmart", "Dashboard admin", "Fichiers atelier HD"],
+    items: ["1 500 commandes / mois", "1 canal au choix", "Shopify, TikTok Shop ou Walmart", "Dashboard admin", "Fichiers atelier HD"],
   },
   scale: {
     id: "scale",
     name: "Scale",
     price: "119.99",
     detail: "Commandes illimitées",
-    items: ["Commandes illimitées", "Tous les canaux", "Support prioritaire", "Onboarding dédié"],
+    items: ["Commandes illimitées", "Tous les canaux sans limite", "Support prioritaire", "Onboarding dédié"],
   },
 };
 

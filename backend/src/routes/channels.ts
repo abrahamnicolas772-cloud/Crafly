@@ -25,15 +25,40 @@ const ConnectBody = z.object({
   shop: z.string().min(3).optional(),
 });
 
+async function assertPlanAllowsChannel(tenantId: string, channel: z.infer<typeof ChannelParam>) {
+  const tenant = await pool.query(`SELECT plan FROM tenants WHERE id = $1 LIMIT 1`, [tenantId]);
+  const plan = tenant.rows[0]?.plan as string | undefined;
+  if (!plan) throw new AppError(404, "Compte marchand introuvable", "TENANT_NOT_FOUND");
+
+  if (plan === "starter" && channel !== "shopify") {
+    throw new AppError(403, "Le plan Starter inclut Shopify uniquement. Passez à Pro pour choisir un autre canal.", "PLAN_CHANNEL_NOT_INCLUDED");
+  }
+  if (plan === "pro") {
+    const active = await pool.query(
+      `SELECT channel FROM channel_connections
+       WHERE tenant_id = $1 AND status IN ('connected', 'pending') AND channel <> $2
+       LIMIT 1`,
+      [tenantId, channel],
+    );
+    if (active.rows.length) {
+      throw new AppError(403, "Le plan Pro autorise un seul canal. Déconnectez le canal actuel avant d’en choisir un autre.", "PLAN_CHANNEL_LIMIT");
+    }
+  }
+  if (plan !== "starter" && plan !== "pro" && plan !== "scale") {
+    throw new AppError(403, "Le plan de ce compte ne permet pas de connecter un canal.", "PLAN_INVALID");
+  }
+}
+
 channelsRouter.get("/", requireAuth, async (req, res) => {
   const tenantId = req.auth!.tenantId;
-  const rows = await pool.query(
+  const [rows, tenant] = await Promise.all([pool.query(
     `SELECT id, channel, status, connected_at, last_synced_at, credentials
      FROM channel_connections WHERE tenant_id = $1`,
     [tenantId],
-  );
+  ), pool.query(`SELECT plan FROM tenants WHERE id = $1 LIMIT 1`, [tenantId])]);
   const byChannel = new Map(rows.rows.map((row) => [row.channel as string, row]));
   res.json({
+    plan: tenant.rows[0]?.plan ?? "starter",
     data: CHANNEL_IDS.map((id) => {
       const row = byChannel.get(id);
       return {
@@ -51,6 +76,7 @@ channelsRouter.post("/:channel/connect", requireAuth, async (req, res) => {
   const channel = ChannelParam.parse(routeParam(req.params.channel));
   const adapter = getChannelAdapter(channel);
   const tenantId = req.auth!.tenantId;
+  await assertPlanAllowsChannel(tenantId, channel);
   const body = ConnectBody.parse(req.body ?? {});
   const shop = channel === "shopify" ? normalizeShop(body.shop ?? (typeof req.query.shop === "string" ? req.query.shop : "")) : "";
   if (channel === "shopify" && !shop) {
@@ -126,6 +152,7 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
   if (!pendingCredentials.state || pendingCredentials.state !== query.state) {
     throw new AppError(400, "Demande de connexion expirée ou déjà utilisée", "INVALID_STATE");
   }
+  await assertPlanAllowsChannel(tenantId, channel);
   const result = await adapter.handleCallback(query.code, tenantId, query.sellerId);
   const connectedLastSync = channel === "walmart" ? null : new Date().toISOString();
   const shop = channel === "shopify"

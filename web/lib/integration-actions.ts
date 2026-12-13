@@ -29,7 +29,7 @@ async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<Acti
 }
 
 export async function getChannelConnectionsAction() {
-  return apiRequest<{ data: ChannelStatus[] }>("/v1/channels");
+  return apiRequest<{ plan: "starter" | "pro" | "scale"; data: ChannelStatus[] }>("/v1/channels");
 }
 
 export async function startShopifyConnectionAction(shopInput: string) {
