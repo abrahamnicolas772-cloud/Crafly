@@ -8,6 +8,7 @@ backend/data/
 *.log
 .DS_Store
 .next/
+.next-dev/
 .vercel/
 
 # backups

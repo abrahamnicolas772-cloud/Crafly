@@ -14,12 +14,16 @@ export type AuthState = { error: string | null; message?: string | null };
 export type ForgotPasswordState = { error: string | null; message: string | null };
 export type AdminSetupState = { error: string | null; message: string | null };
 
+function hasStrongPassword(value: string) {
+  return value.length >= 12 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value) && /[^A-Za-z0-9]/.test(value);
+}
+
 export async function setupAdminAction(_prev: AdminSetupState, formData: FormData): Promise<AdminSetupState> {
   const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
   const confirm = String(formData.get("confirm") || "");
   const token = String(formData.get("bootstrapToken") || "");
-  if (password.length < 12) return { error: "Use a password with at least 12 characters.", message: null };
+  if (!hasStrongPassword(password)) return { error: "Use 12+ characters with upper and lowercase letters, a number, and a symbol.", message: null };
   if (password !== confirm) return { error: "The passwords do not match.", message: null };
   if (!token) return { error: "Open the one-time setup link provided for this account.", message: null };
   if (!API_URL) return { error: "The account service is not configured.", message: null };
@@ -118,8 +122,8 @@ export async function registerAction(prev: AuthState, formData: FormData) {
   const tenantName = String(formData.get("tenantName") || "").trim();
   const email = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
-  if (tenantName.length < 2 || !email.includes("@") || password.length < 8) {
-    return { error: "Saisissez le nom de la boutique, un email valide et un mot de passe d’au moins 8 caractères." };
+  if (tenantName.length < 2 || !email.includes("@") || !hasStrongPassword(password)) {
+    return { error: "Enter a shop name, a valid email, and a password with 12+ characters, uppercase and lowercase letters, a number, and a symbol." };
   }
 
   try {
@@ -183,8 +187,8 @@ export async function resetPasswordAction(_prev: AuthState, formData: FormData) 
   const token = String(formData.get("token") || "");
   const password = String(formData.get("password") || "");
   const confirm = String(formData.get("confirm") || "");
-  if (password.length < 8) {
-    return { error: "Le mot de passe doit contenir au moins 8 caractères." };
+  if (!hasStrongPassword(password)) {
+    return { error: "Use 12+ characters with uppercase and lowercase letters, a number, and a symbol." };
   }
   if (password !== confirm) {
     return { error: "Les mots de passe ne correspondent pas." };

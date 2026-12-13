@@ -65,7 +65,7 @@ export function SignupForm({ from }: { from?: string }) {
           type={showPassword ? "text" : "password"}
           autoComplete="new-password"
           required
-          minLength={8}
+          minLength={12}
           placeholder={t.auth.password}
           className={`${fieldClass} pr-11`}
         />

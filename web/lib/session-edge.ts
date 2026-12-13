@@ -24,8 +24,14 @@ export async function getEdgeSession(raw?: string | null): Promise<SessionUser |
     const bytes = Uint8Array.from(payloadBinary, (character) => character.charCodeAt(0));
     const user = JSON.parse(new TextDecoder().decode(bytes)) as SessionUser;
     const roles: Role[] = ["admin", "merchant", "client"];
-    if (!roles.includes(user.role) || !user.email || !user.name) return null;
-    return user;
+    const issuedAt = (user as SessionUser & { iat?: number }).iat;
+    const expiresAt = (user as SessionUser & { exp?: number }).exp;
+    const now = Math.floor(Date.now() / 1000);
+    if (!roles.includes(user.role) || !user.email || !user.name || !issuedAt || !expiresAt || issuedAt > now + 60 || expiresAt <= now) return null;
+    const session = { ...user } as SessionUser & { iat?: number; exp?: number };
+    delete session.iat;
+    delete session.exp;
+    return session;
   } catch {
     return null;
   }

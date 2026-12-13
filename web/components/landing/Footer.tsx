@@ -69,7 +69,10 @@ export function Footer() {
           </div>
           <div className="flex flex-wrap items-center gap-5">
             <Link href="/cookies" className="transition hover:text-white/80">{t.footer.companyItems[1]}</Link>
-            <a href="/#legal" className="transition hover:text-white/80">{t.footer.terms}</a>
+            <Link href="/privacy" className="transition hover:text-white/80">Privacy</Link>
+            <Link href="/terms" className="transition hover:text-white/80">{t.footer.terms}</Link>
+            <Link href="/data-deletion" className="transition hover:text-white/80">Data deletion</Link>
+            <Link href="/security" className="transition hover:text-white/80">Security</Link>
             <a href="https://nicolabs.space" target="_blank" rel="noreferrer" className="transition hover:text-white/70">{t.footer.developed} · NicoLabs</a>
           </div>
         </div>

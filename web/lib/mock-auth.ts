@@ -35,7 +35,8 @@ export function login(email: string, password: string): SessionUser | null {
 }
 
 export function encodeSession(user: SessionUser) {
-  const payload = Buffer.from(JSON.stringify(user)).toString("base64url");
+  const now = Math.floor(Date.now() / 1000);
+  const payload = Buffer.from(JSON.stringify({ ...user, iat: now, exp: now + 60 * 60 * 24 * 7 })).toString("base64url");
   const signature = createHmac("sha256", sessionSecret()).update(payload).digest("base64url");
   return `${payload}.${signature}`;
 }
@@ -55,10 +56,15 @@ export function getSession(raw?: string | null): SessionUser | null {
 }
 
 function parseUser(decoded: string): SessionUser | null {
-  const parsed = JSON.parse(decoded) as SessionUser;
+  const parsed = JSON.parse(decoded) as SessionUser & { iat?: number; exp?: number };
   if (!isValidRole(parsed.role)) return null;
   if (!parsed.email || !parsed.name) return null;
-  return parsed;
+  const now = Math.floor(Date.now() / 1000);
+  if (!parsed.iat || !parsed.exp || parsed.iat > now + 60 || parsed.exp <= now) return null;
+  const session = { ...parsed };
+  delete session.iat;
+  delete session.exp;
+  return session;
 }
 
 export function logout() {

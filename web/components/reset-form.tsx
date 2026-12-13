@@ -45,7 +45,7 @@ export function ResetForm({ token }: { token: string }) {
           type={show ? "text" : "password"}
           autoComplete="new-password"
           required
-          minLength={8}
+          minLength={12}
           placeholder={t.auth.newPassword}
           className={`${fieldClass} pr-11`}
         />
@@ -66,7 +66,7 @@ export function ResetForm({ token }: { token: string }) {
           type={show ? "text" : "password"}
           autoComplete="new-password"
           required
-          minLength={8}
+          minLength={12}
           placeholder={t.auth.confirmPassword}
           className={fieldClass}
         />

@@ -41,7 +41,7 @@ async function ensureAvatarColumn() {
 const RegisterSchema = z.object({
   tenantName: z.string().min(2),
   email: z.string().email(),
-  password: z.string().min(8),
+  password: z.string().min(12).regex(/[a-z]/).regex(/[A-Z]/).regex(/\d/).regex(/[^A-Za-z0-9]/),
 });
 
 const LoginSchema = z.object({
@@ -212,7 +212,7 @@ authRouter.post("/reset-password", async (req, res) => {
   await ensureResetTable();
   const body = z.object({
     token: z.string().min(10),
-    password: z.string().min(8),
+    password: z.string().min(12).regex(/[a-z]/).regex(/[A-Z]/).regex(/\d/).regex(/[^A-Za-z0-9]/),
   }).parse(req.body);
   const tokenHash = createHash("sha256").update(body.token).digest("hex");
   const passwordHash = await bcrypt.hash(body.password, 12);
