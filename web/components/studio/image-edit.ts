@@ -161,10 +161,10 @@ export function drawEditedImage(
 ) {
   const iw = img.naturalWidth || img.width;
   const ih = img.naturalHeight || img.height;
-  const sx = Math.max(0, layer.cropX) * iw;
-  const sy = Math.max(0, layer.cropY) * ih;
-  const sw = Math.max(1, Math.min(iw - sx, layer.cropW * iw));
-  const sh = Math.max(1, Math.min(ih - sy, layer.cropH * ih));
+  let sx = Math.max(0, layer.cropX) * iw;
+  let sy = Math.max(0, layer.cropY) * ih;
+  let sw = Math.max(1, Math.min(iw - sx, layer.cropW * iw));
+  let sh = Math.max(1, Math.min(ih - sy, layer.cropH * ih));
   let drawW = dest.w;
   let drawH = dest.h;
   if (layer.keepAspect && sw > 0 && sh > 0 && dest.w > 0 && dest.h > 0) {
