@@ -64,7 +64,14 @@ function wrapCanvasText(ctx: CanvasRenderingContext2D, value: string, maxWidth: 
   return lines;
 }
 
-function drawMockupLighting(ctx: CanvasRenderingContext2D, zone: Rect, surface: ReturnType<typeof productSurface>) {
+function drawMockupLighting(
+  ctx: CanvasRenderingContext2D,
+  zone: Rect,
+  surface: ReturnType<typeof productSurface>,
+  productImg: HTMLImageElement | null,
+  product: Rect | null,
+  reverse: boolean,
+) {
   ctx.save();
   clipPrintSurface(ctx, zone, surface);
 
@@ -72,20 +79,20 @@ function drawMockupLighting(ctx: CanvasRenderingContext2D, zone: Rect, surface: 
   // while preserving its original colors and leaving the production export flat.
   if (surface === "cylinder" || surface === "tapered") {
     const shade = ctx.createLinearGradient(zone.x, 0, zone.x + zone.w, 0);
-    shade.addColorStop(0, "rgba(16, 24, 32, 0.16)");
-    shade.addColorStop(0.12, "rgba(16, 24, 32, 0.04)");
+    shade.addColorStop(0, "rgba(16, 24, 32, 0.22)");
+    shade.addColorStop(0.12, "rgba(16, 24, 32, 0.06)");
     shade.addColorStop(0.34, "rgba(255, 255, 255, 0)");
     shade.addColorStop(0.5, "rgba(255, 255, 255, 0.04)");
     shade.addColorStop(0.68, "rgba(255, 255, 255, 0)");
-    shade.addColorStop(0.88, "rgba(16, 24, 32, 0.04)");
-    shade.addColorStop(1, "rgba(16, 24, 32, 0.14)");
+    shade.addColorStop(0.88, "rgba(16, 24, 32, 0.06)");
+    shade.addColorStop(1, "rgba(16, 24, 32, 0.2)");
     ctx.globalCompositeOperation = "multiply";
     ctx.fillStyle = shade;
     ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
 
     const highlight = ctx.createLinearGradient(zone.x + zone.w * 0.28, 0, zone.x + zone.w * 0.52, 0);
     highlight.addColorStop(0, "rgba(255, 255, 255, 0)");
-    highlight.addColorStop(0.52, "rgba(255, 255, 255, 0.16)");
+    highlight.addColorStop(0.52, "rgba(255, 255, 255, 0.22)");
     highlight.addColorStop(1, "rgba(255, 255, 255, 0)");
     ctx.globalCompositeOperation = "screen";
     ctx.fillStyle = highlight;
@@ -98,6 +105,24 @@ function drawMockupLighting(ctx: CanvasRenderingContext2D, zone: Rect, surface: 
     ctx.globalCompositeOperation = "soft-light";
     ctx.fillStyle = fabricLight;
     ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
+  }
+
+  // Reuse the real product photo's folds, seams, and highlights as a subtle
+  // texture layer so customer artwork follows the lighting of the mockup.
+  if (productImg?.complete && product && productImg.naturalWidth) {
+    ctx.save();
+    if (reverse) {
+      ctx.translate(product.x + product.w / 2, product.y + product.h / 2);
+      ctx.scale(-1, 1);
+      ctx.translate(-(product.x + product.w / 2), -(product.y + product.h / 2));
+    }
+    ctx.globalAlpha = surface === "flat" ? 0.2 : 0.28;
+    ctx.globalCompositeOperation = "multiply";
+    ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
+    ctx.globalAlpha = surface === "flat" ? 0.07 : 0.1;
+    ctx.globalCompositeOperation = "screen";
+    ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -180,10 +205,10 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     ctx.translate(-CANVAS_W / 2, -CANVAS_H / 2);
 
     const productImg = productRef.current;
+    const supportsReverseView = /hoodie|tee|shirt|jersey|maillot|sweat/i.test(`${cfg.optionSet.mockupSrc} ${cfg.optionSet.name}`);
     let product: Rect | null = null;
     if (productImg?.complete && productImg.naturalWidth) {
       product = productRect(productImg);
-      const supportsReverseView = /hoodie|tee|shirt|jersey|maillot|sweat/i.test(`${cfg.optionSet.mockupSrc} ${cfg.optionSet.name}`);
       if (current.printSide === "back" && supportsReverseView) {
         // A mirrored garment mockup gives the editor a distinct reverse-side
         // view until a catalog-specific back photo is configured.
@@ -287,7 +312,10 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
 
       }
 
-      if (!exportModeRef.current) drawMockupLighting(ctx, zone, surface);
+      if (!exportModeRef.current) {
+        const reverse = current.printSide === "back" && supportsReverseView;
+        drawMockupLighting(ctx, zone, surface, productImg, product, reverse);
+      }
 
       // Draw selection controls after the lighting pass so handles stay crisp.
       if (!exportModeRef.current && mode === "edit") {
