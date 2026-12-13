@@ -106,7 +106,7 @@ body {
 
 .studio-scroll-visible {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+  scrollbar-color: rgba(22, 163, 74, 0.48) transparent;
 }
 
 .studio-scroll-visible::-webkit-scrollbar {
@@ -120,11 +120,16 @@ body {
 
 .studio-scroll-visible::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(22, 163, 74, 0.48);
 }
 
 .studio-scroll-visible::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.58);
+  background: rgba(22, 163, 74, 0.72);
+}
+
+.studio-ui-font {
+  font-family: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
 }
 
 .btn-glass {

@@ -327,7 +327,7 @@ export function StudioWorkspace() {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="studio-ui-font flex h-full min-h-0 flex-col">
       <header className="mb-2 grid min-h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-[#155b3b] bg-[#073b2a] px-2.5 py-2 text-white shadow-[0_10px_30px_rgba(7,59,42,.14)] sm:mb-3 sm:min-h-[60px] sm:px-4">
         <div className="inline-flex min-w-0 items-center gap-2.5 text-sm text-white/85 sm:gap-3">
           <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/[0.08] text-white/85 transition hover:border-[#4ade80]/45 hover:bg-[#4ade80]/15 hover:text-[#86efac]">
@@ -414,7 +414,7 @@ export function StudioWorkspace() {
             snapshotRef={snapshotRef}
           />
         </div>
-        <div className="studio-scroll hidden min-h-0 flex-col overflow-y-auto rounded-2xl border border-[#e0e5e0] bg-white/90 p-2 xl:flex">
+        <div className="studio-scroll studio-scroll-visible hidden min-h-0 flex-col overflow-y-auto rounded-2xl border border-[#e0e5e0] bg-white/90 p-2 xl:flex">
           <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#cce8d3] bg-[#eaf6ed]/95 p-1 backdrop-blur">
             {([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => (
               <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-[#0b5635] text-white shadow-sm" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
@@ -425,7 +425,7 @@ export function StudioWorkspace() {
       </div>
 
       {tabletRight ? (
-        <div className="studio-scroll fixed inset-y-0 right-0 z-40 hidden w-[min(380px,92vw)] overflow-y-auto border-l border-[#dce2dd] bg-[#ffffff] p-4 shadow-2xl sm:block xl:hidden">
+        <div className="studio-scroll studio-scroll-visible fixed inset-y-0 right-0 z-40 hidden w-[min(380px,92vw)] overflow-y-auto border-l border-[#dce2dd] bg-[#ffffff] p-4 shadow-2xl sm:block xl:hidden">
           <div className="mb-3 flex justify-end">
             <button type="button" className="grid h-9 w-9 place-items-center rounded-lg border border-[#dce2dd]" onClick={() => setTabletRight(false)} aria-label={t.studio.closePanel}>
               <X className="h-4 w-4" />
@@ -437,7 +437,7 @@ export function StudioWorkspace() {
       ) : null}
 
       {sheet ? (
-        <div className="studio-scroll fixed inset-x-0 bottom-16 z-40 max-h-[70vh] overflow-y-auto rounded-t-3xl border border-[#dce2dd] bg-white p-4 shadow-[0_-20px_60px_rgba(0,0,0,0.45)] md:hidden">
+        <div className="studio-scroll studio-scroll-visible fixed inset-x-0 bottom-16 z-40 max-h-[70vh] overflow-y-auto rounded-t-3xl border border-[#dce2dd] bg-white p-4 shadow-[0_-20px_60px_rgba(0,0,0,0.45)] md:hidden">
           <div className="mb-3 flex justify-end">
             <button type="button" className="grid h-10 w-10 place-items-center rounded-xl border border-[#dce2dd]" onClick={() => setSheet(null)} aria-label={t.studio.closePanel}>
               <X className="h-4 w-4" />

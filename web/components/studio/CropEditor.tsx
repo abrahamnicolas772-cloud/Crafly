@@ -163,7 +163,7 @@ export function CropEditor({ layer, onApply, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center bg-black/70 p-3 sm:p-4">
-      <div className="studio-scroll max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#dfe5df] bg-white p-3 shadow-2xl sm:p-4">
+      <div className="studio-scroll studio-scroll-visible max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#dfe5df] bg-white p-3 shadow-2xl sm:p-4">
         <div className="sticky top-0 z-10 mb-3 flex items-center justify-between bg-white py-1">
           <h2 className="text-lg font-semibold">{t.studio.cropEditor}</h2>
           <button type="button" className="text-sm text-[#59645d]/60" onClick={onClose}>
