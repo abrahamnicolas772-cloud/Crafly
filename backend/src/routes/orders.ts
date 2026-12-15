@@ -15,6 +15,7 @@ ordersRouter.get("/", async (req, res) => {
   const result = await pool.query(
     `SELECT o.id, o.platform, o.external_order_id, o.status, o.marketplace_status, o.customer_email,
             o.line_items, o.placed_at, o.created_at, o.production_review, o.production_review_note, o.production_reviewed_at,
+            o.workshop_operator, o.workshop_stage, o.shipping_carrier, o.shipping_tracking, o.shipped_at,
             COALESCE(
               (SELECT json_agg(json_build_object(
                 'id', c.id,
@@ -112,6 +113,58 @@ ordersRouter.get("/:id", async (req, res) => {
   res.json(result.rows[0]);
 });
 
+ordersRouter.get("/workshop/queue", async (req, res) => {
+  const result = await pool.query(`SELECT o.id, o.external_order_id, o.platform, o.status, o.workshop_operator, o.workshop_stage,
+    o.shipping_carrier, o.shipping_tracking, o.shipped_at, o.placed_at, o.line_items, u.email AS operator_email
+    FROM orders o LEFT JOIN users u ON u.id=o.workshop_operator AND u.tenant_id=o.tenant_id
+    WHERE o.tenant_id=$1 AND o.production_review='approved' AND (o.status IN ('ready','sent_to_workshop') OR (o.status='fulfilled' AND o.workshop_stage='shipped'))
+    ORDER BY o.placed_at DESC LIMIT 200`, [req.auth!.tenantId]);
+  const operators = await pool.query(`SELECT id, email FROM users WHERE tenant_id=$1 ORDER BY email`, [req.auth!.tenantId]);
+  return res.json({ data: result.rows, operators: operators.rows });
+});
+
+ordersRouter.get("/:id/workshop-history", async (req, res) => {
+  const result = await pool.query(`SELECT e.details, e.created_at, u.email AS actor FROM workshop_events e
+    LEFT JOIN users u ON u.id=e.user_id AND u.tenant_id=e.tenant_id
+    WHERE e.order_id=$1 AND e.tenant_id=$2 ORDER BY e.created_at DESC LIMIT 100`, [routeParam(req.params.id), req.auth!.tenantId]);
+  res.json({ data: result.rows });
+});
+
+ordersRouter.patch("/:id/workshop", async (req, res) => {
+  const body = z.object({ operator: z.string().uuid().nullable(), stage: z.enum(["printing","inspection","packing","shipped"]),
+    carrier: z.string().trim().max(100), tracking: z.string().trim().max(160) }).parse(req.body);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const order = await client.query(`SELECT id, workshop_stage FROM orders WHERE id=$1 AND tenant_id=$2 AND production_review='approved'
+      AND status IN ('ready','sent_to_workshop') AND NOT (
+        (platform='manual' AND COALESCE(marketplace_status,'')='PAYMENT_PENDING') OR
+        (platform='tiktok' AND COALESCE(marketplace_status,'') IN ('UNPAID','ON_HOLD','CANCELLED')) OR
+        (platform='shopify' AND COALESCE(marketplace_status,'') IN ('CANCELLED','PENDING','AUTHORIZED','EXPIRED','PARTIALLY_PAID','PARTIALLY_REFUNDED','REFUNDED','VOIDED')) OR
+        (platform='walmart' AND COALESCE(marketplace_status,'') IN ('CANCELLED','FRAUD_CANCEL','PO_LINE_AUTOCANCELLED')))
+      FOR UPDATE`, [routeParam(req.params.id), req.auth!.tenantId]);
+    if (!order.rowCount) throw new AppError(409, "Commande non disponible en atelier.", "WORKSHOP_UNAVAILABLE");
+    if (body.operator) {
+      const operator = await client.query(`SELECT id FROM users WHERE id=$1 AND tenant_id=$2`, [body.operator, req.auth!.tenantId]);
+      if (!operator.rowCount) throw new AppError(400, "Opérateur introuvable.", "INVALID_OPERATOR");
+    }
+    const stages = ["printing","inspection","packing","shipped"];
+    if (stages.indexOf(body.stage) > stages.indexOf(order.rows[0].workshop_stage) + 1) throw new AppError(409, "Terminez les étapes précédentes.", "INVALID_STAGE");
+    if (stages.indexOf(body.stage) < stages.indexOf(order.rows[0].workshop_stage)) throw new AppError(409, "Une étape terminée ne peut pas être annulée.", "INVALID_STAGE");
+    if (!body.operator) throw new AppError(400, "Attribuez un opérateur.", "OPERATOR_REQUIRED");
+    if (body.stage === "shipped" && (!body.carrier || !body.tracking)) throw new AppError(400, "Transporteur et suivi requis.", "TRACKING_REQUIRED");
+    const updated = await client.query(`UPDATE orders SET workshop_operator=$1, workshop_stage=$2, shipping_carrier=$3, shipping_tracking=$4,
+      shipped_at=CASE WHEN $2='shipped' THEN now() ELSE NULL END, status=CASE WHEN $2='shipped' THEN 'fulfilled' ELSE 'sent_to_workshop' END
+      WHERE id=$5 AND tenant_id=$6 RETURNING id, status, workshop_operator, workshop_stage, shipping_carrier, shipping_tracking, shipped_at`,
+      [body.operator, body.stage, body.carrier || null, body.tracking || null, order.rows[0].id, req.auth!.tenantId]);
+    await client.query(`INSERT INTO workshop_events (tenant_id, order_id, user_id, details) VALUES ($1,$2,$3,$4::jsonb)`,
+      [req.auth!.tenantId, order.rows[0].id, req.auth!.userId ?? null, JSON.stringify(body)]);
+    await client.query("COMMIT");
+    res.json({ data: updated.rows[0] });
+  } catch (error) { await client.query("ROLLBACK"); throw error; }
+  finally { client.release(); }
+});
+
 ordersRouter.get("/:id/review", async (req, res) => {
   const result = await pool.query(`SELECT e.decision, e.note, e.created_at, u.email AS reviewer
     FROM production_review_events e LEFT JOIN users u ON u.id=e.user_id AND u.tenant_id=e.tenant_id
@@ -152,7 +205,7 @@ ordersRouter.patch("/:id/review", async (req, res) => {
   const id = routeParam(req.params.id);
   const result = await pool.query(
     `UPDATE orders SET production_review = $1, production_review_note = $2, production_reviewed_at = now(),
-       production_reviewed_by = $3, status = CASE WHEN $1 = 'changes_requested' THEN 'customizing' ELSE status END
+       production_reviewed_by = $3, status = CASE WHEN $1 = 'changes_requested' THEN 'customizing' ELSE 'ready' END
      WHERE id = $4 AND tenant_id = $5 AND status IN ('received','customizing','ready')
        AND ($1 <> 'approved' OR NOT (
          (platform='manual' AND COALESCE(marketplace_status,'')='PAYMENT_PENDING') OR

@@ -15,6 +15,7 @@ export function MerchantShell({ user, children }: { user: SessionUser; children:
     "/merchant/dashboard": t.merchantNav.dashboard,
     "/merchant/options": t.merchantNav.options,
     "/merchant/orders": t.merchantNav.orders,
+    "/merchant/workshop": t.merchantNav.workshop,
     "/merchant/integrations": t.merchantNav.integrations,
     "/merchant/settings": t.merchantNav.settings,
   };

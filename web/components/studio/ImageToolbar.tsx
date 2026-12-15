@@ -34,7 +34,7 @@ export function ImageToolbar({ state, locked, onChange, onCrop, onAdjust, onRepl
   const btn = "grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-transparent text-white/75 transition hover:border-white/15 hover:bg-white/[0.12] hover:text-white disabled:opacity-35";
 
   return (
-      <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-2xl border border-[#155b3b] bg-[#073b2a] px-2 py-1.5 shadow-[0_10px_28px_rgba(7,59,42,.14)]">
+      <div className="studio-format-bar flex min-h-11 flex-wrap items-center gap-1.5 rounded-2xl border border-[#d4e2d8] bg-white px-2 py-1.5 shadow-[0_4px_16px_rgba(24,55,35,.06)]">
       <span className="mr-0.5 hidden max-w-[100px] truncate rounded-lg border border-white/15 bg-white/[0.08] px-2 py-1.5 text-[10px] font-semibold text-[#bce8c8] sm:block">{t.studio.image}</span>
       <div className="flex items-center gap-0.5 rounded-xl border border-white/15 bg-white/[0.06] p-0.5">
         <button type="button" title={t.studio.presets.natural} aria-label={t.studio.presets.natural} className={btn} onClick={() => onChange((current) => patchLayers(current, [layer.id], IMAGE_PRESETS.natural))} disabled={locked}><WandSparkles className="h-4 w-4" /></button>

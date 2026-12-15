@@ -97,6 +97,16 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS production_review TEXT NOT NULL DEFA
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS production_review_note TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS production_reviewed_at TIMESTAMPTZ;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS production_reviewed_by UUID REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS workshop_operator UUID REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS workshop_stage TEXT NOT NULL DEFAULT 'printing' CHECK (workshop_stage IN ('printing','inspection','packing','shipped'));
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_carrier TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_tracking TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipped_at TIMESTAMPTZ;
+CREATE TABLE IF NOT EXISTS workshop_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE, user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  details JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS production_review_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,

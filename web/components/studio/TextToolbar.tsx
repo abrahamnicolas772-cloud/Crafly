@@ -19,13 +19,13 @@ export function TextToolbar({ layer, locked, onChange }: Props) {
   ];
 
   return (
-    <div className="flex min-h-12 flex-wrap items-center gap-1.5 rounded-2xl border border-[#155b3b] bg-[#073b2a] p-2 shadow-[0_12px_32px_rgba(7,59,42,.14)]" aria-label="Text formatting toolbar">
+    <div className="studio-format-bar flex min-h-12 flex-wrap items-center gap-1.5 rounded-2xl border border-[#d4e2d8] bg-white p-2 shadow-[0_4px_16px_rgba(24,55,35,.06)]" aria-label="Text formatting toolbar">
       <span className="hidden items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.08] px-2 py-2 text-[11px] font-semibold text-[#bce8c8] md:inline-flex"><Type size={14} />Text</span>
       <input
         aria-label="Edit text"
         value={layer.text}
         disabled={locked}
-        onChange={(event) => onChange((current) => event.target.value.trim() ? patchLayers(current, [layer.id], { text: event.target.value }) : removeLayers(current, [layer.id]))}
+        onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { text: event.target.value }))}
         className="h-9 min-w-28 flex-1 rounded-xl border border-white/15 bg-white/[0.08] px-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#4ade80]/60 focus:bg-white/[0.12] disabled:opacity-50 sm:max-w-52"
       />
       <select

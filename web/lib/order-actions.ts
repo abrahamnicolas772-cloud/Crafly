@@ -71,3 +71,14 @@ export type ReviewEvent = { decision: "approved" | "changes_requested" | "file_r
 export async function getOrderReviewHistoryAction(id: string) {
   return request<{ data: ReviewEvent[] }>(`/v1/orders/${encodeURIComponent(id)}/review`);
 }
+
+export type WorkshopOrder = { id: string; external_order_id: string; platform: string; status: OrderStatus; workshop_operator: string | null; workshop_stage: "printing" | "inspection" | "packing" | "shipped"; shipping_carrier: string | null; shipping_tracking: string | null; shipped_at: string | null; placed_at: string; operator_email: string | null };
+export async function getWorkshopQueueAction() {
+  return request<{ data: WorkshopOrder[]; operators: { id: string; email: string }[] }>("/v1/orders/workshop/queue");
+}
+export async function updateWorkshopOrderAction(id: string, body: { operator: string | null; stage: WorkshopOrder["workshop_stage"]; carrier: string; tracking: string }) {
+  return request<{ data: WorkshopOrder }>(`/v1/orders/${encodeURIComponent(id)}/workshop`, { method: "PATCH", body: JSON.stringify(body) });
+}
+export async function getWorkshopHistoryAction(id: string) {
+  return request<{ data: { details: { stage: WorkshopOrder["workshop_stage"]; operator: string | null; carrier: string; tracking: string }; created_at: string; actor: string | null }[] }>(`/v1/orders/${encodeURIComponent(id)}/workshop-history`);
+}

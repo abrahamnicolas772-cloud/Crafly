@@ -335,29 +335,29 @@ export function StudioWorkspace() {
 
   return (
     <div className="studio-ui-font flex h-full min-h-0 flex-col">
-      <header className="mb-2 grid min-h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-[#155b3b] bg-[#073b2a] px-2.5 py-2 text-white shadow-[0_10px_30px_rgba(7,59,42,.14)] sm:mb-3 sm:min-h-[60px] sm:px-4">
-        <div className="inline-flex min-w-0 items-center gap-2.5 text-sm text-white/85 sm:gap-3">
-          <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/[0.08] text-white/85 transition hover:border-[#4ade80]/45 hover:bg-[#4ade80]/15 hover:text-[#86efac]">
+      <header className="mb-2 grid min-h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-[#d4e2d8] bg-white px-2.5 py-2 text-[#182b1e] shadow-[0_10px_30px_rgba(7,59,42,.14)] sm:mb-3 sm:min-h-[60px] sm:px-4">
+        <div className="inline-flex min-w-0 items-center gap-2.5 text-sm text-[#294c35] sm:gap-3">
+          <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#d8e5db] bg-[#f1f7f2] text-[#294c35] transition hover:border-[#4ade80]/45 hover:bg-[#52d584]/15 hover:text-[#86efac]">
             <House size={16} />
           </Link>
-          <div className="hidden min-w-0 sm:block"><p className="text-[13px] font-semibold tracking-tight text-white">CustomifyPro <span className="font-normal text-[#9bc9aa]">Studio</span></p><p className="max-w-36 truncate text-[10px] text-white/55">{config.settings.shopName}</p></div>
+          <div className="hidden min-w-0 sm:block"><p className="text-[13px] font-semibold tracking-tight text-[#182b1e]">CustomifyPro <span className="font-normal text-[#398455]">Studio</span></p><p className="max-w-36 truncate text-[10px] text-[#617467]">{config.settings.shopName}</p></div>
         </div>
-        <button type="button" onClick={() => setProductPickerOpen(true)} aria-label={t.studio.productPickerTitle} className="group inline-flex h-10 min-w-0 max-w-[46vw] items-center gap-2 rounded-xl border border-white/15 bg-[#0d4b33] px-2.5 text-left transition hover:border-[#4ade80]/45 hover:bg-[#10563a] sm:max-w-[300px] sm:gap-3 sm:px-3">
-            <span className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg border border-white/15 bg-white">
+        <button type="button" onClick={() => setProductPickerOpen(true)} aria-label={t.studio.productPickerTitle} className="group inline-flex h-10 min-w-0 max-w-[46vw] items-center gap-2 rounded-xl border border-[#d8e5db] bg-[#f2f8f3] px-2.5 text-left transition hover:border-[#4ade80]/45 hover:bg-[#e5f2e8] sm:max-w-[300px] sm:gap-3 sm:px-3">
+            <span className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg border border-[#d8e5db] bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}<img src={config.optionSet.mockupSrc} alt="" className="h-full w-full object-contain" />
             </span>
-            <span className="min-w-0"><span className="block max-w-[min(34vw,220px)] truncate text-xs font-semibold text-white sm:text-sm">{config.optionSet.name}</span><span className="hidden text-[10px] text-white/55 sm:block">{t.studio.product}</span></span>
-            <ChevronDown size={14} className="shrink-0 text-white/55 transition group-hover:text-[#86efac]" />
+            <span className="min-w-0"><span className="block max-w-[min(34vw,220px)] truncate text-xs font-semibold text-[#182b1e] sm:text-sm">{config.optionSet.name}</span><span className="hidden text-[10px] text-[#617467] sm:block">{t.studio.product}</span></span>
+            <ChevronDown size={14} className="shrink-0 text-[#617467] transition group-hover:text-[#86efac]" />
         </button>
         <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5">
-          <div className="hidden sm:block"><LanguageToggle theme="dark" /></div>
-          <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex h-9 items-center gap-2 rounded-xl border border-[#4ade80]/60 bg-[#4ade80] px-2.5 text-xs font-semibold text-[#052414] transition hover:bg-[#86efac] sm:px-3" aria-label={t.studio.cartTitle}>
+          <div className="hidden sm:block"><LanguageToggle theme="light" /></div>
+          <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex h-9 items-center gap-2 rounded-xl border border-[#4ade80]/60 bg-[#52d584] px-2.5 text-xs font-semibold text-[#052414] transition hover:bg-[#86efac] sm:px-3" aria-label={t.studio.cartTitle}>
             <ShoppingBag size={15} /><span className="hidden sm:inline">{t.studio.cartTitle}</span><span className="grid min-w-[20px] h-5 place-items-center rounded-full bg-[#073b2a]/15 px-1 text-[10px] font-bold text-[#073b2a]">{cartCount(cartLines)}</span>
           </button>
-          <div className="sm:hidden"><LanguageToggle theme="dark" /></div>
+          <div className="sm:hidden"><LanguageToggle theme="light" /></div>
           <button
             type="button"
-            className="hidden h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/[0.08] text-white/75 transition hover:bg-white/[0.14] sm:grid xl:hidden"
+            className="hidden h-10 w-10 place-items-center rounded-xl border border-[#d8e5db] bg-[#f1f7f2] text-[#182b1e]/75 transition hover:bg-white/[0.14] sm:grid xl:hidden"
             onClick={() => setTabletRight((open) => !open)}
             aria-label={t.studio.openProperties}
           >
@@ -370,14 +370,14 @@ export function StudioWorkspace() {
 
       <div className="min-h-0 flex-1 sm:grid sm:grid-rows-[minmax(0,1fr)] sm:grid-cols-[minmax(210px,235px)_minmax(0,1fr)] sm:items-stretch sm:gap-2.5 xl:grid-cols-[minmax(238px,260px)_minmax(0,1fr)_minmax(285px,310px)] xl:gap-3">
         <div className="studio-scroll studio-scroll-visible hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-[#e0e5e0] bg-white/90 sm:flex">
-          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#cce8d3] bg-[#eaf6ed]/95 p-1.5 backdrop-blur">
+          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1.5 backdrop-blur">
             {([["design", SlidersHorizontal, t.studio.customize], ["layers", Layers3, t.studio.layers]] as const).map(([id, Icon, label]) => (
-              <button key={id} type="button" onClick={() => setLeftTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", leftTab === id ? "bg-[#0b5635] text-white shadow-sm" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
+              <button key={id} type="button" onClick={() => setLeftTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", leftTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
             ))}
           </div>
           <div className="min-h-0 px-2 pb-2 pt-1.5">{leftTab === "design" ? renderTools() : <LayersPanel state={editor.state} onChange={editor.update} lockAll={config.optionSet.lockLayers} />}</div>
         </div>
-        <div className="min-h-0 min-w-0 space-y-2 rounded-2xl border border-[#e5e9e5] bg-white/80 p-2.5 pb-14 sm:p-3 sm:pb-3 xl:flex xl:flex-col xl:overflow-hidden xl:p-3.5">
+        <div className="min-h-0 min-w-0 space-y-2 rounded-[22px] border border-[#d5e2d8] bg-gradient-to-b from-white to-[#f8fbf8] p-2.5 pb-14 shadow-[0_12px_36px_rgba(24,55,35,.08),inset_0_1px_0_white] sm:p-3 sm:pb-3 xl:flex xl:flex-col xl:overflow-hidden xl:p-3.5">
           <input
             ref={replaceRef}
             type="file"
@@ -422,9 +422,9 @@ export function StudioWorkspace() {
           />
         </div>
         <div className="studio-scroll studio-scroll-visible hidden min-h-0 flex-col overflow-y-auto rounded-2xl border border-[#e0e5e0] bg-white/90 p-2 xl:flex">
-          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#cce8d3] bg-[#eaf6ed]/95 p-1 backdrop-blur">
+          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1 backdrop-blur">
             {([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => (
-              <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-[#0b5635] text-white shadow-sm" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
+              <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
             ))}
           </div>
           <div className="min-h-0 pt-2.5">{rightTab === "properties" ? renderProperties() : renderRecap()}</div>

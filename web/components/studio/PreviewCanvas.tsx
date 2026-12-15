@@ -856,7 +856,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       <div
         role={mode === "edit" ? "application" : "img"}
         aria-label={mode === "customer" ? `${t.studio.customerPreview}: ${config.optionSet.name}` : t.studio.canvasAria}
-        className={`relative isolate mx-auto grid aspect-square w-full max-w-full place-items-center overflow-hidden rounded-[22px] border shadow-[0_28px_70px_rgba(29,42,32,0.08)] transition-colors xl:flex-1 xl:shrink ${mode === "edit" ? "border-[#e0e5e0] bg-[radial-gradient(ellipse_at_50%_48%,#ffffff_0%,#ffffff_62%,#e8f1e9_100%)] before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(rgba(26,73,42,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(26,73,42,.07)_1px,transparent_1px)] before:bg-[size:34px_34px] before:opacity-50" : "border-[#244832]/[0.18] bg-[radial-gradient(ellipse_at_50%_48%,#ffffff_0%,#ffffff_58%,#eef2ef_100%)]"}`}
+        className={`relative isolate mx-auto grid aspect-square w-full max-w-full place-items-center overflow-hidden rounded-[22px] border shadow-[0_20px_55px_rgba(29,42,32,0.09),inset_0_1px_0_white] transition-colors xl:flex-1 xl:shrink ${mode === "edit" ? "border-[#cbded0] bg-[radial-gradient(ellipse_at_50%_45%,#ffffff_0%,#f9fcf9_52%,#e4eee6_100%)] before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(rgba(26,73,42,.08)_1px,transparent_1px),linear-gradient(90deg,rgba(26,73,42,.08)_1px,transparent_1px)] before:bg-[size:34px_34px] before:opacity-50" : "border-[#244832]/[0.18] bg-[radial-gradient(ellipse_at_50%_48%,#ffffff_0%,#ffffff_58%,#eef2ef_100%)]"}`}
         style={{ width: "min(100%, calc(100dvh - 190px))" }}
       >
         <canvas

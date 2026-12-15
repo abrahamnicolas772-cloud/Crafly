@@ -17,6 +17,7 @@ const copy = {
       clientNav: "Client",
     },
     merchantNav: {
+      workshop: "Atelier",
       dashboard: "Tableau de bord",
       studio: "Studio",
       options: "Option Sets",
@@ -737,6 +738,7 @@ const copy = {
       clientNav: "Client",
     },
     merchantNav: {
+      workshop: "Workshop",
       dashboard: "Dashboard",
       studio: "Studio",
       options: "Option Sets",

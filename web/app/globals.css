@@ -132,6 +132,46 @@ body {
   letter-spacing: -0.01em;
 }
 
+.studio-light .studio-scroll {
+  background: linear-gradient(160deg, #fff 0%, #f7faf7 100%);
+  border-color: #d5e2d8;
+  box-shadow: 0 2px 4px rgba(24, 55, 35, .03), 0 12px 32px rgba(24, 55, 35, .07), inset 0 1px 0 #fff;
+}
+
+.studio-light .studio-scroll > .sticky {
+  background: rgba(244, 249, 245, .96);
+  border-color: #dbe8de;
+}
+
+.studio-light .studio-scroll-visible {
+  scrollbar-color: #9abca5 transparent;
+}
+
+.studio-light :focus-visible {
+  outline: 2px solid #26945a;
+  outline-offset: 2px;
+}
+
+.studio-light .studio-format-bar [class*="text-white"],
+.studio-light .studio-format-bar [class*="text-[#bce8c8]"] {
+  color: #28533a;
+}
+
+.studio-light .studio-format-bar [class*="bg-white/"],
+.studio-light .studio-format-bar [class*="bg-[#0d4b33]"] {
+  background-color: #eff6f0;
+}
+
+.studio-light .studio-format-bar [class*="border-white/"],
+.studio-light .studio-format-bar [class*="border-white\\/15"] {
+  border-color: #d5e4d8;
+}
+
+.studio-light .studio-format-bar option {
+  background: #fff;
+  color: #183523;
+}
+
 .btn-glass {
   position: relative;
   isolation: isolate;
