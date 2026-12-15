@@ -7,10 +7,11 @@ import { useAppCopy } from "@/components/landing/LandingLocale";
 import { StatusBadge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 import { CHANNEL_LABELS, FILTER_PILLS, matchesFilter, type OrderFilter } from "@/lib/order-labels";
-import { listMerchantOrdersAction, updateMerchantOrderStatusAction } from "@/lib/order-actions";
+import { getOrderReviewHistoryAction, listMerchantOrdersAction, replaceOrderProductionFileAction, reviewMerchantOrderAction, updateMerchantOrderStatusAction, type ReviewEvent } from "@/lib/order-actions";
 import type { Order, OrderLineItem, OrderStatus } from "@/lib/types";
 import { MerchantToast, useMerchantToast } from "./MerchantToast";
-import { fetchProductionFile, orderProductionFiles, productionZip, saveBlob } from "@/lib/production-download";
+import { fetchProductionFile, orderProductionFiles, productionFileOwner, productionZip, saveBlob } from "@/lib/production-download";
+import { uploadProductionPng, type ProductionFile } from "@/components/studio/production-export";
 
 const statusIds: OrderStatus[] = ["received", "customizing", "ready", "sent_to_workshop", "fulfilled", "error"];
 
@@ -61,6 +62,11 @@ export function MerchantOrders() {
   const [error, setError] = useState<string | null>(null);
   const [exportOrder, setExportOrder] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
+  const [reviewOrder, setReviewOrder] = useState<string | null>(null);
+  const [reviewNote, setReviewNote] = useState("");
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [history, setHistory] = useState<ReviewEvent[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
   async function refresh() {
     setLoading(true);
@@ -136,6 +142,50 @@ export function MerchantOrders() {
     setBusyOrder(null);
   }
 
+  async function review(order: Order, decision: "approved" | "changes_requested") {
+    if (decision === "changes_requested" && !reviewNote.trim()) { setError(t.merchantOrders.reviewNote); return; }
+    setBusyOrder(order.id);
+    const result = await reviewMerchantOrderAction(order.id, decision, reviewNote);
+    if (result.error) setError(result.error);
+    else if (result.data) {
+      setError(null);
+      const updated = result.data;
+      setOrders((current) => current.map((item) => item.id === order.id ? { ...item, ...updated } : item));
+      setReviewNote(""); setReviewOrder(null); setPreviewId(null);
+      toast(t.merchantOrders.reviewSaved);
+    }
+    setBusyOrder(null);
+  }
+
+  async function openReview(order: Order) {
+    if (reviewOrder === order.id) { setReviewOrder(null); return; }
+    setReviewOrder(order.id); setReviewNote(""); setPreviewId(null); setHistory([]); setHistoryLoading(true);
+    const result = await getOrderReviewHistoryAction(order.id);
+    if (result.error) setError(result.error);
+    else setHistory(result.data?.data ?? []);
+    setHistoryLoading(false);
+  }
+
+  async function replaceFile(order: Order, file: ProductionFile, replacement?: File) {
+    if (!replacement) return;
+    const owner = productionFileOwner(order, file.id);
+    if (!owner || replacement.type !== "image/png" || replacement.size > 50 * 1024 * 1024) { setError(t.merchantOrders.replaceError); return; }
+    setBusyOrder(order.id);
+    try {
+      const bitmap = await createImageBitmap(replacement);
+      const valid = bitmap.width === file.width && bitmap.height === file.height;
+      bitmap.close();
+      if (!valid) throw new Error(t.merchantOrders.replaceError);
+      const id = await uploadProductionPng(replacement, file.side);
+      const result = await replaceOrderProductionFileAction(order.id, owner, file.id, { ...file, id, warnings: [t.merchantOrders.recheckDpi] });
+      if (result.error) throw new Error(result.error);
+      setPreviewId(null); setError(null);
+      await refresh();
+      toast(t.merchantOrders.reviewSaved);
+    } catch (error) { setError(error instanceof Error ? error.message : t.merchantOrders.replaceError); }
+    finally { setBusyOrder(null); }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -207,6 +257,42 @@ export function MerchantOrders() {
                     </div>
                   </td>
                   <td className="px-4 py-3.5 text-right">
+                    {orderProductionFiles(order).length ? <div className="mb-2 text-left">
+                      <button type="button" disabled={productionBlocked} aria-expanded={reviewOrder === order.id}
+                        onClick={() => void openReview(order)}
+                        className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/80 hover:bg-white/10 disabled:opacity-35">
+                        {t.merchantOrders.reviewTitle} · {order.production_review === "approved" ? t.merchantOrders.reviewApproved : order.production_review === "changes_requested" ? t.merchantOrders.reviewChanges : t.merchantOrders.reviewPending}
+                      </button>
+                      {reviewOrder === order.id && !productionBlocked ? <div className="mt-2 w-64 space-y-2 rounded-xl border border-white/10 bg-[#18221b] p-3">
+                        {orderProductionFiles(order).map((file) => <div key={file.id}>
+                          <button type="button" onClick={() => setPreviewId(previewId === file.id ? null : file.id)} className="text-xs text-[#a7f3c1] underline">{t.merchantOrders.previewFile} · {file.name}</button>
+                          {previewId === file.id ? <img src={`/api/production-files/${file.id}`} alt={file.name} className="mt-2 max-h-48 w-full rounded-lg bg-white object-contain" /> : null}
+                          {file.warnings.map((warning) => <p key={warning} className="text-[10px] text-amber-200">{warning}</p>)}
+                          {!["sent_to_workshop", "fulfilled"].includes(order.status) ? <label className="mt-1 block cursor-pointer text-[10px] text-white/60 underline">
+                            {t.merchantOrders.replaceFile}
+                            <input type="file" accept="image/png" className="sr-only" disabled={busyOrder === order.id} onChange={(event) => { void replaceFile(order, file, event.target.files?.[0]); event.target.value = ""; }} />
+                          </label> : null}
+                        </div>)}
+                        {order.production_review_note ? <p className="text-xs text-amber-200">{order.production_review_note}</p> : null}
+                        <details className="rounded-lg border border-white/10 p-2 text-xs text-white/65">
+                          <summary className="cursor-pointer">{t.merchantOrders.reviewHistory}</summary>
+                          {historyLoading ? <p>{t.merchantOrders.loading}</p> : history.length ? <ul className="mt-2 space-y-2">
+                            {history.map((event, index) => <li key={index} className="border-t border-white/10 pt-2">
+                              <p>{event.decision === "approved" ? t.merchantOrders.reviewApproved : event.decision === "changes_requested" ? t.merchantOrders.reviewChanges : t.merchantOrders.replaceFile}</p>
+                              <p className="text-[10px] text-white/45">{dateLabel(event.created_at)} · {event.reviewer ?? "—"}</p>
+                              {event.note ? <p>{event.note}</p> : null}
+                            </li>)}
+                          </ul> : <p className="mt-2">{t.merchantOrders.noHistory}</p>}
+                        </details>
+                        {!["sent_to_workshop", "fulfilled"].includes(order.status) ? <>
+                          <textarea value={reviewNote} onChange={(event) => setReviewNote(event.target.value)} placeholder={t.merchantOrders.reviewNote} aria-label={t.merchantOrders.reviewNote} maxLength={1000} className="w-full rounded-lg border border-white/15 bg-[#101411] p-2 text-xs text-white" />
+                          <div className="flex flex-wrap gap-1.5">
+                            <button type="button" disabled={busyOrder === order.id} onClick={() => void review(order, "approved")} className="rounded-lg bg-[#22c55e]/20 px-2 py-1.5 text-xs text-[#a7f3c1]">{t.merchantOrders.approve}</button>
+                            <button type="button" disabled={busyOrder === order.id || !reviewNote.trim()} onClick={() => void review(order, "changes_requested")} className="rounded-lg border border-amber-300/25 px-2 py-1.5 text-xs text-amber-200 disabled:opacity-35">{t.merchantOrders.requestChanges}</button>
+                          </div>
+                        </> : null}
+                      </div> : null}
+                    </div> : null}
                     <button type="button" disabled={productionBlocked} aria-expanded={exportOrder === order.id} onClick={() => setExportOrder(exportOrder === order.id ? null : order.id)} className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#22c55e]/20 bg-[#22c55e]/[0.06] px-3 py-2 text-xs font-medium text-[#a7f3c1] disabled:opacity-35">
                       <ArrowDownToLine className="h-3.5 w-3.5" /> {t.merchantOrders.downloaded}
                     </button>

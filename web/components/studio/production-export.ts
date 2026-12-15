@@ -141,13 +141,22 @@ export async function prepareProductionFiles(state: StudioState, config: StudioC
   const files: ProductionFile[] = [];
   for (const side of sides) {
     const result = await renderProductionPng(state, config, side);
+    const name = `${config.optionSet.sku || config.optionSet.id}-${side}.png`.replace(/[^a-zA-Z0-9_.-]/g, "-");
+    const id = await uploadProductionPng(result.blob, side);
+    files.push({ id, side, name, width: result.width, height: result.height, dpi: result.dpi, warnings: result.warnings });
+  }
+  return files;
+}
+
+export async function uploadProductionPng(blob: Blob, side: PrintSide) {
     const chunkSize = 2 * 1024 * 1024;
-    const count = Math.ceil(result.blob.size / chunkSize);
+    const count = Math.ceil(blob.size / chunkSize);
+    if (count < 1 || count > 25) throw new Error("PNG must be under 50 MB.");
     const uploadId = crypto.randomUUID();
     let body: { id?: string; error?: string } = {};
     for (let index = 0; index < count; index++) {
       const form = new FormData();
-      form.set("file", result.blob.slice(index * chunkSize, (index + 1) * chunkSize), `${side}.png`);
+      form.set("file", blob.slice(index * chunkSize, (index + 1) * chunkSize), `${side}.png`);
       form.set("uploadId", uploadId);
       form.set("index", String(index));
       form.set("total", String(count));
@@ -156,8 +165,5 @@ export async function prepareProductionFiles(state: StudioState, config: StudioC
       if (!response.ok) throw new Error(body.error || "Production file upload failed.");
     }
     if (!body.id) throw new Error("Production file upload failed.");
-    const name = `${config.optionSet.sku || config.optionSet.id}-${side}.png`.replace(/[^a-zA-Z0-9_.-]/g, "-");
-    files.push({ id: body.id, side, name, width: result.width, height: result.height, dpi: result.dpi, warnings: result.warnings });
-  }
-  return files;
+    return body.id;
 }

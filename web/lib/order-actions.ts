@@ -54,3 +54,20 @@ export async function updateMerchantOrderStatusAction(id: string, status: OrderS
     body: JSON.stringify({ status }),
   });
 }
+
+export async function reviewMerchantOrderAction(id: string, decision: "approved" | "changes_requested", note: string) {
+  return request<{ id: string; status: OrderStatus; production_review: "approved" | "changes_requested"; production_review_note: string | null; production_reviewed_at: string }>(`/v1/orders/${encodeURIComponent(id)}/review`, {
+    method: "PATCH", body: JSON.stringify({ decision, note }),
+  });
+}
+
+export async function replaceOrderProductionFileAction(id: string, customizationId: string, previousId: string, file: import("@/components/studio/production-export").ProductionFile) {
+  return request<{ data: boolean }>(`/v1/orders/${encodeURIComponent(id)}/production-file`, {
+    method: "PATCH", body: JSON.stringify({ customizationId, previousId, file }),
+  });
+}
+
+export type ReviewEvent = { decision: "approved" | "changes_requested" | "file_replaced"; note: string | null; created_at: string; reviewer: string | null };
+export async function getOrderReviewHistoryAction(id: string) {
+  return request<{ data: ReviewEvent[] }>(`/v1/orders/${encodeURIComponent(id)}/review`);
+}

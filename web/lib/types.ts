@@ -53,6 +53,9 @@ export type Order = {
   external_order_id: string;
   status: OrderStatus;
   marketplace_status?: string | null;
+  production_review?: "pending" | "approved" | "changes_requested";
+  production_review_note?: string | null;
+  production_reviewed_at?: string | null;
   customer_name?: string;
   customer_email: string | null;
   line_items?: OrderLineItem[];

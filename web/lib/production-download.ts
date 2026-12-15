@@ -5,6 +5,10 @@ export function orderProductionFiles(order: Order): ProductionFile[] {
   return (order.customizations ?? []).flatMap((item) => item.extra?.productionFiles ?? []);
 }
 
+export function productionFileOwner(order: Order, id: string) {
+  return order.customizations?.find((item) => item.extra?.productionFiles?.some((file) => file.id === id))?.id;
+}
+
 function crc32(bytes: Uint8Array) {
   let crc = 0xffffffff;
   for (let index = 0; index < bytes.length; index++) {

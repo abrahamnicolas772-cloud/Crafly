@@ -93,6 +93,20 @@ CREATE TABLE IF NOT EXISTS orders (
 
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS marketplace_status TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS production_review TEXT NOT NULL DEFAULT 'pending' CHECK (production_review IN ('pending', 'approved', 'changes_requested'));
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS production_review_note TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS production_reviewed_at TIMESTAMPTZ;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS production_reviewed_by UUID REFERENCES users(id) ON DELETE SET NULL;
+CREATE TABLE IF NOT EXISTS production_review_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  decision TEXT NOT NULL CHECK (decision IN ('approved', 'changes_requested', 'file_replaced')),
+  note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_production_review_events_order ON production_review_events (tenant_id, order_id, created_at);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_orders_tenant_idempotency
   ON orders (tenant_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
 
