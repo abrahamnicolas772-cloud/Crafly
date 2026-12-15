@@ -21,6 +21,7 @@ const CartLine = z.object({
   total: z.number().min(0).max(100000),
   currency: z.enum(["USD", "EUR", "CAD"]).optional(),
   design: z.record(z.string(), z.unknown()).optional(),
+  productionFiles: z.array(z.object({ id: z.string().uuid(), side: z.enum(["front", "back", "sleeve"]), name: z.string().max(160), width: z.number().int().positive(), height: z.number().int().positive(), dpi: z.number().positive(), warnings: z.array(z.string().max(300)).max(100) })).max(3).optional(),
   qty: z.number().int().min(1).max(99),
 });
 
@@ -121,6 +122,11 @@ studioCartRouter.post("/order", async (req, res) => {
     const orderNumber = `ST-${id.slice(0, 8).toUpperCase()}`;
     const total = lines.reduce((sum, line) => sum + line.total * line.qty, 0);
     const currency = lines[0].currency ?? "USD";
+    const assetIds = [...new Set(lines.flatMap((line) => line.productionFiles?.map((file) => file.id) ?? []))];
+    if (assetIds.length) {
+      const owned = await client.query(`SELECT id FROM assets WHERE tenant_id = $1 AND kind = 'production' AND id = ANY($2::uuid[])`, [req.auth!.tenantId, assetIds]);
+      if (owned.rows.length !== assetIds.length) throw new AppError(400, "Fichier de production introuvable.", "INVALID_PRODUCTION_FILE");
+    }
     const lineItems = lines.map((line) => ({
       externalProductId: line.productId,
       productTitle: line.title,
@@ -146,14 +152,16 @@ studioCartRouter.post("/order", async (req, res) => {
       ],
     );
     for (const line of lines) {
-      await client.query(
+      const customization = await client.query(
         `INSERT INTO customizations (tenant_id, order_id, product_id, product_title, customer_text, font, extra)
-         VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
+         VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb) RETURNING id`,
         [
           req.auth!.tenantId, id, line.productId, line.title, line.text || null, line.font || null,
-          JSON.stringify({ quantity: line.qty, imageUrl: line.overlay ?? line.photo, photo: line.photo, finish: line.finish, giftWrap: line.giftWrap, unitPrice: line.total, currency: line.currency ?? "USD", design: line.design }),
+          JSON.stringify({ quantity: line.qty, imageUrl: line.overlay ?? line.photo, photo: line.photo, finish: line.finish, giftWrap: line.giftWrap, unitPrice: line.total, currency: line.currency ?? "USD", design: line.design, productionFiles: line.productionFiles ?? [] }),
         ],
       );
+      const files = line.productionFiles?.map((file) => file.id) ?? [];
+      if (files.length) await client.query(`UPDATE assets SET customization_id = $1 WHERE tenant_id = $2 AND id = ANY($3::uuid[]) AND kind = 'production'`, [customization.rows[0].id, req.auth!.tenantId, files]);
     }
     await client.query(`DELETE FROM studio_carts WHERE tenant_id = $1`, [req.auth!.tenantId]);
     await client.query("COMMIT");

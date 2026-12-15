@@ -1,17 +1,67 @@
 import { Router } from "express";
 import multer from "multer";
 import path from "node:path";
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
-import { requireAuth, requireWidgetOrigin } from "../middleware/auth.js";
+import { requireAuth, requireStaff, requireWidgetOrigin } from "../middleware/auth.js";
 import { storeUpload, verifyLocalUploadSignature } from "../services/storage.js";
 import { env } from "../env.js";
+import { randomUUID } from "node:crypto";
 
 export const uploadsRouter = Router();
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 15 * 1024 * 1024 },
+});
+
+const chunkUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 } });
+let chunkTable: Promise<unknown> | undefined;
+
+uploadsRouter.post("/production/chunk", requireStaff, chunkUpload.single("file"), async (req, res) => {
+  const { uploadId, index, total } = req.body as Record<string, string>;
+  const part = Number(index), count = Number(total);
+  if (!req.file || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uploadId ?? "") || !Number.isInteger(part) || !Number.isInteger(count) || count < 1 || count > 25 || part < 0 || part >= count) {
+    throw new AppError(400, "Fragment invalide.", "INVALID_CHUNK");
+  }
+  chunkTable ??= pool.exec(`CREATE TABLE IF NOT EXISTS production_upload_chunks (
+    tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE, upload_id UUID NOT NULL,
+    part INTEGER NOT NULL, data BYTEA NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (tenant_id, upload_id, part))`).catch((error) => { chunkTable = undefined; throw error; });
+  await chunkTable;
+  await pool.query(`DELETE FROM production_upload_chunks WHERE created_at < now() - interval '1 day'`);
+  await pool.query(`INSERT INTO production_upload_chunks (tenant_id, upload_id, part, data) VALUES ($1,$2,$3,$4)
+    ON CONFLICT (tenant_id, upload_id, part) DO UPDATE SET data = EXCLUDED.data`, [req.auth!.tenantId, uploadId, part, req.file.buffer]);
+  if (part !== count - 1) { res.json({ received: true }); return; }
+  const chunks = await pool.query(`SELECT part, data FROM production_upload_chunks WHERE tenant_id=$1 AND upload_id=$2 ORDER BY part`, [req.auth!.tenantId, uploadId]);
+  if (chunks.rows.length !== count || chunks.rows.some((row, i) => row.part !== i)) throw new AppError(400, "Fragments manquants.", "INVALID_CHUNK");
+  const buffer = Buffer.concat(chunks.rows.map((row) => row.data as Buffer));
+  const file = { buffer, size: buffer.length, mimetype: "image/png", originalname: `${randomUUID()}.png` } as Express.Multer.File;
+  const stored = await storeUpload(file);
+  const asset = await pool.query(`INSERT INTO assets (tenant_id, kind, storage_driver, storage_key, url, mime_type, byte_size)
+    VALUES ($1,'production',$2,$3,$4,$5,$6) RETURNING id`, [req.auth!.tenantId, stored.driver, stored.key, stored.url, stored.mimeType, stored.byteSize]);
+  await pool.query(`DELETE FROM production_upload_chunks WHERE tenant_id=$1 AND upload_id=$2`, [req.auth!.tenantId, uploadId]);
+  res.status(201).json({ id: asset.rows[0].id });
+});
+
+uploadsRouter.get("/production/:id", requireStaff, async (req, res) => {
+  const id = String(req.params.id);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new AppError(404, "Fichier introuvable.", "NOT_FOUND");
+  const result = await pool.query(`SELECT storage_driver, storage_key, url FROM assets WHERE id = $1 AND tenant_id = $2 AND kind = 'production'`, [id, req.auth!.tenantId]);
+  const asset = result.rows[0];
+  if (!asset) throw new AppError(404, "Fichier introuvable.", "NOT_FOUND");
+  res.setHeader("Cache-Control", "private, no-store");
+  res.type("png");
+  if (asset.storage_driver === "local") {
+    const root = path.resolve(env.UPLOAD_DIR);
+    const file = path.resolve(root, asset.storage_key);
+    if (!file.startsWith(`${root}${path.sep}`)) throw new AppError(404, "Fichier introuvable.", "NOT_FOUND");
+    res.send(await readFile(file));
+  } else {
+    const response = await fetch(asset.url);
+    if (!response.ok) throw new AppError(502, "Stockage indisponible.", "STORAGE_ERROR");
+    res.send(Buffer.from(await response.arrayBuffer()));
+  }
 });
 
 uploadsRouter.get("/:date/:filename", async (req, res, next) => {

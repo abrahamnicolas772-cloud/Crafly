@@ -29,6 +29,7 @@ export type Customization = {
     quantity?: number;
     textX?: number;
     textY?: number;
+    productionFiles?: import("@/components/studio/production-export").ProductionFile[];
   } | null;
   product_title: string | null;
   status: string;

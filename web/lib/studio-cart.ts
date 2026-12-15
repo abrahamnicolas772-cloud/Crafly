@@ -14,6 +14,7 @@ export type StudioCartLine = {
   total: number;
   currency?: "USD" | "EUR" | "CAD";
   design?: Record<string, unknown>;
+  productionFiles?: import("@/components/studio/production-export").ProductionFile[];
   qty: number;
 };
 

@@ -10,6 +10,7 @@ import { CHANNEL_LABELS, FILTER_PILLS, matchesFilter, type OrderFilter } from "@
 import { listMerchantOrdersAction, updateMerchantOrderStatusAction } from "@/lib/order-actions";
 import type { Order, OrderLineItem, OrderStatus } from "@/lib/types";
 import { MerchantToast, useMerchantToast } from "./MerchantToast";
+import { fetchProductionFile, orderProductionFiles, productionZip, saveBlob } from "@/lib/production-download";
 
 const statusIds: OrderStatus[] = ["received", "customizing", "ready", "sent_to_workshop", "fulfilled", "error"];
 
@@ -58,6 +59,8 @@ export function MerchantOrders() {
   const [loading, setLoading] = useState(true);
   const [busyOrder, setBusyOrder] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [exportOrder, setExportOrder] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
 
   async function refresh() {
     setLoading(true);
@@ -94,6 +97,18 @@ export function MerchantOrders() {
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast(t.merchantOrders.toast);
+  }
+
+  async function downloadPng(order: Order, file?: ReturnType<typeof orderProductionFiles>[number]) {
+    if (isMarketplaceOrderBlocked(order) || downloading) return;
+    setDownloading(true);
+    try {
+      const files = orderProductionFiles(order);
+      if (file) saveBlob(await fetchProductionFile(file), file.name);
+      else saveBlob(await productionZip(files), `customifypro-${order.external_order_id.replace(/[^a-zA-Z0-9_-]/g, "-")}.zip`);
+      toast(t.merchantOrders.toast);
+    } catch { setError(t.merchantOrders.exportError); }
+    finally { setDownloading(false); }
   }
 
   function isMarketplaceOrderBlocked(order: Order) {
@@ -192,9 +207,19 @@ export function MerchantOrders() {
                     </div>
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <button type="button" disabled={productionBlocked} onClick={() => download(order)} title={productionBlocked ? "Production bloquée : commande annulée, non réglée ou remboursée." : undefined} className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#22c55e]/20 bg-[#22c55e]/[0.06] px-3 py-2 text-xs font-medium text-[#a7f3c1] transition hover:border-[#22c55e]/35 hover:bg-[#22c55e]/[0.12] disabled:cursor-not-allowed disabled:opacity-35">
+                    <button type="button" disabled={productionBlocked} aria-expanded={exportOrder === order.id} onClick={() => setExportOrder(exportOrder === order.id ? null : order.id)} className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#22c55e]/20 bg-[#22c55e]/[0.06] px-3 py-2 text-xs font-medium text-[#a7f3c1] disabled:opacity-35">
                       <ArrowDownToLine className="h-3.5 w-3.5" /> {t.merchantOrders.downloaded}
                     </button>
+                    {exportOrder === order.id && !productionBlocked ? <div className="mt-2 space-y-1.5 rounded-xl border border-white/10 bg-[#18221b] p-2 text-left">
+                      {orderProductionFiles(order).length ? <>
+                        {orderProductionFiles(order).map((file, index) => <div key={`${file.id}-${index}`}>
+                          <button type="button" disabled={downloading} onClick={() => void downloadPng(order, file)} className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-white/80 hover:bg-white/10">{file.name} · {file.width}×{file.height} · {file.dpi} DPI</button>
+                          {file.warnings.map((warning) => <p key={warning} className="px-2 text-[10px] text-amber-200">{warning}</p>)}
+                        </div>)}
+                        <button type="button" disabled={downloading} onClick={() => void downloadPng(order)} className="w-full rounded-lg bg-[#22c55e]/15 px-2 py-1.5 text-left text-xs text-[#a7f3c1]">ZIP</button>
+                      </> : <p className="text-xs text-amber-200">{t.merchantOrders.noPng}</p>}
+                      <button type="button" onClick={() => download(order)} className="w-full px-2 py-1.5 text-left text-xs text-white/60">JSON</button>
+                    </div> : null}
                   </td>
                 </tr>
               );

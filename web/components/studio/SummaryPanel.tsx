@@ -2,6 +2,7 @@
 
 import { containsForbidden, fieldOf, productionFileName, studioTotalFor, type StudioConfig } from "@/components/studio/studio-config";
 import { serializeStudioDraft, writeStudioDraft } from "@/components/studio/studio-draft";
+import { prepareProductionFiles, productionWarnings } from "@/components/studio/production-export";
 import { STUDIO_FONTS, STUDIO_FONT_WEIGHTS, STUDIO_OPTIONS, type StudioState } from "@/components/studio/types";
 import { addCartLine } from "@/lib/studio-cart";
 import { saveStudioDraftAction } from "@/lib/studio-draft-actions";
@@ -24,8 +25,9 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   const dropdown = fieldOf(config, "dropdown");
   const choice = dropdown?.choices?.[state.choiceIndex];
   const currency = config.settings.currency === "EUR" ? "€" : config.settings.currency === "CAD" ? "CA$" : "$";
+  const qualityWarnings = [...new Set(state.layers.map((layer) => layer.side))].flatMap((side) => productionWarnings(state, config, side));
 
-  function addToCart() {
+  async function addToCart() {
     if (cart !== "idle") return;
     if (fieldOf(config, "image")?.required && !state.layers.some((layer) => layer.kind === "image" && layer.visible && (layer.src || layer.originalSrc))) {
       setDraft(t.studio.needImage);
@@ -45,6 +47,11 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     }
     setCart("loading");
     try {
+      if (qualityWarnings.length && !window.confirm(`${t.studio.review}\n${qualityWarnings.join("\n")}\n${t.merchantOrders.continueExport}`)) {
+        setCart("idle");
+        return;
+      }
+      const productionFiles = await prepareProductionFiles(state, config);
       const sides = new Set(state.layers.filter((layer) => layer.visible).map((layer) => layer.side));
       const side = ([['front', t.studio.front], ['back', t.studio.back], ['sleeve', t.studio.sleeve]] as const)
         .filter(([id]) => sides.has(id)).map(([, label]) => label).join(" / ") || t.studio.front;
@@ -61,12 +68,14 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         total,
         currency: config.settings.currency,
         design: serializeStudioDraft(state, config.optionSet.id),
+        productionFiles,
       });
       setCart("success");
       window.setTimeout(() => setCart("idle"), 1800);
-    } catch {
+    } catch (error) {
       setCart("idle");
-      setDraft(t.studio.cartError);
+      setDraftError(true);
+      setDraft(error instanceof Error ? error.message : t.studio.cartError);
       window.setTimeout(() => setDraft(null), 2600);
     }
   }
@@ -159,6 +168,10 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         </div>
       </dl>
       {config.settings.manualReview ? <p className="text-xs text-amber-800">{t.studio.review}</p> : null}
+      {qualityWarnings.length ? <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900" role="status">
+        <p className="font-semibold">{t.merchantOrders.qualityCheck}</p>
+        <ul className="mt-1 space-y-1">{qualityWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
+      </div> : null}
 
       <div className="rounded-xl border border-[#dce2dd] bg-[#eef2ef] px-4 py-3">
         <p className="text-xs uppercase tracking-wide text-[#59645d]/55">{t.studio.total}</p>
@@ -169,7 +182,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
 
       <button
         type="button"
-        onClick={addToCart}
+        onClick={() => void addToCart()}
         disabled={cart !== "idle"}
         className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#6af5a3] to-[#31d978] text-sm font-semibold text-[#06120a] shadow-[0_8px_28px_rgba(34,197,94,.22)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_36px_rgba(34,197,94,.3)] disabled:opacity-70"
       >

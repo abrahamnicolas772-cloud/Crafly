@@ -71,6 +71,10 @@ const copy = {
     merchantOrders: {
       kicker: "Atelier",
       title: "Commandes",
+      continueExport: "Continuer l’export malgré ces avertissements ?",
+      exportError: "Impossible de télécharger le fichier de production.",
+      noPng: "Aucun PNG de production disponible pour cette commande.",
+      qualityCheck: "Contrôle qualité",
       lead: "Suivez les commandes Shopify et préparez leurs fichiers de production.",
       refresh: "Actualiser",
       all: "Tous",
@@ -773,6 +777,10 @@ const copy = {
     merchantOrders: {
       kicker: "Workshop",
       title: "Orders",
+      continueExport: "Continue exporting despite these warnings?",
+      exportError: "Could not download the production file.",
+      noPng: "No production PNG is available for this order.",
+      qualityCheck: "Quality check",
       lead: "Track Shopify orders and prepare their production files.",
       refresh: "Refresh",
       all: "All",
