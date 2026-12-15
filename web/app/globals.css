@@ -132,15 +132,21 @@ body {
   letter-spacing: -0.01em;
 }
 
+.studio-light .studio-navbar {
+  background: radial-gradient(ellipse at 75% -80%, #38aa69 0%, transparent 65%),
+    linear-gradient(110deg, #073b28 0%, #0b5034 55%, #12613f 100%);
+  box-shadow: 0 8px 24px rgba(7, 59, 40, .22), inset 0 1px 0 rgba(166, 255, 194, .16);
+}
+
 .studio-light .studio-scroll {
-  background: linear-gradient(160deg, #fff 0%, #f7faf7 100%);
-  border-color: #d5e2d8;
+  background: linear-gradient(160deg, #fff 0%, #f0f8f1 100%);
+  border-color: #bed9c5;
   box-shadow: 0 2px 4px rgba(24, 55, 35, .03), 0 12px 32px rgba(24, 55, 35, .07), inset 0 1px 0 #fff;
 }
 
 .studio-light .studio-scroll > .sticky {
-  background: rgba(244, 249, 245, .96);
-  border-color: #dbe8de;
+  background: rgba(222, 242, 226, .97);
+  border-color: #c0dfc7;
 }
 
 .studio-light .studio-scroll-visible {
@@ -159,12 +165,12 @@ body {
 
 .studio-light .studio-format-bar [class*="bg-white/"],
 .studio-light .studio-format-bar [class*="bg-[#0d4b33]"] {
-  background-color: #eff6f0;
+  background-color: #e1f2e5;
 }
 
 .studio-light .studio-format-bar [class*="border-white/"],
 .studio-light .studio-format-bar [class*="border-white\\/15"] {
-  border-color: #d5e4d8;
+  border-color: #bfdcc6;
 }
 
 .studio-light .studio-format-bar option {

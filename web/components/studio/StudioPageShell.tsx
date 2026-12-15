@@ -18,7 +18,7 @@ export function StudioPageShell({ children }: { children: ReactNode }) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 78% 54% at 50% 0%, rgba(45,160,95,0.12), transparent 68%), radial-gradient(ellipse 40% 48% at 8% 58%, rgba(95,157,120,0.08), transparent 72%), linear-gradient(145deg, #f6f9f6 0%, #e9f0eb 70%, #e0eae3 100%)",
+            "radial-gradient(ellipse 78% 54% at 50% 0%, rgba(35,170,86,0.22), transparent 68%), radial-gradient(ellipse 45% 55% at 8% 58%, rgba(58,153,88,0.16), transparent 72%), radial-gradient(ellipse 45% 45% at 95% 90%, rgba(40,155,83,0.16), transparent 75%), linear-gradient(145deg, #f0f9f1 0%, #e0f0e3 70%, #cfe6d5 100%)",
         }}
       />
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: "linear-gradient(rgba(36,88,54,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(36,88,54,.08) 1px, transparent 1px)", backgroundSize: "72px 72px", maskImage: "linear-gradient(to bottom, black, transparent 95%)" }} />

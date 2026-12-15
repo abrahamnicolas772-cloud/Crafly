@@ -335,29 +335,29 @@ export function StudioWorkspace() {
 
   return (
     <div className="studio-ui-font flex h-full min-h-0 flex-col">
-      <header className="mb-2 grid min-h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-[#d4e2d8] bg-white px-2.5 py-2 text-[#182b1e] shadow-[0_10px_30px_rgba(7,59,42,.14)] sm:mb-3 sm:min-h-[60px] sm:px-4">
-        <div className="inline-flex min-w-0 items-center gap-2.5 text-sm text-[#294c35] sm:gap-3">
-          <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#d8e5db] bg-[#f1f7f2] text-[#294c35] transition hover:border-[#4ade80]/45 hover:bg-[#52d584]/15 hover:text-[#86efac]">
+      <header className="studio-navbar mb-2 grid min-h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-[#23744e] px-2.5 py-2 text-white sm:mb-3 sm:min-h-[60px] sm:px-4">
+        <div className="inline-flex min-w-0 items-center gap-2.5 text-sm text-white sm:gap-3">
+          <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#55a477]/40 bg-white/10 text-[#d7ffe5] transition hover:bg-white/20">
             <House size={16} />
           </Link>
-          <div className="hidden min-w-0 sm:block"><p className="text-[13px] font-semibold tracking-tight text-[#182b1e]">CustomifyPro <span className="font-normal text-[#398455]">Studio</span></p><p className="max-w-36 truncate text-[10px] text-[#617467]">{config.settings.shopName}</p></div>
+          <div className="hidden min-w-0 sm:block"><p className="text-[13px] font-semibold tracking-tight text-white">CustomifyPro <span className="font-normal text-[#a7f3c4]">Studio</span></p><p className="max-w-36 truncate text-[10px] text-[#b8ddc6]">{config.settings.shopName}</p></div>
         </div>
-        <button type="button" onClick={() => setProductPickerOpen(true)} aria-label={t.studio.productPickerTitle} className="group inline-flex h-10 min-w-0 max-w-[46vw] items-center gap-2 rounded-xl border border-[#d8e5db] bg-[#f2f8f3] px-2.5 text-left transition hover:border-[#4ade80]/45 hover:bg-[#e5f2e8] sm:max-w-[300px] sm:gap-3 sm:px-3">
+        <button type="button" onClick={() => setProductPickerOpen(true)} aria-label={t.studio.productPickerTitle} className="group inline-flex h-10 min-w-0 max-w-[46vw] items-center gap-2 rounded-xl border border-[#55a477]/50 bg-[#0a3c29]/70 px-2.5 text-left transition hover:border-[#87dfaa] hover:bg-[#145337] sm:max-w-[300px] sm:gap-3 sm:px-3">
             <span className="relative grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-lg border border-[#d8e5db] bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}<img src={config.optionSet.mockupSrc} alt="" className="h-full w-full object-contain" />
             </span>
-            <span className="min-w-0"><span className="block max-w-[min(34vw,220px)] truncate text-xs font-semibold text-[#182b1e] sm:text-sm">{config.optionSet.name}</span><span className="hidden text-[10px] text-[#617467] sm:block">{t.studio.product}</span></span>
-            <ChevronDown size={14} className="shrink-0 text-[#617467] transition group-hover:text-[#86efac]" />
+            <span className="min-w-0"><span className="block max-w-[min(34vw,220px)] truncate text-xs font-semibold text-white sm:text-sm">{config.optionSet.name}</span><span className="hidden text-[10px] text-[#b8ddc6] sm:block">{t.studio.product}</span></span>
+            <ChevronDown size={14} className="shrink-0 text-[#b8ddc6] transition group-hover:text-[#86efac]" />
         </button>
         <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5">
-          <div className="hidden sm:block"><LanguageToggle theme="light" /></div>
+          <div className="hidden sm:block"><LanguageToggle theme="dark" /></div>
           <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex h-9 items-center gap-2 rounded-xl border border-[#4ade80]/60 bg-[#52d584] px-2.5 text-xs font-semibold text-[#052414] transition hover:bg-[#86efac] sm:px-3" aria-label={t.studio.cartTitle}>
             <ShoppingBag size={15} /><span className="hidden sm:inline">{t.studio.cartTitle}</span><span className="grid min-w-[20px] h-5 place-items-center rounded-full bg-[#073b2a]/15 px-1 text-[10px] font-bold text-[#073b2a]">{cartCount(cartLines)}</span>
           </button>
-          <div className="sm:hidden"><LanguageToggle theme="light" /></div>
+          <div className="sm:hidden"><LanguageToggle theme="dark" /></div>
           <button
             type="button"
-            className="hidden h-10 w-10 place-items-center rounded-xl border border-[#d8e5db] bg-[#f1f7f2] text-[#182b1e]/75 transition hover:bg-white/[0.14] sm:grid xl:hidden"
+            className="hidden h-10 w-10 place-items-center rounded-xl border border-[#55a477]/40 bg-white/10 text-white transition hover:bg-white/20 sm:grid xl:hidden"
             onClick={() => setTabletRight((open) => !open)}
             aria-label={t.studio.openProperties}
           >
