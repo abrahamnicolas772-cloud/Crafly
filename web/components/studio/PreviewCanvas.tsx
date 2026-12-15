@@ -47,6 +47,12 @@ type DragMode =
 
 const HANDLE = 8;
 
+function backMockupSrc(frontSrc: string) {
+  if (/\/hoodie-photo\.png(?:\?.*)?$/i.test(frontSrc)) return "/products/hoodie-back-photo.png";
+  if (/\/tee-photo\.png(?:\?.*)?$/i.test(frontSrc)) return "/products/tee-back-photo.png";
+  return frontSrc;
+}
+
 function wrapCanvasText(ctx: CanvasRenderingContext2D, value: string, maxWidth: number) {
   const words = value.trim().split(/\s+/).filter(Boolean);
   const lines: string[] = [];
@@ -144,6 +150,9 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
   const configRef = useRef(config);
   configRef.current = config;
   const exportModeRef = useRef(false);
+  const displayedMockupSrc = state.printSide === "back"
+    ? backMockupSrc(config.optionSet.mockupSrc || STUDIO_PRODUCT_SRC)
+    : config.optionSet.mockupSrc || STUDIO_PRODUCT_SRC;
 
   const ensureSize = useCallback((ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => {
     const dpr = window.devicePixelRatio || 1;
@@ -209,9 +218,9 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     let product: Rect | null = null;
     if (productImg?.complete && productImg.naturalWidth) {
       product = productRect(productImg);
-      if (current.printSide === "back" && supportsReverseView) {
-        // A mirrored garment mockup gives the editor a distinct reverse-side
-        // view until a catalog-specific back photo is configured.
+      const hasRealBackMockup = current.printSide === "back" && backMockupSrc(cfg.optionSet.mockupSrc) !== cfg.optionSet.mockupSrc;
+      if (current.printSide === "back" && supportsReverseView && !hasRealBackMockup) {
+        // Custom apparel without a catalog back photo keeps a mirrored fallback.
         ctx.save();
         ctx.translate(product.x + product.w / 2, product.y + product.h / 2);
         ctx.scale(-1, 1);
@@ -313,7 +322,8 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       }
 
       if (!exportModeRef.current) {
-        const reverse = current.printSide === "back" && supportsReverseView;
+        const hasRealBackMockup = current.printSide === "back" && backMockupSrc(cfg.optionSet.mockupSrc) !== cfg.optionSet.mockupSrc;
+        const reverse = current.printSide === "back" && supportsReverseView && !hasRealBackMockup;
         drawMockupLighting(ctx, zone, surface, productImg, product, reverse);
       }
 
@@ -438,12 +448,15 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
 
   useEffect(() => {
     const img = new Image();
+    let cancelled = false;
     img.onload = () => {
+      if (cancelled) return;
       productRef.current = img;
       draw();
     };
-    img.src = config.optionSet.mockupSrc || STUDIO_PRODUCT_SRC;
-  }, [draw, config.optionSet.mockupSrc]);
+    img.src = displayedMockupSrc;
+    return () => { cancelled = true; };
+  }, [draw, displayedMockupSrc]);
 
   useEffect(() => {
     const urls = new Set<string>();
