@@ -25,7 +25,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   const dropdown = fieldOf(config, "dropdown");
   const choice = dropdown?.choices?.[state.choiceIndex];
   const currency = config.settings.currency === "EUR" ? "€" : config.settings.currency === "CAD" ? "CA$" : "$";
-  const qualityWarnings = [...new Set(state.layers.map((layer) => layer.side))].flatMap((side) => productionWarnings(state, config, side));
+  const qualityWarnings = Array.from(new Set(state.layers.map((layer) => layer.side))).flatMap((side) => productionWarnings(state, config, side));
 
   async function addToCart() {
     if (cart !== "idle") return;

@@ -7,7 +7,8 @@ export function orderProductionFiles(order: Order): ProductionFile[] {
 
 function crc32(bytes: Uint8Array) {
   let crc = 0xffffffff;
-  for (const byte of bytes) {
+  for (let index = 0; index < bytes.length; index++) {
+    const byte = bytes[index];
     crc ^= byte;
     for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
   }
@@ -32,7 +33,8 @@ export async function fetchProductionFile(file: ProductionFile) {
 export async function productionZip(files: ProductionFile[]) {
   const local: BlobPart[] = [], central: BlobPart[] = [];
   let offset = 0, centralSize = 0;
-  for (const [index, file] of files.entries()) {
+  for (let index = 0; index < files.length; index++) {
+    const file = files[index];
     const data = new Uint8Array(await (await fetchProductionFile(file)).arrayBuffer());
     const name = new TextEncoder().encode(`${index + 1}-${file.name.replace(/[^a-zA-Z0-9_.-]/g, "-")}`);
     const crc = crc32(data);

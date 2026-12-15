@@ -6,7 +6,8 @@ export type ProductionFile = { id: string; side: PrintSide; name: string; width:
 
 function crc32(bytes: Uint8Array) {
   let crc = 0xffffffff;
-  for (const byte of bytes) {
+  for (let index = 0; index < bytes.length; index++) {
+    const byte = bytes[index];
     crc ^= byte;
     for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
   }
@@ -32,7 +33,7 @@ async function pngWithDpi(blob: Blob, dpi: number) {
     const length = source.getUint32(offset);
     const end = offset + length + 12;
     if (end > bytes.length) throw new Error("Invalid PNG");
-    if (String.fromCharCode(...bytes.subarray(offset + 4, offset + 8)) !== "pHYs") parts.push(bytes.slice(offset, end));
+    if (String.fromCharCode(bytes[offset + 4], bytes[offset + 5], bytes[offset + 6], bytes[offset + 7]) !== "pHYs") parts.push(bytes.slice(offset, end));
     offset = end;
   }
   return new Blob(parts, { type: "image/png" });
@@ -62,7 +63,7 @@ export function productionWarnings(state: StudioState, config: StudioConfig, sid
     const marginY = config.settings.safetyMm / (config.settings.printHeight * 10);
     if (layer.x - halfW < marginX || layer.x + halfW > 1 - marginX || layer.y - halfH < marginY || layer.y + halfH > 1 - marginY) warnings.push(`${layer.name}: near print edge`);
   }
-  return [...new Set(warnings)];
+  return Array.from(new Set(warnings));
 }
 
 export async function renderProductionPng(state: StudioState, config: StudioConfig, side: PrintSide) {
@@ -136,7 +137,7 @@ export async function renderProductionPng(state: StudioState, config: StudioConf
 }
 
 export async function prepareProductionFiles(state: StudioState, config: StudioConfig): Promise<ProductionFile[]> {
-  const sides = [...new Set(state.layers.filter((layer) => layer.visible && (layer.kind !== "text" || layer.text.trim())).map((layer) => layer.side))];
+  const sides = Array.from(new Set(state.layers.filter((layer) => layer.visible && (layer.kind !== "text" || layer.text.trim())).map((layer) => layer.side)));
   const files: ProductionFile[] = [];
   for (const side of sides) {
     const result = await renderProductionPng(state, config, side);
