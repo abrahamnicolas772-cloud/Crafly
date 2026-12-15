@@ -40,16 +40,18 @@ export function studioTotalFor(state: StudioState, config: StudioConfig) {
     if (!dropdown) total += option?.extra ?? 0;
   }
   const image = fieldOf(config, "image");
-  if (state.imageSrc && image) total += image.extraCost;
+  if (image) total += new Set(state.layers.filter((layer) => layer.kind === "image" && layer.visible).map((layer) => layer.side)).size * image.extraCost;
   const text = fieldOf(config, "text");
-  if (state.text.trim() && text) total += text.extraCost;
+  if (text) total += new Set(state.layers.filter((layer) => layer.kind === "text" && layer.visible && layer.text.trim()).map((layer) => layer.side)).size * text.extraCost;
   const checkbox = fieldOf(config, "checkbox");
   if (state.extraPrint) total += checkbox?.extraCost ?? STUDIO_EXTRA_PRINT;
   const color = fieldOf(config, "color");
   if (color) total += color.extraCost;
-  if (state.printSide === "front") total += config.optionSet.extraFront;
-  if (state.printSide === "back") total += config.optionSet.extraBack;
-  if (state.printSide === "sleeve") total += config.optionSet.extraSleeve;
+  const sides = new Set(state.layers.filter((layer) => layer.visible && (layer.kind !== "text" || layer.text.trim())).map((layer) => layer.side));
+  if (!sides.size) sides.add("front");
+  if (sides.has("front")) total += config.optionSet.extraFront;
+  if (sides.has("back")) total += config.optionSet.extraBack;
+  if (sides.has("sleeve")) total += config.optionSet.extraSleeve;
   total += config.optionSet.extraShopify;
   return total;
 }

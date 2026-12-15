@@ -5,6 +5,7 @@ import {
   moveLayer,
   patchLayers,
   removeLayers,
+  sideLayers,
   upsertText,
   zShift,
 } from "@/components/studio/layers";
@@ -23,7 +24,7 @@ type Props = {
 export function LayersPanel({ state, onChange, lockAll }: Props) {
   const t = useAppCopy();
   const [dragId, setDragId] = useState<string | null>(null);
-  const rows = [...state.layers].reverse();
+  const rows = sideLayers(state).reverse();
   const hasSelection = state.selectedIds.length > 0;
 
   return (
@@ -54,7 +55,7 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
                 onDrop={() => {
                   if (!dragId) return;
                   const from = state.layers.findIndex((item) => item.id === dragId);
-                  const to = state.layers.length - 1 - visualIndex;
+                  const to = state.layers.findIndex((item) => item.id === rows[visualIndex].id);
                   if (from >= 0) onChange((current) => moveLayer(current, dragId, to));
                   setDragId(null);
                 }}

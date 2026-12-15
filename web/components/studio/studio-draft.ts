@@ -1,4 +1,4 @@
-import { parseLayer, syncLegacyFields } from "@/components/studio/layers";
+import { migrateLegacyLayers, parseLayer, syncLegacyFields } from "@/components/studio/layers";
 import {
   INITIAL_STUDIO,
   STUDIO_FONTS,
@@ -53,12 +53,12 @@ export function parseStudioDraft(raw: unknown): StudioDraft | null {
     ? raw.layers
         .map((item, index) => {
           if (!isRecord(item)) return null;
-          return parseLayer({ ...item, src: resolveImage(item.src), originalSrc: resolveImage(item.originalSrc) }, `ly_m${index}`);
+          return parseLayer({ ...item, src: resolveImage(item.src), originalSrc: resolveImage(item.originalSrc) }, `ly_m${index}`, printSide);
         })
         .filter((item): item is NonNullable<typeof item> => Boolean(item))
     : [];
 
-  const migrated = syncLegacyFields({
+  const parsed: StudioState = {
     ...INITIAL_STUDIO,
     imageSrc: resolveImage(raw.imageSrc),
     imageName: typeof raw.imageName === "string" ? raw.imageName : null,
@@ -98,7 +98,8 @@ export function parseStudioDraft(raw: unknown): StudioDraft | null {
     panX: num(raw.panX, 0),
     panY: num(raw.panY, 0),
     snapTolerance: num(raw.snapTolerance, 6),
-  });
+  };
+  const migrated = syncLegacyFields({ ...parsed, layers: Array.isArray(raw.layers) ? layers : migrateLegacyLayers(parsed) });
 
   return {
     ...migrated,

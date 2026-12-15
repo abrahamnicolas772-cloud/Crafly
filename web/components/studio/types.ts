@@ -36,6 +36,7 @@ export type ImagePresetId = "original" | "natural" | "bright" | "warm" | "cool" 
 
 export type StudioLayer = {
   id: string;
+  side: PrintSide;
   kind: LayerKind;
   name: string;
   visible: boolean;
@@ -131,7 +132,7 @@ export const STUDIO_PRODUCT_SRC = "/products/tee.svg";
 export const INITIAL_STUDIO: StudioState = {
   imageSrc: null,
   imageName: null,
-  text: "Boutique",
+  text: "",
   optionId: "classic",
   choiceIndex: 0,
   extraPrint: false,

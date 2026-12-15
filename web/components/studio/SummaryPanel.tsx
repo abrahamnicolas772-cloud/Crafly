@@ -27,17 +27,17 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
 
   function addToCart() {
     if (cart !== "idle") return;
-    if (fieldOf(config, "image")?.required && !state.imageSrc) {
+    if (fieldOf(config, "image")?.required && !state.layers.some((layer) => layer.kind === "image" && layer.visible && (layer.src || layer.originalSrc))) {
       setDraft(t.studio.needImage);
       window.setTimeout(() => setDraft(null), 2200);
       return;
     }
-    if (fieldOf(config, "text")?.required && !state.text.trim()) {
+    if (fieldOf(config, "text")?.required && !state.layers.some((layer) => layer.kind === "text" && layer.visible && layer.text.trim())) {
       setDraft(t.studio.needText);
       window.setTimeout(() => setDraft(null), 2200);
       return;
     }
-    const banned = containsForbidden(state.text, config.settings.forbiddenWords);
+    const banned = containsForbidden(state.layers.filter((layer) => layer.kind === "text").map((layer) => layer.text).join("\n"), config.settings.forbiddenWords);
     if (banned) {
       setDraft(t.studio.banned(banned));
       window.setTimeout(() => setDraft(null), 2200);
@@ -45,7 +45,9 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     }
     setCart("loading");
     try {
-      const side = state.printSide === "back" ? t.studio.back : state.printSide === "sleeve" ? t.studio.sleeve : t.studio.front;
+      const sides = new Set(state.layers.filter((layer) => layer.visible).map((layer) => layer.side));
+      const side = ([['front', t.studio.front], ['back', t.studio.back], ['sleeve', t.studio.sleeve]] as const)
+        .filter(([id]) => sides.has(id)).map(([, label]) => label).join(" / ") || t.studio.front;
       const optionLabel = choice?.label ?? option?.label ?? "";
       addCartLine({
         productId: config.optionSet.id,
@@ -58,6 +60,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         giftWrap: false,
         total,
         currency: config.settings.currency,
+        design: serializeStudioDraft(state, config.optionSet.id),
       });
       setCart("success");
       window.setTimeout(() => setCart("idle"), 1800);

@@ -13,6 +13,7 @@ export type StudioCartLine = {
   giftWrap: boolean;
   total: number;
   currency?: "USD" | "EUR" | "CAD";
+  design?: Record<string, unknown>;
   qty: number;
 };
 

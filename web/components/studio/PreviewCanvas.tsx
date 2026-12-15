@@ -15,7 +15,7 @@ import {
   type Rect,
 } from "@/components/studio/print-zone";
 import { drawCheckerboard, drawEditedImage } from "@/components/studio/image-edit";
-import { patchLayers, removeLayers, syncLegacyFields } from "@/components/studio/layers";
+import { changePrintSide, patchLayers, removeLayers, sideLayers, syncLegacyFields } from "@/components/studio/layers";
 import { boxToLayer, layerWorldBox, snapLayer, type Guide } from "@/components/studio/snap";
 import { fontFamily, STUDIO_PRODUCT_SRC, VIEW_ZOOM_MAX, VIEW_ZOOM_MIN, type StudioLayer, type StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
@@ -248,7 +248,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     }
 
     if (zone) {
-      for (const layer of current.layers) {
+      for (const layer of sideLayers(current)) {
         if (!layer.visible) continue;
         const box = layerWorldBox(zone, layer);
         ctx.save();
@@ -329,7 +329,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
 
       // Draw selection controls after the lighting pass so handles stay crisp.
       if (!exportModeRef.current && mode === "edit") {
-        for (const layer of current.layers) {
+        for (const layer of sideLayers(current)) {
           if (!layer.visible) continue;
           const box = layerWorldBox(zone, layer);
           const selected = current.selectedIds.includes(layer.id);
@@ -506,7 +506,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     if (!zone) return null;
     for (let i = current.layers.length - 1; i >= 0; i -= 1) {
       const layer = current.layers[i];
-      if (!layer.visible) continue;
+      if (!layer.visible || layer.side !== current.printSide) continue;
       const box = layerWorldBox(zone, layer);
       if (hitRect(box, wx, wy, 6)) return layer;
     }
@@ -616,7 +616,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         const moving = next.layers.find((layer) => layer.id === drag.ids[0]);
         if (moving && drag.ids.length === 1) {
           const box = layerWorldBox(zone, moving);
-          const others = next.layers.filter((layer) => layer.id !== moving.id && layer.visible).map((layer) => layerWorldBox(zone, layer));
+          const others = sideLayers(next).filter((layer) => layer.id !== moving.id && layer.visible).map((layer) => layerWorldBox(zone, layer));
           const snapped = snapLayer(box, others, zone, { w: CANVAS_W, h: CANVAS_H }, item.snapTolerance);
           guidesRef.current = snapped.guides;
           const mapped = boxToLayer(zone, { ...box, x: snapped.x, y: snapped.y });
@@ -684,7 +684,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         h: Math.abs(drag.cy - drag.y),
       };
       if (marquee.w > 4 && marquee.h > 4) {
-        const ids = stateRef.current.layers
+        const ids = sideLayers(stateRef.current)
           .filter((layer) => layer.visible && rectsOverlap(layerWorldBox(zone, layer), marquee))
           .map((layer) => layer.id);
         livePatch((item) => ({ ...item, selectedIds: ids }));
@@ -797,7 +797,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
   }, []);
 
-  const overflow = state.layers.some((layer) => {
+  const overflow = sideLayers(state).some((layer) => {
     const zone = currentZone();
     if (!zone || !layer.visible) return false;
     return !containsRect(zone, layerWorldBox(zone, layer), 2);
@@ -841,6 +841,17 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
             <span className="hidden sm:inline">{t.studio.resetZoom}</span>
           </button>
         </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t.studio.zone}>
+        {([['front', t.studio.front, config.settings.printFront], ['back', t.studio.back, config.settings.printBack], ['sleeve', t.studio.sleeve, config.settings.printSleeve]] as const)
+          .filter(([, , enabled]) => enabled)
+          .map(([side, label]) => (
+            <button key={side} type="button" aria-pressed={state.printSide === side}
+              onClick={() => onChange((current) => changePrintSide(current, side))}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${state.printSide === side ? "border-[#22c55e]/45 bg-[#e4f6e9] text-[#126b34]" : "border-[#dce2dd] bg-white text-[#59645d] hover:bg-[#f3f8f4]"}`}>
+              {label}
+            </button>
+          ))}
       </div>
       <div
         role={mode === "edit" ? "application" : "img"}

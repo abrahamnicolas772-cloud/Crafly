@@ -2,6 +2,7 @@ import {
   INITIAL_STUDIO,
   STUDIO_FONTS,
   type LayerKind,
+  type PrintSide,
   type StudioLayer,
   type StudioSelection,
   type StudioState,
@@ -10,6 +11,7 @@ import {
 function blankLayer(id: string, kind: LayerKind, name: string): StudioLayer {
   return {
     id,
+    side: "front",
     kind,
     name,
     visible: true,
@@ -57,7 +59,7 @@ function blankLayer(id: string, kind: LayerKind, name: string): StudioLayer {
   };
 }
 
-export function parseLayer(raw: unknown, fallbackId: string): StudioLayer | null {
+export function parseLayer(raw: unknown, fallbackId: string, fallbackSide: PrintSide = "front"): StudioLayer | null {
   if (typeof raw !== "object" || raw === null) return null;
   const item = raw as Record<string, unknown>;
   const kind: LayerKind =
@@ -67,6 +69,7 @@ export function parseLayer(raw: unknown, fallbackId: string): StudioLayer | null
   const num = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
   return {
     ...base,
+    side: item.side === "front" || item.side === "back" || item.side === "sleeve" ? item.side : fallbackSide,
     visible: item.visible !== false,
     locked: Boolean(item.locked),
     x: num(item.x, base.x),
@@ -170,7 +173,16 @@ export function migrateLegacyLayers(state: StudioState): StudioLayer[] {
       h: 0.28,
     });
   }
-  return layers;
+  return layers.map((layer) => ({ ...layer, side: state.printSide }));
+}
+
+export function sideLayers(state: StudioState) {
+  return state.layers.filter((layer) => layer.side === state.printSide);
+}
+
+export function changePrintSide(state: StudioState, printSide: PrintSide): StudioState {
+  if (state.printSide === printSide) return state;
+  return syncLegacyFields({ ...state, printSide, selectedIds: [], imageSrc: null, imageName: null, text: "", clipartId: null });
 }
 
 export function selectionKind(state: StudioState): StudioSelection {
@@ -185,10 +197,11 @@ export function selectionKind(state: StudioState): StudioSelection {
 }
 
 export function syncLegacyFields(state: StudioState): StudioState {
-  const layers = migrateLegacyLayers(state);
-  const images = layers.filter((item) => item.kind === "image");
-  const text = layers.find((item) => item.kind === "text");
-  const clip = layers.find((item) => item.kind === "clipart");
+  const layers = state.layers;
+  const active = layers.filter((item) => item.side === state.printSide);
+  const images = active.filter((item) => item.kind === "image");
+  const text = active.find((item) => item.kind === "text");
+  const clip = active.find((item) => item.kind === "clipart");
   const maxId = layers.reduce((max, item) => {
     const match = /^ly_(\d+)$/.exec(item.id);
     return match ? Math.max(max, Number(match[1])) : max;
@@ -210,7 +223,7 @@ export function syncLegacyFields(state: StudioState): StudioState {
     cloneW: images[1]?.w ?? state.cloneW,
     cloneH: images[1]?.h ?? state.cloneH,
     cloneRotation: images[1]?.rotation ?? state.cloneRotation,
-    text: text?.text ?? (layers.some((item) => item.kind === "text") ? "" : state.text),
+    text: text?.text ?? "",
     textX: text?.x ?? state.textX,
     textY: text?.y ?? state.textY,
     textSize: text?.fontSize ?? state.textSize,
@@ -308,7 +321,7 @@ export function upsertImage(state: StudioState, asset: ImageAsset | string, file
         }
       : asset;
   const layers = migrateLegacyLayers(state);
-  const first = layers.find((layer) => layer.kind === "image");
+  const first = layers.find((layer) => layer.kind === "image" && layer.side === state.printSide);
   if (first) {
     return syncLegacyFields({
       ...state,
@@ -318,7 +331,7 @@ export function upsertImage(state: StudioState, asset: ImageAsset | string, file
   }
   const id = `ly_${state.layerSeq}`;
   const layer: StudioLayer = resetImageEdits(
-    { ...blankLayer(id, "image", payload.fileName || "Image"), x: 0.5, y: 0.5, w: 1, h: 1 },
+    { ...blankLayer(id, "image", payload.fileName || "Image"), side: state.printSide, x: 0.5, y: 0.5, w: 1, h: 1 },
     payload,
   );
   return syncLegacyFields({
@@ -331,7 +344,7 @@ export function upsertImage(state: StudioState, asset: ImageAsset | string, file
 
 export function upsertText(state: StudioState, text: string): StudioState {
   const layers = migrateLegacyLayers(state);
-  const existing = layers.find((layer) => layer.kind === "text");
+  const existing = layers.find((layer) => layer.kind === "text" && layer.side === state.printSide);
   if (existing) {
     const nextLayers = text.trim()
       ? layers.map((layer) => (layer.id === existing.id ? { ...layer, text } : layer))
@@ -342,6 +355,7 @@ export function upsertText(state: StudioState, text: string): StudioState {
   const id = `ly_${state.layerSeq}`;
   const layer: StudioLayer = {
     ...blankLayer(id, "text", "Text"),
+    side: state.printSide,
     text,
     x: state.textX,
     y: state.textY,
@@ -368,6 +382,7 @@ export function addClipartLayer(state: StudioState, clipartId: string, name: str
   const id = `ly_${state.layerSeq}`;
   const layer: StudioLayer = {
     ...blankLayer(id, "clipart", name || "Clipart"),
+    side: state.printSide,
     clipartId,
     w: 0.28,
     h: 0.28,

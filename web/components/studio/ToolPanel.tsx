@@ -2,7 +2,7 @@
 
 import { ingestImageFile } from "@/components/studio/image-edit";
 import type { StudioPatch } from "@/components/studio/history";
-import { addClipartLayer, patchLayers, upsertImage, upsertText } from "@/components/studio/layers";
+import { addClipartLayer, changePrintSide, patchLayers, sideLayers, upsertImage, upsertText } from "@/components/studio/layers";
 import { allowedFonts, fieldOf, filterText, textMax, type StudioConfig } from "@/components/studio/studio-config";
 import { STUDIO_FONTS, STUDIO_FONT_WEIGHTS, STUDIO_OPTIONS, type PrintSide, type StudioFontId, type StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
@@ -42,8 +42,8 @@ export function ToolPanel({ state, onChange, config }: Props) {
   const dropdownField = fieldOf(config, "dropdown");
   const maxChars = textMax(config);
   const fonts = allowedFonts(config);
-  const activeText = state.layers.find((layer) => state.selectedIds.includes(layer.id) && layer.kind === "text")
-    ?? state.layers.find((layer) => layer.kind === "text");
+  const activeText = sideLayers(state).find((layer) => state.selectedIds.includes(layer.id) && layer.kind === "text")
+    ?? sideLayers(state).find((layer) => layer.kind === "text");
   const formats = (imageField?.fileTypes ?? config.settings.allowedFormats).map((item) => (item === "jpg" ? "jpeg" : item));
   const accept = formats.map((item) => `image/${item}`).join(",");
   const maxMb = imageField?.maxFileMb ?? config.settings.maxFileMb;
@@ -231,8 +231,8 @@ export function ToolPanel({ state, onChange, config }: Props) {
             value={state.color}
             onChange={(event) =>
               onChange((current) => {
-                const textId = current.layers.find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
-                  ?? current.layers.find((layer) => layer.kind === "text")?.id;
+                const textId = sideLayers(current).find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
+                  ?? sideLayers(current).find((layer) => layer.kind === "text")?.id;
                 const next = { ...current, color: event.target.value };
                 return textId ? patchLayers(next, [textId], { color: event.target.value }) : next;
               })
@@ -294,8 +294,8 @@ export function ToolPanel({ state, onChange, config }: Props) {
             <div className="grid grid-cols-2 gap-1.5">
               {STUDIO_FONTS.filter((font) => fonts.includes(font.id) && (matches(font.label) || matches(t.studio.font) || matches(t.studio.typographyTools) || !query)).map((font) => (
                 <button key={font.id} type="button" onClick={() => onChange((current) => {
-                  const textId = current.layers.find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
-                    ?? current.layers.find((layer) => layer.kind === "text")?.id;
+                  const textId = sideLayers(current).find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
+                    ?? sideLayers(current).find((layer) => layer.kind === "text")?.id;
                   const selectedText = current.layers.find((layer) => layer.id === textId);
                   const fontWeight = font.id === "montserrat" ? selectedText?.fontWeight ?? current.fontWeight : 400;
                   const next = { ...current, fontId: font.id as StudioFontId, customFontId: null, fontWeight, textBold: false };
@@ -306,8 +306,8 @@ export function ToolPanel({ state, onChange, config }: Props) {
               ))}
               {config.settings.customFonts.filter((font) => matches(font.name) || matches(t.studio.font) || matches(t.studio.typographyTools) || !query).map((font) => (
                 <button key={font.id} type="button" onClick={() => onChange((current) => {
-                  const textId = current.layers.find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
-                    ?? current.layers.find((layer) => layer.kind === "text")?.id;
+                  const textId = sideLayers(current).find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
+                    ?? sideLayers(current).find((layer) => layer.kind === "text")?.id;
                   const next = { ...current, customFontId: font.id };
                   return textId ? patchLayers(next, [textId], { customFontId: font.id }) : next;
                 })} className={cn("min-h-14 rounded-xl border px-2.5 py-2 text-left text-xs", (activeText?.customFontId ?? state.customFontId) === font.id ? "border-[#22c55e]/45 bg-[#22c55e]/[0.08]" : "border-[#dce2dd] bg-[#f8faf8]")}>{font.name}</button>
@@ -318,8 +318,8 @@ export function ToolPanel({ state, onChange, config }: Props) {
               <input type="range" min={100} max={900} step={100} value={activeText?.fontWeight ?? state.fontWeight} onChange={(event) => {
                 const fontWeight = Number(event.target.value);
                 onChange((current) => {
-                  const textId = current.layers.find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
-                    ?? current.layers.find((layer) => layer.kind === "text")?.id;
+                  const textId = sideLayers(current).find((layer) => layer.id === current.selectedIds[0] && layer.kind === "text")?.id
+                    ?? sideLayers(current).find((layer) => layer.kind === "text")?.id;
                   const next = { ...current, fontWeight, bold: false };
                   return textId ? patchLayers(next, [textId], { fontWeight, bold: false }) : next;
                 });
@@ -369,7 +369,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
               <button
                 key={id}
                 type="button"
-                onClick={() => onChange((current) => ({ ...current, printSide: id as PrintSide }))}
+                onClick={() => onChange((current) => changePrintSide(current, id as PrintSide))}
                 className={cn(
                   "rounded-lg border px-2 py-2 text-center text-xs",
                   state.printSide === id ? "border-[#22c55e]/50 bg-[#22c55e]/15" : "border-[#dce2dd] bg-[#f5f7f5]",

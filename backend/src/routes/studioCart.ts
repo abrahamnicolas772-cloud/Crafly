@@ -20,6 +20,7 @@ const CartLine = z.object({
   giftWrap: z.boolean(),
   total: z.number().min(0).max(100000),
   currency: z.enum(["USD", "EUR", "CAD"]).optional(),
+  design: z.record(z.string(), z.unknown()).optional(),
   qty: z.number().int().min(1).max(99),
 });
 
@@ -126,7 +127,7 @@ studioCartRouter.post("/order", async (req, res) => {
       quantity: line.qty,
       unitPrice: line.total,
       currency: line.currency ?? "USD",
-      customization: { text: line.text, font: line.font, imageUrl: line.overlay ?? line.photo },
+      customization: { text: line.text, font: line.font, imageUrl: line.overlay ?? line.photo, design: line.design },
     }));
     const userResult = req.auth!.userId
       ? await client.query(`SELECT email FROM users WHERE id = $1 AND tenant_id = $2`, [req.auth!.userId, req.auth!.tenantId])
@@ -150,7 +151,7 @@ studioCartRouter.post("/order", async (req, res) => {
          VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
         [
           req.auth!.tenantId, id, line.productId, line.title, line.text || null, line.font || null,
-          JSON.stringify({ quantity: line.qty, imageUrl: line.overlay ?? line.photo, photo: line.photo, finish: line.finish, giftWrap: line.giftWrap, unitPrice: line.total, currency: line.currency ?? "USD" }),
+          JSON.stringify({ quantity: line.qty, imageUrl: line.overlay ?? line.photo, photo: line.photo, finish: line.finish, giftWrap: line.giftWrap, unitPrice: line.total, currency: line.currency ?? "USD", design: line.design }),
         ],
       );
     }
