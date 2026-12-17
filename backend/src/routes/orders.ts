@@ -5,6 +5,7 @@ import { AppError } from "../errors.js";
 import { routeParam } from "../http.js";
 import { requireStaff } from "../middleware/auth.js";
 import { syncShopifyFulfillment } from "../channels/shopify/fulfillment.js";
+import { syncWalmartFulfillment } from "../channels/walmart/fulfillment.js";
 
 export const ordersRouter = Router();
 ordersRouter.use(requireStaff);
@@ -127,7 +128,9 @@ ordersRouter.get("/workshop/queue", async (req, res) => {
 });
 
 ordersRouter.post("/:id/marketplace-fulfillment", async (req, res) => {
-  const result = await syncShopifyFulfillment(req.auth!.tenantId, routeParam(req.params.id));
+  const platform = (await pool.query(`SELECT platform FROM orders WHERE id=$1 AND tenant_id=$2`, [routeParam(req.params.id), req.auth!.tenantId])).rows[0]?.platform;
+  if (platform !== "shopify" && platform !== "walmart") throw new AppError(409, "Canal non pris en charge.", "UNSUPPORTED_CHANNEL");
+  const result = await (platform === "shopify" ? syncShopifyFulfillment : syncWalmartFulfillment)(req.auth!.tenantId, routeParam(req.params.id));
   res.json({ data: result });
 });
 

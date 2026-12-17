@@ -46,11 +46,12 @@ export function WorkshopDashboard() {
   }
   useEffect(() => { void load(); }, []);
   async function sync(id: string) {
-    if (!window.confirm(fr ? "Envoyer le suivi et traiter cette commande dans Shopify ?" : "Send tracking and fulfill this order in Shopify?")) return;
+    const marketplace = orders.find((order) => order.id === id)?.platform === "walmart" ? "Walmart" : "Shopify";
+    if (!window.confirm(fr ? `Envoyer le suivi et expédier cette commande sur ${marketplace} ? Cela peut déclencher une facturation.` : `Send tracking and mark this order shipped on ${marketplace}? This may trigger a charge.`)) return;
     setBusy(id); setMessage(null);
     const result = await syncShopifyFulfillmentAction(id);
     await load();
-    setMessage(result.error ?? (fr ? "Expédition synchronisée avec Shopify." : "Shipment synced to Shopify."));
+    setMessage(result.error ?? (fr ? `Expédition synchronisée avec ${marketplace}.` : `Shipment synced to ${marketplace}.`));
     setBusy(null);
   }
   async function save(id: string) {
@@ -81,10 +82,10 @@ export function WorkshopDashboard() {
           {([['carrier', copy.carrier], ['tracking', copy.tracking]] as const).map(([key, label]) => <label key={key} className="text-xs text-white/60">{label}<input value={draft[key]} onChange={(e) => patch(o.id, { [key]: e.target.value })} className="mt-1 h-10 w-full rounded-lg border border-white/15 bg-[#17251c] px-2 text-sm text-white" /></label>)}
           <button onClick={() => void save(o.id)} disabled={busy === o.id} className="rounded-lg bg-[#4ade80] px-3 py-2 text-sm font-semibold text-[#052414] disabled:opacity-50">{copy.save}</button>
         </div> : <p className="text-sm text-white/60">{o.shipping_carrier} · {o.shipping_tracking}</p>}
-        {shipped && (o.platform === "shopify" ? <div className="space-y-2">
-          {o.marketplace_sync_state === "synced" ? <p className="text-sm text-[#86efac]">{fr ? "Synchronisé avec Shopify" : "Synced to Shopify"}</p>
-          : o.marketplace_sync_state === "unknown" || o.marketplace_sync_state === "sending" ? <p className="text-sm text-amber-300">{fr ? "Vérifiez l’expédition dans Shopify avant de réessayer." : "Check Shopify before retrying this shipment."}</p>
-          : <button type="button" disabled={busy === o.id} onClick={() => void sync(o.id)} className="rounded-lg bg-[#4ade80] px-3 py-2 text-sm font-semibold text-[#052414] disabled:opacity-50">{fr ? "Synchroniser avec Shopify" : "Sync to Shopify"}</button>}
+        {shipped && (o.platform === "shopify" || o.platform === "walmart" ? <div className="space-y-2">
+          {o.marketplace_sync_state === "synced" ? <p className="text-sm text-[#86efac]">{fr ? "Synchronisé avec la plateforme" : "Synced to marketplace"}</p>
+          : o.marketplace_sync_state === "unknown" || o.marketplace_sync_state === "sending" ? <p className="text-sm text-amber-300">{fr ? "Vérifiez l’expédition sur la plateforme avant de réessayer." : "Check the marketplace before retrying this shipment."}</p>
+          : <button type="button" disabled={busy === o.id} onClick={() => void sync(o.id)} className="rounded-lg bg-[#4ade80] px-3 py-2 text-sm font-semibold text-[#052414] disabled:opacity-50">{fr ? "Synchroniser avec" : "Sync to"} {o.platform === "shopify" ? "Shopify" : "Walmart"}</button>}
         </div> : o.platform !== "manual" ? <p className="text-xs text-white/60">{fr ? "Ajoutez le suivi manuellement dans la marketplace." : "Add tracking manually in the marketplace."}</p> : null)}
         <button type="button" onClick={() => void openHistory(o.id)} className="text-xs text-[#86efac] underline">{fr ? "Historique de l’atelier" : "Workshop activity"}</button>
         {historyId === o.id ? <ul className="space-y-2 rounded-xl border border-white/10 p-3 text-xs text-white/65">{events.length ? events.map((event, i) => <li key={i}>
