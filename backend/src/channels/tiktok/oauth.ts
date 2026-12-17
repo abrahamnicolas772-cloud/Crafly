@@ -6,6 +6,7 @@ import { pool } from "../../db/pool.js";
 import { callTikTokShopApi } from "./client.js";
 import { syncRecentTikTokOrders } from "./sync.js";
 import { decryptCredentials, encryptCredentials } from "../../services/credentials.js";
+import { tokenExpiresAt } from "./expiry.js";
 
 export type TikTokOAuthState = { tenantId: string; purpose: "tiktok-shop-oauth"; nonce: string };
 export type TikTokShop = { id: string; name: string; cipher: string; region?: string };
@@ -93,8 +94,8 @@ export async function handleTikTokCallback(code: string, tenantId: string) {
     openId: token.open_id,
     userType: Number(token.user_type),
     grantedScopes: normalizeScopes(token.granted_scopes),
-    accessTokenExpiresAt: Date.now() + Number(token.access_token_expire_in ?? 0) * 1000,
-    refreshTokenExpiresAt: Date.now() + Number(token.refresh_token_expire_in ?? 0) * 1000,
+    accessTokenExpiresAt: tokenExpiresAt(Number(token.access_token_expire_in ?? 0)),
+    refreshTokenExpiresAt: tokenExpiresAt(Number(token.refresh_token_expire_in ?? 0)),
     shops: [],
   };
 
@@ -163,7 +164,10 @@ export async function getFreshTikTokCredentials(tenantId: string): Promise<TikTo
   if (!credentials?.accessToken || !credentials.refreshToken) {
     throw new AppError(409, "La connexion TikTok Shop doit être réautorisée", "TIKTOK_REAUTH_REQUIRED");
   }
-  if (credentials.accessTokenExpiresAt > Date.now() + 60_000) return credentials;
+  // Legacy records may have added a Unix timestamp to the current time.
+  // Refresh implausibly distant expirations instead of trusting them.
+  if (credentials.accessTokenExpiresAt > Date.now() + 60_000 &&
+      credentials.accessTokenExpiresAt < Date.now() + 366 * 86400_000) return credentials;
   if (credentials.refreshTokenExpiresAt && credentials.refreshTokenExpiresAt <= Date.now()) {
     throw new AppError(409, "Le jeton de renouvellement TikTok Shop a expiré; reconnectez la boutique", "TIKTOK_REAUTH_REQUIRED");
   }
@@ -189,8 +193,8 @@ export async function getFreshTikTokCredentials(tenantId: string): Promise<TikTo
     openId: refreshed.open_id || credentials.openId,
     userType: Number(refreshed.user_type ?? credentials.userType),
     grantedScopes: normalizeScopes(refreshed.granted_scopes ?? credentials.grantedScopes),
-    accessTokenExpiresAt: Date.now() + Number(refreshed.access_token_expire_in ?? 0) * 1000,
-    refreshTokenExpiresAt: Date.now() + Number(refreshed.refresh_token_expire_in ?? 0) * 1000,
+    accessTokenExpiresAt: tokenExpiresAt(Number(refreshed.access_token_expire_in ?? 0)),
+    refreshTokenExpiresAt: tokenExpiresAt(Number(refreshed.refresh_token_expire_in ?? 0)),
   };
   if (next.userType !== 0) throw new AppError(409, "TikTok Shop a renvoyé un type de jeton inattendu", "TIKTOK_REAUTH_REQUIRED");
   await pool.query(
