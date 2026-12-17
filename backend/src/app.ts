@@ -20,6 +20,7 @@ import { studioDraftsRouter } from "./routes/studioDrafts.js";
 import { studioCartRouter } from "./routes/studioCart.js";
 import { getTenantAllowedOrigins } from "./services/allowed-origins.js";
 import { billingRouter, stripeWebhook } from "./routes/billing.js";
+import { contactRouter } from "./routes/contact.js";
 
 export function createApp() {
   const app = express();
@@ -61,6 +62,7 @@ export function createApp() {
 
   app.use(healthRouter);
   app.use("/v1/auth", authRouter);
+  app.use("/v1/contact", contactRouter);
   app.use("/v1/billing", billingRouter);
   app.use("/v1/admin", adminRouter);
   app.use("/v1/platform", platformSettingsRouter);

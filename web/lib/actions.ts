@@ -281,6 +281,16 @@ export async function contactAction(_prev: ContactState, formData: FormData): Pr
     const first = parsed.error.issues[0]?.message;
     return { error: first || "Vérifiez le formulaire.", ok: false };
   }
+  if (!API_URL) return { error: "Message could not be sent. Please try again later.", ok: false };
+  try {
+    const response = await fetch(`${API_URL}/v1/contact`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parsed.data), cache: "no-store", signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) return { error: "Message could not be sent. Please try again later.", ok: false };
+  } catch {
+    return { error: "Message could not be sent. Please try again later.", ok: false };
+  }
   return { error: null, ok: true };
 }
 

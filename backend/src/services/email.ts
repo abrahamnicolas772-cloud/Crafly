@@ -1,5 +1,20 @@
 import { env } from "../env.js";
 
+export async function sendContactEmail(input: { shop: string; email: string; channel: string; message: string }, recipient: string) {
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) throw new Error("Contact email is not configured");
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: env.EMAIL_FROM, to: [recipient], reply_to: input.email,
+      subject: "CustomifyPro contact request",
+      text: `Shop: ${input.shop}\nEmail: ${input.email}\nChannel: ${input.channel}\n\n${input.message}`,
+    }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error("Contact email delivery failed");
+}
+
 export async function sendPasswordResetEmail(email: string, token: string) {
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
     throw new Error("Password reset email is not configured");
