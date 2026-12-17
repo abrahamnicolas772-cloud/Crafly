@@ -142,11 +142,10 @@ export function ToolPanel({ state, onChange, config }: Props) {
               value={state.text}
               maxLength={maxChars}
               required={field.required}
-              onChange={(event) =>
-                onChange((current) =>
-                  upsertText(current, filterText(event.target.value, config.optionSet.charWhitelist).slice(0, maxChars)),
-                )
-              }
+              onChange={(event) => {
+                const text = filterText(event.target.value, config.optionSet.charWhitelist).slice(0, maxChars);
+                onChange((current) => upsertText(current, text));
+              }}
               className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none"
             />
             {state.text ? <button type="button" aria-label="Clear text" title="Clear text" onClick={() => onChange((current) => upsertText(current, ""))} className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[#59645d]/50 transition hover:bg-[#e9ede9] hover:text-[#18221b]"><X size={14} /></button> : null}

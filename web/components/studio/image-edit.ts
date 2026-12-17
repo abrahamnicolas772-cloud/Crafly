@@ -98,7 +98,8 @@ export async function ingestImageFile(
     reader.onerror = () => reject(new Error("read"));
     reader.onload = () => resolve(String(reader.result));
     reader.readAsDataURL(file);
-  });
+  }).catch(() => null);
+  if (!dataUrl) return { ok: false, error: "decode" };
 
   let img: HTMLImageElement;
   try {
@@ -107,8 +108,14 @@ export async function ingestImageFile(
     return { ok: false, error: "decode" };
   }
   onProgress?.(90);
-  const original = fitCanvas(img, ORIGINAL_MAX, mime);
-  const preview = fitCanvas(img, PREVIEW_MAX, mime);
+  let original: ReturnType<typeof fitCanvas>;
+  let preview: ReturnType<typeof fitCanvas>;
+  try {
+    original = fitCanvas(img, ORIGINAL_MAX, mime);
+    preview = fitCanvas(img, PREVIEW_MAX, mime);
+  } catch {
+    return { ok: false, error: "decode" };
+  }
   onProgress?.(100);
   return {
     ok: true,
