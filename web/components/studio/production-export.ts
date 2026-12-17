@@ -14,7 +14,7 @@ function crc32(bytes: Uint8Array) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-async function pngWithDpi(blob: Blob, dpi: number) {
+export async function pngWithDpi(blob: Blob, dpi: number) {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const chunk = new Uint8Array(21);
   const view = new DataView(chunk.buffer);
