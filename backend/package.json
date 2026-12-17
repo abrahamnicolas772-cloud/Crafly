@@ -11,7 +11,8 @@
     "seed": "tsx src/db/seed.ts",
     "test": "tsx --test src/channels/shopify/parse-order.test.ts",
     "test:studio": "tsx --test src/studio-flow.test.ts",
-    "test:webhook": "tsx --test src/channels/shopify/webhook.http.test.ts"
+    "test:webhook": "tsx --test src/channels/shopify/webhook.http.test.ts",
+    "test:marketplace-security": "tsx --test src/channels/webhook-security.test.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.11",

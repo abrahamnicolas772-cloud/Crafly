@@ -5,6 +5,7 @@ import { env } from "../../env.js";
 import { AppError } from "../../errors.js";
 import { claimEvent, persistNormalizedOrder, updateMarketplaceOrderStatus } from "../shopify/ingest.js";
 import { normalizeWalmartOrder } from "./sync.js";
+import { decryptCredentials } from "../../services/credentials.js";
 
 export async function walmartWebhookHandler(req: Request, res: Response) {
   const rawBody = Buffer.isBuffer(req.body)
@@ -36,12 +37,14 @@ export async function walmartWebhookHandler(req: Request, res: Response) {
     return;
   }
 
-  const connection = await pool.query(
-    `SELECT tenant_id FROM channel_connections
-     WHERE channel = 'walmart' AND status = 'connected' AND credentials->>'sellerId' = $1 LIMIT 1`,
-    [sellerId],
+  const connections = await pool.query(
+    `SELECT tenant_id, credentials FROM channel_connections WHERE channel = 'walmart' AND status = 'connected'`,
   );
-  const tenantId = connection.rows[0]?.tenant_id as string | undefined;
+  const connection = connections.rows.find((row) => {
+    try { return decryptCredentials<{ sellerId?: string }>(row.credentials).sellerId === sellerId; }
+    catch { return false; }
+  });
+  const tenantId = connection?.tenant_id as string | undefined;
   if (!tenantId) {
     res.status(202).json({ ok: true, ignored: true });
     return;

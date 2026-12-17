@@ -11,7 +11,6 @@ import { healthRouter } from "./routes/health.js";
 import { ordersRouter } from "./routes/orders.js";
 import { platformsRouter } from "./routes/platforms.js";
 import { uploadsRouter } from "./routes/uploads.js";
-import { webhooksRouter } from "./routes/webhooks.js";
 import { walmartWebhookHandler } from "./channels/walmart/webhook.js";
 import { tenantConfigRouter } from "./routes/tenantConfig.js";
 import { adminRouter } from "./routes/admin.js";
@@ -75,7 +74,6 @@ export function createApp() {
   app.use("/v1/orders", ordersRouter);
   app.use("/v1/platforms", platformsRouter);
   app.use("/v1/channels", channelsRouter);
-  app.use("/v1/webhooks", webhooksRouter);
 
   app.use(notFound);
   app.use(errorHandler);
