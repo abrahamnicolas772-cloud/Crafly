@@ -18,3 +18,14 @@ export async function createBillingCheckout(plan: StudioPlanId, annual: boolean)
   return billingRequest("checkout", { plan, interval: annual ? "annual" : "monthly" });
 }
 export async function createBillingPortal() { return billingRequest("portal", {}); }
+export async function getBillingStatus() {
+  const token = cookies().get(TOKEN_COOKIE)?.value;
+  if (!token) return { configured: false, subscription: null };
+  try {
+    const response = await fetch(`${API_URL}/v1/billing/status`, {
+      headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
+    });
+    if (!response.ok) return { configured: false, subscription: null };
+    return await response.json() as { configured: boolean; subscription: { plan: string; status: string } | null };
+  } catch { return { configured: false, subscription: null }; }
+}

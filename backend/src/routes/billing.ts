@@ -39,6 +39,12 @@ billingRouter.post("/checkout", requireStaff, async (req, res) => {
   const { plan, interval } = z.object({ plan: z.enum(plans), interval: z.enum(["monthly", "annual"]) }).parse(req.body);
   const price = priceFor(plan, interval);
   if (!price) throw new AppError(503, "This billing interval is not configured.", "PRICE_NOT_CONFIGURED");
+  if (!/^price_[A-Za-z0-9]+$/.test(price)) throw new AppError(503, "Invalid Stripe price configuration.", "PRICE_NOT_CONFIGURED");
+  const priceDetails = await stripe(`prices/${price}`);
+  const expectedAmount = { starter: 1499, pro: 3999, scale: 11999 }[plan] * (interval === "annual" ? 12 : 1);
+  if (!priceDetails.active || priceDetails.currency !== "usd" || priceDetails.unit_amount !== expectedAmount ||
+    priceDetails.recurring?.interval !== (interval === "annual" ? "year" : "month") || priceDetails.recurring?.interval_count !== 1)
+    throw new AppError(503, "Stripe price does not match the published plan.", "PRICE_MISMATCH");
   const tenant = (await pool.query(`SELECT t.status, u.email, s.stripe_customer_id, s.stripe_subscription_id, s.status AS subscription_status
     FROM tenants t JOIN users u ON u.tenant_id=t.id AND u.id=$2
     LEFT JOIN tenant_subscriptions s ON s.tenant_id=t.id WHERE t.id=$1`, [req.auth!.tenantId, req.auth!.userId])).rows[0];
