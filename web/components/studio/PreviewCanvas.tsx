@@ -214,21 +214,10 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     ctx.translate(-CANVAS_W / 2, -CANVAS_H / 2);
 
     const productImg = productRef.current;
-    const supportsReverseView = /hoodie|tee|shirt|jersey|maillot|sweat/i.test(`${cfg.optionSet.mockupSrc} ${cfg.optionSet.name}`);
     let product: Rect | null = null;
     if (productImg?.complete && productImg.naturalWidth) {
       product = productRect(productImg);
-      const hasRealBackMockup = current.printSide === "back" && backMockupSrc(cfg.optionSet.mockupSrc) !== cfg.optionSet.mockupSrc;
-      if (current.printSide === "back" && supportsReverseView && !hasRealBackMockup) {
-        // Custom apparel without a catalog back photo keeps a mirrored fallback.
-        ctx.save();
-        ctx.translate(product.x + product.w / 2, product.y + product.h / 2);
-        ctx.scale(-1, 1);
-        ctx.drawImage(productImg, -product.w / 2, -product.h / 2, product.w, product.h);
-        ctx.restore();
-      } else {
-        ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
-      }
+      ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
     }
     const zone = product ? printBox(product, cfg.optionSet) : null;
     const surface = productSurface(cfg.optionSet.mockupSrc);
@@ -318,9 +307,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       }
 
       if (!exportModeRef.current) {
-        const hasRealBackMockup = current.printSide === "back" && backMockupSrc(cfg.optionSet.mockupSrc) !== cfg.optionSet.mockupSrc;
-          const reverse = current.printSide === "back" && supportsReverseView && !hasRealBackMockup;
-        drawMockupLighting(ctx, zone, surface, productImg, product, reverse);
+        drawMockupLighting(ctx, zone, surface, productImg, product, false);
       }
 
       // Draw selection controls after the lighting pass so handles stay crisp.
@@ -856,6 +843,11 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
             </button>
           ))}
       </div>
+      {mode === "edit" && state.printSide === "back" && backMockupSrc(config.optionSet.mockupSrc) === config.optionSet.mockupSrc ? (
+        <p role="status" className="text-xs text-[#52665a]">
+          {t.studio.backPhotoNotice}
+        </p>
+      ) : null}
       <div
         role={mode === "edit" ? "application" : "img"}
         aria-label={mode === "customer" ? `${t.studio.customerPreview}: ${config.optionSet.name}` : t.studio.canvasAria}
