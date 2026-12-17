@@ -6,6 +6,7 @@ import { routeParam } from "../http.js";
 import { requireStaff } from "../middleware/auth.js";
 import { syncShopifyFulfillment } from "../channels/shopify/fulfillment.js";
 import { syncWalmartFulfillment } from "../channels/walmart/fulfillment.js";
+import { listTikTokProviders, syncTikTokTracking } from "../channels/tiktok/fulfillment.js";
 
 export const ordersRouter = Router();
 ordersRouter.use(requireStaff);
@@ -132,6 +133,14 @@ ordersRouter.post("/:id/marketplace-fulfillment", async (req, res) => {
   if (platform !== "shopify" && platform !== "walmart") throw new AppError(409, "Canal non pris en charge.", "UNSUPPORTED_CHANNEL");
   const result = await (platform === "shopify" ? syncShopifyFulfillment : syncWalmartFulfillment)(req.auth!.tenantId, routeParam(req.params.id));
   res.json({ data: result });
+});
+
+ordersRouter.get("/:id/tiktok-providers", async (req, res) => {
+  res.json({ data: await listTikTokProviders(req.auth!.tenantId, routeParam(req.params.id)) });
+});
+ordersRouter.post("/:id/tiktok-tracking", async (req, res) => {
+  const { providerId } = z.object({ providerId: z.string().regex(/^\d+$/) }).parse(req.body);
+  res.json({ data: await syncTikTokTracking(req.auth!.tenantId, routeParam(req.params.id), providerId) });
 });
 
 ordersRouter.get("/:id/workshop-history", async (req, res) => {

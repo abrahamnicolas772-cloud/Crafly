@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check, ClipboardCheck, Package, Printer, RefreshCw, Truck } from "lucide-react";
 import Link from "next/link";
 import { useLandingLocale } from "@/components/landing/LandingLocale";
-import { getWorkshopHistoryAction, getWorkshopQueueAction, syncShopifyFulfillmentAction, updateWorkshopOrderAction, type WorkshopOrder } from "@/lib/order-actions";
+import { getWorkshopHistoryAction, getWorkshopQueueAction, listTikTokProvidersAction, syncShopifyFulfillmentAction, syncTikTokTrackingAction, updateWorkshopOrderAction, type WorkshopOrder } from "@/lib/order-actions";
 
 const stages = ["printing", "inspection", "packing", "shipped"] as const;
 const icons = [Printer, ClipboardCheck, Package, Truck];
@@ -26,6 +26,24 @@ export function WorkshopDashboard() {
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [historyId, setHistoryId] = useState<string | null>(null);
+  const [providerOrder, setProviderOrder] = useState<string | null>(null);
+  const [providers, setProviders] = useState<{ id: string; name: string }[]>([]);
+  const [providerId, setProviderId] = useState("");
+  async function loadProviders(id: string) {
+    setBusy(id); setMessage(null); setProviderOrder(null); setProviders([]); setProviderId("");
+    const result = await listTikTokProvidersAction(id);
+    if (result.error) setMessage(result.error);
+    else { setProviders(result.data?.data ?? []); setProviderOrder(id); }
+    setBusy(null);
+  }
+  async function syncTikTok(id: string) {
+    if (!providerId || !window.confirm(fr ? "Mettre à jour le suivi TikTok Shop ?" : "Update tracking in TikTok Shop?")) return;
+    setBusy(id); setMessage(null);
+    const result = await syncTikTokTrackingAction(id, providerId);
+    setProviderOrder(null); await load();
+    setMessage(result.error ?? (fr ? "Suivi mis à jour sur TikTok Shop." : "Tracking updated on TikTok Shop."));
+    setBusy(null);
+  }
   const [events, setEvents] = useState<NonNullable<Awaited<ReturnType<typeof getWorkshopHistoryAction>>["data"]>["data"]>([]);
   async function openHistory(id: string) {
     if (historyId === id) { setHistoryId(null); return; }
@@ -86,6 +104,17 @@ export function WorkshopDashboard() {
           {o.marketplace_sync_state === "synced" ? <p className="text-sm text-[#86efac]">{fr ? "Synchronisé avec la plateforme" : "Synced to marketplace"}</p>
           : o.marketplace_sync_state === "unknown" || o.marketplace_sync_state === "sending" ? <p className="text-sm text-amber-300">{fr ? "Vérifiez l’expédition sur la plateforme avant de réessayer." : "Check the marketplace before retrying this shipment."}</p>
           : <button type="button" disabled={busy === o.id} onClick={() => void sync(o.id)} className="rounded-lg bg-[#4ade80] px-3 py-2 text-sm font-semibold text-[#052414] disabled:opacity-50">{fr ? "Synchroniser avec" : "Sync to"} {o.platform === "shopify" ? "Shopify" : "Walmart"}</button>}
+        </div> : o.platform === "tiktok" ? <div className="space-y-2">
+          {o.marketplace_sync_state === "synced" ? <p className="text-sm text-[#86efac]">{fr ? "Suivi synchronisé" : "Tracking synced"}</p>
+          : o.marketplace_sync_state === "unknown" || o.marketplace_sync_state === "sending" ? <p className="text-sm text-amber-300">{fr ? "Vérifiez TikTok Shop avant de réessayer." : "Check TikTok Shop before retrying."}</p>
+          : providerOrder === o.id ? <>
+            <p className="text-xs text-white/60">{fr ? "Pour une commande déjà expédiée par le vendeur. Choisissez le transporteur." : "For an already shipped seller order. Choose the carrier."}</p>
+            <select value={providerId} onChange={(e) => setProviderId(e.target.value)} className="rounded-lg border border-white/15 bg-[#17251c] p-2 text-sm">
+              <option value="">{fr ? "Choisir un transporteur" : "Select carrier"}</option>
+              {providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+            <button disabled={!providerId || busy === o.id} onClick={() => void syncTikTok(o.id)} className="ml-2 rounded-lg bg-[#4ade80] px-3 py-2 text-sm font-semibold text-[#052414] disabled:opacity-50">{fr ? "Mettre à jour" : "Update tracking"}</button>
+          </> : <button disabled={busy === o.id} onClick={() => void loadProviders(o.id)} className="rounded-lg bg-[#4ade80] px-3 py-2 text-sm font-semibold text-[#052414] disabled:opacity-50">{fr ? "Mettre à jour le suivi TikTok" : "Update TikTok tracking"}</button>}
         </div> : o.platform !== "manual" ? <p className="text-xs text-white/60">{fr ? "Ajoutez le suivi manuellement dans la marketplace." : "Add tracking manually in the marketplace."}</p> : null)}
         <button type="button" onClick={() => void openHistory(o.id)} className="text-xs text-[#86efac] underline">{fr ? "Historique de l’atelier" : "Workshop activity"}</button>
         {historyId === o.id ? <ul className="space-y-2 rounded-xl border border-white/10 p-3 text-xs text-white/65">{events.length ? events.map((event, i) => <li key={i}>

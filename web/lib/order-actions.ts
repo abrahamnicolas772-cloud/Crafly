@@ -76,6 +76,12 @@ export type WorkshopOrder = { id: string; external_order_id: string; platform: s
 export async function syncShopifyFulfillmentAction(id: string) {
   return request<{ data: { state: string } }>(`/v1/orders/${encodeURIComponent(id)}/marketplace-fulfillment`, { method: "POST" });
 }
+export async function listTikTokProvidersAction(id: string) {
+  return request<{ data: { id: string; name: string }[] }>(`/v1/orders/${encodeURIComponent(id)}/tiktok-providers`);
+}
+export async function syncTikTokTrackingAction(id: string, providerId: string) {
+  return request<{ data: { state: string } }>(`/v1/orders/${encodeURIComponent(id)}/tiktok-tracking`, { method: "POST", body: JSON.stringify({ providerId }) });
+}
 export async function getWorkshopQueueAction() {
   return request<{ data: WorkshopOrder[]; operators: { id: string; email: string }[] }>("/v1/orders/workshop/queue");
 }
