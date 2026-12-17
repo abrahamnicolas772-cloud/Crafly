@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:studio": "tsx --test tests/studio-state.test.ts"
+    "test:studio": "tsx --test tests/studio-state.test.ts",
+    "test:studio:browser": "node tests/studio-browser.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -27,6 +28,7 @@
     "@types/react-dom": "^18",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
+    "playwright-core": "^1.66.0",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "tsx": "^4.23.16",
