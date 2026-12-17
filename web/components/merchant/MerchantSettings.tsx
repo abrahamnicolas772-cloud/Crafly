@@ -12,7 +12,6 @@ import { useEffect, useState, type ReactNode } from "react";
 import { MerchantToast, useMerchantToast } from "./MerchantToast";
 import { StripeCheckout } from "@/components/checkout/StripeCheckout";
 import Link from "next/link";
-import { useLandingLocale } from "@/components/landing/LandingLocale";
 
 const inputClass = "mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm outline-none transition placeholder:text-white/25 focus:border-[#22c55e]/50 focus:ring-2 focus:ring-[#22c55e]/10";
 const cardClass = "rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.14)] sm:p-6";
@@ -27,7 +26,6 @@ function SectionTitle({ icon, title, body }: { icon: ReactNode; title: string; b
 
 export function MerchantSettings({ tenantId }: { tenantId: string }) {
   const t = useAppCopy();
-  const { locale } = useLandingLocale();
   const { message, toast } = useMerchantToast();
   const [form, setForm] = useState<MerchantSettingsData>(DEFAULT_MERCHANT_SETTINGS);
   const [error, setError] = useState<string | null>(null);
