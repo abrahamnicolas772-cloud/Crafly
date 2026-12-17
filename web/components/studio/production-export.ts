@@ -119,7 +119,7 @@ export async function renderProductionPng(state: StudioState, config: StudioConf
         ctx.font = `${layer.italic ? "italic " : ""}${weight} ${size}px ${resolved || "sans-serif"}`;
       }
       const lineHeight = size * 1.16;
-      const x = layer.align === "left" ? -w / 2 : layer.align === "right" ? w / 2 : 0;
+      const x = layer.align === "left" ? -w / 2 + 6 * scale : layer.align === "right" ? w / 2 - 6 * scale : 0;
       if (config.optionSet.curvedText) {
         const chars = Array.from(layer.text);
         chars.forEach((char, index) => {

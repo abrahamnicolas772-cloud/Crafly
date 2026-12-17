@@ -86,7 +86,12 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
                   value={layer.name}
                   aria-label={t.studio.rename}
                   onClick={(event) => event.stopPropagation()}
-                  onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { name: event.target.value }), false)}
+                  disabled={layer.locked || lockAll}
+                  onFocus={() => onChange((current) => ({ ...current }))}
+                  onChange={(event) => {
+                    const name = event.target.value;
+                    onChange((current) => patchLayers(current, [layer.id], { name }), false);
+                  }}
                   className="min-w-0 flex-1 bg-transparent text-sm outline-none"
                 />
                 <button

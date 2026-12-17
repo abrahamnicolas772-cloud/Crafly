@@ -200,7 +200,7 @@ export function StudioWorkspace() {
       const studioPresets = OPTION_SETS.filter((set) => ["os-tumbler", "os-flower-pot", "os-cap", "os-bottle", "os-pillow"].includes(set.id));
       const additions = studioPresets.filter((preset) => !sets.some((set) => set.id === preset.id)).map((set) => optionSetSchema.parse(set));
       const products = sets.length ? [...sets, ...additions] : OPTION_SETS.map((set) => optionSetSchema.parse(set));
-      const draft = parseStudioDraft(draftResult.data) ?? readStudioDraft();
+      const draft = parseStudioDraft(draftResult.data) ?? (process.env.NODE_ENV !== "production" ? readStudioDraft() : null);
       const next = createStudioConfig(settings, products, setParam ?? draft?.optionSetId);
       setProducts(products);
       setConfig(next);
@@ -259,7 +259,7 @@ export function StudioWorkspace() {
     function onKey(event: KeyboardEvent) {
       if (event.defaultPrevented || previewMode !== "edit") return;
       const target = event.target as HTMLElement | null;
-      const typing = Boolean(target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable));
+      const typing = Boolean(target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable));
       if (event.code === "Space" && !typing) event.preventDefault();
       if (typing) return;
       const meta = event.metaKey || event.ctrlKey;
@@ -275,12 +275,13 @@ export function StudioWorkspace() {
         return;
       }
       if (event.key === "Delete" || event.key === "Backspace") {
-        if (!editor.state.selectedIds.length) return;
+        if (!editor.state.selectedIds.length || config.optionSet.lockLayers) return;
         event.preventDefault();
         editor.update((current) => removeLayers(current, current.selectedIds));
         return;
       }
       if (meta && event.key.toLowerCase() === "d") {
+        if (config.optionSet.lockLayers) return;
         event.preventDefault();
         editor.update((current) => duplicateLayers(current, current.selectedIds));
         return;

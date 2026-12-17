@@ -319,7 +319,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
 
       if (!exportModeRef.current) {
         const hasRealBackMockup = current.printSide === "back" && backMockupSrc(cfg.optionSet.mockupSrc) !== cfg.optionSet.mockupSrc;
-        const reverse = current.printSide === "back" && supportsReverseView && !hasRealBackMockup;
+          const reverse = current.printSide === "back" && supportsReverseView && !hasRealBackMockup;
         drawMockupLighting(ctx, zone, surface, productImg, product, reverse);
       }
 
@@ -445,9 +445,16 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
   useEffect(() => {
     const img = new Image();
     let cancelled = false;
+    productRef.current = null;
+    draw();
     img.onload = () => {
       if (cancelled) return;
       productRef.current = img;
+      draw();
+    };
+    img.onerror = () => {
+      if (cancelled) return;
+      productRef.current = null;
       draw();
     };
     img.src = displayedMockupSrc;
@@ -633,7 +640,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       const minW = cfg.optionSet.scaleMin * zone.w * 0.2;
       const minH = cfg.optionSet.scaleMin * zone.h * 0.2;
       if (drag.handle.includes("e")) w = Math.min(maxW, Math.max(minW, world.x - x));
-      if (drag.handle.includes("s")) h = Math.min(maxW, Math.max(minW, world.y - y));
+      if (drag.handle.includes("s")) h = Math.min(maxH, Math.max(minH, world.y - y));
       if (drag.handle.includes("w")) {
         const right = x + w;
         x = Math.min(right - minW, world.x);
@@ -641,7 +648,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       }
       if (drag.handle.includes("n")) {
         const bottom = y + h;
-        y = Math.min(bottom - minW, world.y);
+        y = Math.max(bottom - maxH, Math.min(bottom - minH, world.y));
         h = bottom - y;
       }
       if ((origin.kind === "image" && origin.keepAspect) || shiftKey) {

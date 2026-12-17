@@ -85,25 +85,31 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     setSavingDraft(true);
     setDraftError(false);
     setDraft(t.studio.savingDraft);
-    const payload = serializeStudioDraft(state, config.optionSet.id);
-    const result = await saveStudioDraftAction(config.optionSet.id, payload);
-    if (result.data) {
-      try { writeStudioDraft(state, config.optionSet.id); } catch { /* Browser cache is optional; the database save already succeeded. */ }
-      setDraft(t.studio.draftSaved);
-    } else if (process.env.NODE_ENV !== "production") {
-      try {
-        writeStudioDraft(state, config.optionSet.id);
-        setDraft(t.studio.draftSavedLocal);
-      } catch {
+    try {
+      const payload = serializeStudioDraft(state, config.optionSet.id);
+      const result = await saveStudioDraftAction(config.optionSet.id, payload);
+      if (result.data) {
+        try { writeStudioDraft(state, config.optionSet.id); } catch { /* Browser cache is optional after server save. */ }
+        setDraft(t.studio.draftSaved);
+      } else if (process.env.NODE_ENV !== "production") {
+        try {
+          writeStudioDraft(state, config.optionSet.id);
+          setDraft(t.studio.draftSavedLocal);
+        } catch {
+          setDraftError(true);
+          setDraft(result.error ?? t.studio.draftSaveError);
+        }
+      } else {
         setDraftError(true);
         setDraft(result.error ?? t.studio.draftSaveError);
       }
-    } else {
+    } catch {
       setDraftError(true);
-      setDraft(result.error ?? t.studio.draftSaveError);
+      setDraft(t.studio.draftSaveError);
+    } finally {
+      setSavingDraft(false);
+      window.setTimeout(() => setDraft(null), 3200);
     }
-    setSavingDraft(false);
-    window.setTimeout(() => setDraft(null), 3200);
   }
 
   return (

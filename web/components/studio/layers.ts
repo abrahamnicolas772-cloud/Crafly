@@ -247,16 +247,23 @@ export function selectedLayers(state: StudioState) {
 
 export function patchLayers(state: StudioState, ids: string[], patch: Partial<StudioLayer>): StudioState {
   const grouped = new Set(ids);
-  for (const layer of state.layers) {
-    if (ids.includes(layer.id) && layer.groupId) {
-      for (const other of state.layers) {
-        if (other.groupId === layer.groupId) grouped.add(other.id);
-      }
+  const movingGroups = new Map<string, StudioLayer>();
+  if (patch.x !== undefined || patch.y !== undefined) {
+    for (const layer of state.layers) {
+      if (grouped.has(layer.id) && layer.groupId) movingGroups.set(layer.side + ":" + layer.groupId, layer);
     }
   }
   return syncLegacyFields({
     ...state,
-    layers: state.layers.map((layer) => (grouped.has(layer.id) ? { ...layer, ...patch } : layer)),
+    layers: state.layers.map((layer) => {
+      const anchor = layer.groupId ? movingGroups.get(layer.side + ":" + layer.groupId) : undefined;
+      if (!grouped.has(layer.id)) {
+        if (!anchor || layer.locked) return layer;
+        return { ...layer, x: patch.x === undefined ? layer.x : layer.x + patch.x - anchor.x, y: patch.y === undefined ? layer.y : layer.y + patch.y - anchor.y };
+      }
+      if (layer.locked && !Object.keys(patch).every((key) => key === "locked" || key === "visible")) return layer;
+      return { ...layer, ...patch };
+    }),
   });
 }
 
@@ -427,14 +434,15 @@ export function duplicateLayers(state: StudioState, ids: string[]): StudioState 
 }
 
 export function removeLayers(state: StudioState, ids: string[]): StudioState {
-  const removedText = state.layers.some((layer) => ids.includes(layer.id) && layer.kind === "text");
-  const layers = state.layers.filter((layer) => !ids.includes(layer.id));
+  const removable = new Set(state.layers.filter((layer) => ids.includes(layer.id) && !layer.locked).map((layer) => layer.id));
+  const removedText = state.layers.some((layer) => removable.has(layer.id) && layer.kind === "text");
+  const layers = state.layers.filter((layer) => !removable.has(layer.id));
   const clearLegacyText = removedText && !layers.some((layer) => layer.kind === "text");
   return syncLegacyFields({
     ...state,
     layers,
     ...(clearLegacyText ? { text: "" } : {}),
-    selectedIds: state.selectedIds.filter((id) => !ids.includes(id)),
+    selectedIds: state.selectedIds.filter((id) => !removable.has(id)),
   });
 }
 
