@@ -72,7 +72,10 @@ export async function getOrderReviewHistoryAction(id: string) {
   return request<{ data: ReviewEvent[] }>(`/v1/orders/${encodeURIComponent(id)}/review`);
 }
 
-export type WorkshopOrder = { id: string; external_order_id: string; platform: string; status: OrderStatus; workshop_operator: string | null; workshop_stage: "printing" | "inspection" | "packing" | "shipped"; shipping_carrier: string | null; shipping_tracking: string | null; shipped_at: string | null; placed_at: string; operator_email: string | null };
+export type WorkshopOrder = { id: string; external_order_id: string; platform: string; status: OrderStatus; workshop_operator: string | null; workshop_stage: "printing" | "inspection" | "packing" | "shipped"; shipping_carrier: string | null; shipping_tracking: string | null; shipped_at: string | null; placed_at: string; operator_email: string | null; marketplace_sync_state: "sending" | "synced" | "rejected" | "unknown" | null };
+export async function syncShopifyFulfillmentAction(id: string) {
+  return request<{ data: { state: string } }>(`/v1/orders/${encodeURIComponent(id)}/marketplace-fulfillment`, { method: "POST" });
+}
 export async function getWorkshopQueueAction() {
   return request<{ data: WorkshopOrder[]; operators: { id: string; email: string }[] }>("/v1/orders/workshop/queue");
 }

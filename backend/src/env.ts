@@ -16,7 +16,7 @@ const EnvSchema = z.object({
   SHOPIFY_API_VERSION: z.string().regex(/^\d{4}-\d{2}$/).default("2026-10"),
   SHOPIFY_API_KEY: z.string().default(""),
   SHOPIFY_API_SECRET: z.string().default(""),
-  SHOPIFY_SCOPES: z.string().default("read_orders"),
+  SHOPIFY_SCOPES: z.string().default("read_orders,write_merchant_managed_fulfillment_orders"),
   TIKTOK_SHOP_APP_KEY: z.string().default(""),
   TIKTOK_SHOP_APP_SECRET: z.string().default(""),
   TIKTOK_SHOP_AUTH_URL: z.string().default(""),

@@ -4,6 +4,7 @@ import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
 import { routeParam } from "../http.js";
 import { requireStaff } from "../middleware/auth.js";
+import { syncShopifyFulfillment } from "../channels/shopify/fulfillment.js";
 
 export const ordersRouter = Router();
 ordersRouter.use(requireStaff);
@@ -115,12 +116,19 @@ ordersRouter.get("/:id", async (req, res) => {
 
 ordersRouter.get("/workshop/queue", async (req, res) => {
   const result = await pool.query(`SELECT o.id, o.external_order_id, o.platform, o.status, o.workshop_operator, o.workshop_stage,
-    o.shipping_carrier, o.shipping_tracking, o.shipped_at, o.placed_at, o.line_items, u.email AS operator_email
+    o.shipping_carrier, o.shipping_tracking, o.shipped_at, o.placed_at, o.line_items, u.email AS operator_email,
+    f.state AS marketplace_sync_state
     FROM orders o LEFT JOIN users u ON u.id=o.workshop_operator AND u.tenant_id=o.tenant_id
+    LEFT JOIN marketplace_fulfillment_attempts f ON f.order_id=o.id AND f.tenant_id=o.tenant_id
     WHERE o.tenant_id=$1 AND o.production_review='approved' AND (o.status IN ('ready','sent_to_workshop') OR (o.status='fulfilled' AND o.workshop_stage='shipped'))
     ORDER BY o.placed_at DESC LIMIT 200`, [req.auth!.tenantId]);
   const operators = await pool.query(`SELECT id, email FROM users WHERE tenant_id=$1 ORDER BY email`, [req.auth!.tenantId]);
   return res.json({ data: result.rows, operators: operators.rows });
+});
+
+ordersRouter.post("/:id/marketplace-fulfillment", async (req, res) => {
+  const result = await syncShopifyFulfillment(req.auth!.tenantId, routeParam(req.params.id));
+  res.json({ data: result });
 });
 
 ordersRouter.get("/:id/workshop-history", async (req, res) => {

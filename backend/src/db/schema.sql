@@ -102,6 +102,14 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS workshop_stage TEXT NOT NULL DEFAULT
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_carrier TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_tracking TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipped_at TIMESTAMPTZ;
+CREATE TABLE IF NOT EXISTS marketplace_fulfillment_attempts (
+  order_id UUID PRIMARY KEY REFERENCES orders(id) ON DELETE CASCADE,
+  tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  state TEXT NOT NULL CHECK (state IN ('sending','synced','rejected','unknown')),
+  remote_id TEXT,
+  message TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS workshop_events (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
   order_id UUID NOT NULL REFERENCES orders(id) ON DELETE CASCADE, user_id UUID REFERENCES users(id) ON DELETE SET NULL,
