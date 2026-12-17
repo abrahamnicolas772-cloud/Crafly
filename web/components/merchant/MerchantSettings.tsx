@@ -10,6 +10,9 @@ import { getTenantConfigAction, saveTenantConfigAction } from "@/lib/tenant-conf
 import { BellRing, Check, Copy, KeyRound, Palette, Printer, Save, Store, Webhook } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { MerchantToast, useMerchantToast } from "./MerchantToast";
+import { StripeCheckout } from "@/components/checkout/StripeCheckout";
+import Link from "next/link";
+import { useLandingLocale } from "@/components/landing/LandingLocale";
 
 const inputClass = "mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 text-sm outline-none transition placeholder:text-white/25 focus:border-[#22c55e]/50 focus:ring-2 focus:ring-[#22c55e]/10";
 const cardClass = "rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.14)] sm:p-6";
@@ -24,6 +27,7 @@ function SectionTitle({ icon, title, body }: { icon: ReactNode; title: string; b
 
 export function MerchantSettings({ tenantId }: { tenantId: string }) {
   const t = useAppCopy();
+  const { locale } = useLandingLocale();
   const { message, toast } = useMerchantToast();
   const [form, setForm] = useState<MerchantSettingsData>(DEFAULT_MERCHANT_SETTINGS);
   const [error, setError] = useState<string | null>(null);
@@ -252,7 +256,10 @@ export function MerchantSettings({ tenantId }: { tenantId: string }) {
           <div aria-hidden className="absolute -right-10 -top-16 h-48 w-48 rounded-full border-[28px] border-[#22c55e]/[0.06]" />
           <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <div><p className="text-xs font-medium text-white/45">{t.merchantSettings.currentPlan}</p><h2 className="mt-1 text-2xl font-semibold">{plan || "—"}</h2><p className="mt-1 text-xs text-white/40">{ordersQuota ? t.merchantSettings.ordersUsed(ordersThisMonth, ordersQuota) : `${ordersThisMonth} ${t.merchantDash.ordersMonth}`}</p>{ordersQuota ? <div className="mt-3 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-white/[0.08]"><div className="h-full rounded-full bg-[#4ade80]" style={{ width: `${quotaPercent}%` }} /></div> : null}<p className="mt-2 truncate text-[11px] text-white/30">{accountName}</p></div>
-            <a href="/pricing" className="inline-flex h-10 shrink-0 items-center justify-center rounded-xl border border-[#22c55e]/25 bg-[#22c55e]/[0.08] px-4 text-sm font-medium text-[#a7f3c1] transition hover:bg-[#22c55e]/15">{t.merchantSettings.changePlan}</a>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href="/pricing" className="inline-flex h-10 items-center justify-center rounded-xl border border-[#22c55e]/25 bg-[#22c55e]/[0.08] px-4 text-sm font-medium text-[#a7f3c1]">{t.merchantSettings.changePlan}</Link>
+              <StripeCheckout portal />
+            </div>
           </div>
         </section>
       </div>

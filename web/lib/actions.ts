@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { patchOrderStatus } from "./api";
-import { checkoutSchema } from "./checkout-schema";
 import { contactSchema } from "./contact-schema";
 import { AUTH_HINT_COOKIE, API_URL, ROLE_COOKIE, TOKEN_COOKIE } from "./constants";
 import { canAccessStudio, encodeSession, getSession, homeForRole, login, SESSION_COOKIE, SESSION_MAX_AGE, type SessionUser } from "./mock-auth";
@@ -217,34 +216,11 @@ export async function logoutAction() {
 export type PayState = { error: string | null };
 
 export async function payStudioAction(_prev: PayState, formData: FormData) {
-  const isProduction = process.env.NODE_ENV === "production";
   const session = getSession(cookies().get(SESSION_COOKIE)?.value);
   const planHint = String(formData.get("plan") || "");
   const checkoutFrom = isStudioPlanId(planHint) ? `/checkout?plan=${planHint}` : "/pricing";
   if (!session) redirect(`/login?from=${encodeURIComponent(checkoutFrom)}`);
-  if (isProduction) {
-    return { error: "Le paiement en ligne n’est pas encore activé. Aucun forfait n’a été facturé." };
-  }
-  const parsed = checkoutSchema.safeParse({
-    plan: formData.get("plan"),
-    cardName: formData.get("cardName"),
-    cardNumber: formData.get("cardNumber"),
-    expiry: formData.get("expiry"),
-    cvc: formData.get("cvc"),
-  });
-  if (!parsed.success) {
-    const first = parsed.error.issues[0]?.message;
-    return { error: first || "Vérifiez les informations de paiement." };
-  }
-  const next: SessionUser = { ...session, studioPaid: true, studioPlan: parsed.data.plan };
-  cookies().set(SESSION_COOKIE, encodeSession(next), {
-    path: "/",
-    maxAge: SESSION_MAX_AGE,
-    sameSite: "lax",
-    httpOnly: true,
-    secure: isProduction,
-  });
-  redirect("/studio");
+  return { error: "Use the secure Stripe checkout to subscribe. No payment was taken." };
 }
 
 export async function uploadAvatarAction(_prev: AuthState, formData: FormData): Promise<AuthState & { url?: string }> {

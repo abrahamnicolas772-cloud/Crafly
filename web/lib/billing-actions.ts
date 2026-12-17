@@ -1,0 +1,20 @@
+"use server";
+import { cookies } from "next/headers";
+import { API_URL, TOKEN_COOKIE } from "./constants";
+import type { StudioPlanId } from "./studio-plans";
+
+async function billingRequest(path: string, body: object) {
+  const token = cookies().get(TOKEN_COOKIE)?.value;
+  if (!token) return { error: "Sign in with your merchant account to manage billing." };
+  try {
+    const response = await fetch(`${API_URL}/v1/billing/${path}`, { method: "POST", cache: "no-store",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const result = await response.json();
+    if (!response.ok) return { error: result.error?.message ?? "Billing unavailable." };
+    return { url: typeof result.url === "string" ? result.url : undefined };
+  } catch { return { error: "Billing service unavailable." }; }
+}
+export async function createBillingCheckout(plan: StudioPlanId, annual: boolean) {
+  return billingRequest("checkout", { plan, interval: annual ? "annual" : "monthly" });
+}
+export async function createBillingPortal() { return billingRequest("portal", {}); }

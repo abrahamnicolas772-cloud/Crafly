@@ -33,7 +33,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname === "/pricing" || pathname.startsWith("/pricing/")) {
-    if (session && canAccessStudio(session)) {
+    if (session && canAccessStudio(session) && session.role !== "merchant") {
       return NextResponse.redirect(new URL("/studio", request.url));
     }
     return NextResponse.next();
@@ -46,7 +46,7 @@ export async function middleware(request: NextRequest) {
       loginUrl.searchParams.set("from", from);
       return NextResponse.redirect(loginUrl);
     }
-    if (canAccessStudio(session)) {
+    if (canAccessStudio(session) && session.role !== "merchant") {
       return NextResponse.redirect(new URL("/studio", request.url));
     }
     return NextResponse.next();

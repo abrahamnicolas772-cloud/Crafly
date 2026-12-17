@@ -42,6 +42,7 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
     if (!req.auth) {
       throw new AppError(401, "Authentication required", "UNAUTHENTICATED");
     }
+    await requireCurrentSubscription(req.auth.tenantId);
     next();
   } catch (error) {
     next(error);
@@ -54,10 +55,19 @@ export async function requireStaff(req: Request, _res: Response, next: NextFunct
     if (!req.auth || req.auth.via !== "jwt") {
       throw new AppError(401, "Staff session required", "UNAUTHENTICATED");
     }
+    if (!req.originalUrl.startsWith("/v1/billing/")) {
+      await requireCurrentSubscription(req.auth.tenantId);
+    }
     next();
   } catch (error) {
     next(error);
   }
+}
+
+async function requireCurrentSubscription(tenantId: string) {
+  const subscription = await pool.query(`SELECT status FROM tenant_subscriptions WHERE tenant_id=$1`, [tenantId]);
+  if (subscription.rows[0] && !["active", "trialing"].includes(subscription.rows[0].status))
+    throw new AppError(402, "Your subscription requires attention. Open billing settings.", "SUBSCRIPTION_INACTIVE");
 }
 
 export async function requireAdmin(req: Request, _res: Response, next: NextFunction) {
