@@ -21,7 +21,7 @@ let chunkTable: Promise<unknown> | undefined;
 uploadsRouter.post("/production/chunk", requireStaff, chunkUpload.single("file"), async (req, res) => {
   const { uploadId, index, total } = req.body as Record<string, string>;
   const part = Number(index), count = Number(total);
-  if (!req.file || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uploadId ?? "") || !Number.isInteger(part) || !Number.isInteger(count) || count < 1 || count > 25 || part < 0 || part >= count) {
+  if (!req.file || !req.file.buffer.length || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uploadId ?? "") || !Number.isInteger(part) || !Number.isInteger(count) || count < 1 || count > 25 || part < 0 || part >= count) {
     throw new AppError(400, "Fragment invalide.", "INVALID_CHUNK");
   }
   chunkTable ??= pool.exec(`CREATE TABLE IF NOT EXISTS production_upload_chunks (
@@ -33,6 +33,11 @@ uploadsRouter.post("/production/chunk", requireStaff, chunkUpload.single("file")
   await pool.query(`INSERT INTO production_upload_chunks (tenant_id, upload_id, part, data) VALUES ($1,$2,$3,$4)
     ON CONFLICT (tenant_id, upload_id, part) DO UPDATE SET data = EXCLUDED.data`, [req.auth!.tenantId, uploadId, part, req.file.buffer]);
   if (part !== count - 1) { res.json({ received: true }); return; }
+  const size = await pool.query(`SELECT coalesce(sum(octet_length(data)), 0)::bigint AS bytes, count(*)::int AS parts
+    FROM production_upload_chunks WHERE tenant_id=$1 AND upload_id=$2`, [req.auth!.tenantId, uploadId]);
+  if (Number(size.rows[0].bytes) > 50 * 1024 * 1024 || size.rows[0].parts > count) {
+    throw new AppError(413, "Fichier de production trop volumineux.", "PAYLOAD_TOO_LARGE");
+  }
   const chunks = await pool.query(`SELECT part, data FROM production_upload_chunks WHERE tenant_id=$1 AND upload_id=$2 ORDER BY part`, [req.auth!.tenantId, uploadId]);
   if (chunks.rows.length !== count || chunks.rows.some((row, i) => row.part !== i)) throw new AppError(400, "Fragments manquants.", "INVALID_CHUNK");
   const buffer = Buffer.concat(chunks.rows.map((row) => row.data as Buffer));

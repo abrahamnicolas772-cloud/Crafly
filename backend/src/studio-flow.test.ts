@@ -40,6 +40,10 @@ test("isolated Studio flow saves drafts, stores PNGs and creates an idempotent u
     const form = new FormData();
     form.set("file", new Blob([png], { type: "image/png" }), "front.png");
     form.set("uploadId", randomUUID()); form.set("index", "0"); form.set("total", "1");
+    const empty = new FormData();
+    empty.set("file", new Blob([]), "empty.png");
+    empty.set("uploadId", randomUUID()); empty.set("index", "0"); empty.set("total", "1");
+    assert.equal((await fetch(`${base}/v1/uploads/production/chunk`, { method: "POST", headers, body: empty })).status, 400);
     const upload = await fetch(`${base}/v1/uploads/production/chunk`, { method: "POST", headers, body: form });
     assert.equal(upload.status, 201, await upload.clone().text());
     const { id } = await upload.json() as { id: string };
