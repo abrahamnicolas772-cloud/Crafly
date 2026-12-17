@@ -14,7 +14,7 @@ import {
   rectsOverlap,
   type Rect,
 } from "@/components/studio/print-zone";
-import { drawCheckerboard, drawEditedImage } from "@/components/studio/image-edit";
+import { drawEditedImage } from "@/components/studio/image-edit";
 import { changePrintSide, patchLayers, removeLayers, sideLayers, syncLegacyFields } from "@/components/studio/layers";
 import { boxToLayer, layerWorldBox, snapLayer, type Guide } from "@/components/studio/snap";
 import { fontFamily, STUDIO_PRODUCT_SRC, VIEW_ZOOM_MAX, VIEW_ZOOM_MIN, type StudioLayer, type StudioState } from "@/components/studio/types";
@@ -259,23 +259,20 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           const url = layer.originalSrc || layer.src || "";
           const img = imageCache.current.get(url);
           if (img?.complete) {
-            if (layer.hasAlpha || cfg.settings.transparentBg) {
-              drawCheckerboard(ctx, -box.w / 2, -box.h / 2, box.w, box.h);
-            }
-            ctx.globalCompositeOperation = "multiply";
+            ctx.globalCompositeOperation = "source-over";
             drawEditedImage(ctx, img, layer, { x: -box.w / 2, y: -box.h / 2, w: box.w, h: box.h });
           }
         } else if (layer.kind === "clipart" && layer.clipartId) {
           const src = cfg.settings.cliparts.find((item) => item.id === layer.clipartId)?.dataUrl;
           const img = src ? imageCache.current.get(src) : null;
           if (img?.complete) {
-            ctx.globalCompositeOperation = "multiply";
+            ctx.globalCompositeOperation = "source-over";
             ctx.drawImage(img, -box.w / 2, -box.h / 2, box.w, box.h);
           }
         } else if (layer.kind === "text" && layer.text.trim()) {
           const custom = cfg.settings.customFonts.find((font) => font.id === layer.customFontId);
           let px = Math.max(cfg.settings.minFontPx, layer.fontSize);
-          ctx.globalCompositeOperation = "multiply";
+          ctx.globalCompositeOperation = "source-over";
           ctx.fillStyle = layer.color;
           const configuredFamily = fontFamily(layer.fontId, custom?.name ?? null);
           const familyVariable = /^var\((--[\w-]+)/.exec(configuredFamily)?.[1];
@@ -295,8 +292,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           ctx.font = `${layer.italic ? "italic " : ""}${weight} ${px}px ${canvasFamily || "sans-serif"}`;
           ctx.textAlign = layer.align;
           ctx.textBaseline = "middle";
-          ctx.shadowColor = "rgba(0,0,0,0.45)";
-          ctx.shadowBlur = 10;
+          ctx.shadowBlur = 0;
           if (cfg.optionSet.curvedText) {
             const chars = Array.from(layer.text);
             chars.forEach((char, index) => {
@@ -313,7 +309,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           }
           ctx.shadowBlur = 0;
         } else if (layer.kind === "shape") {
-          ctx.globalCompositeOperation = "multiply";
+          ctx.globalCompositeOperation = "source-over";
           ctx.fillStyle = layer.color;
           ctx.fillRect(-box.w / 2, -box.h / 2, box.w, box.h);
         }

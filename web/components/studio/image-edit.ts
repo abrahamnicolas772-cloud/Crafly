@@ -167,30 +167,18 @@ export function drawEditedImage(
   let sh = Math.max(1, Math.min(ih - sy, layer.cropH * ih));
   if (layer.keepAspect && sw > 0 && sh > 0 && dest.w > 0 && dest.h > 0) {
     const quarterTurn = Math.abs(layer.orient % 180) === 90;
-    const visibleRatio = quarterTurn ? sh / sw : sw / sh;
-    const boxRatio = dest.w / dest.h;
+    const visibleRatio = sw / sh;
+    const boxRatio = quarterTurn ? dest.h / dest.w : dest.w / dest.h;
     // Fill the print area like object-fit: cover, trimming the source instead
     // of squeezing the uploaded photo or leaving blank strips on the product.
     if (visibleRatio > boxRatio) {
-      if (quarterTurn) {
-        const nextH = Math.max(1, sw * boxRatio);
-        sy += (sh - nextH) / 2;
-        sh = nextH;
-      } else {
-        const nextW = Math.max(1, sh * boxRatio);
-        sx += (sw - nextW) / 2;
-        sw = nextW;
-      }
+      const nextW = Math.max(1, sh * boxRatio);
+      sx += (sw - nextW) / 2;
+      sw = nextW;
     } else if (visibleRatio < boxRatio) {
-      if (quarterTurn) {
-        const nextW = Math.max(1, sh / boxRatio);
-        sx += (sw - nextW) / 2;
-        sw = nextW;
-      } else {
-        const nextH = Math.max(1, sw / boxRatio);
-        sy += (sh - nextH) / 2;
-        sh = nextH;
-      }
+      const nextH = Math.max(1, sw / boxRatio);
+      sy += (sh - nextH) / 2;
+      sh = nextH;
     }
   }
   ctx.save();
@@ -199,14 +187,17 @@ export function drawEditedImage(
   ctx.scale(layer.flipH ? -1 : 1, layer.flipV ? -1 : 1);
   ctx.globalAlpha = Math.min(1, Math.max(0, layer.opacity));
   ctx.filter = cssFilter(layer);
-  ctx.drawImage(img, sx, sy, sw, sh, -dest.w / 2, -dest.h / 2, dest.w, dest.h);
+  const quarterTurn = Math.abs(layer.orient % 180) === 90;
+  const drawW = quarterTurn ? dest.h : dest.w;
+  const drawH = quarterTurn ? dest.w : dest.h;
+  ctx.drawImage(img, sx, sy, sw, sh, -drawW / 2, -drawH / 2, drawW, drawH);
   ctx.filter = "none";
   if (layer.temperature) {
     ctx.globalCompositeOperation = "source-atop";
     const heat = Math.min(1, Math.abs(layer.temperature) / 100);
     ctx.fillStyle =
       layer.temperature > 0 ? `rgba(255, 150, 60, ${heat * 0.28})` : `rgba(70, 140, 255, ${heat * 0.28})`;
-    ctx.fillRect(-dest.w / 2, -dest.h / 2, dest.w, dest.h);
+    ctx.fillRect(-drawW / 2, -drawH / 2, drawW, drawH);
     ctx.globalCompositeOperation = "source-over";
   }
   ctx.restore();
