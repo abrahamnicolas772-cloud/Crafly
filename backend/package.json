@@ -10,6 +10,7 @@
     "migrate": "node dist/db/migrate.js",
     "seed": "tsx src/db/seed.ts",
     "test": "tsx --test src/channels/shopify/parse-order.test.ts",
+    "test:studio": "tsx --test src/studio-flow.test.ts",
     "test:webhook": "tsx --test src/channels/shopify/webhook.http.test.ts"
   },
   "dependencies": {
