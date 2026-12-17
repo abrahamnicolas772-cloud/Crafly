@@ -2,7 +2,9 @@ import { z } from "zod";
 import { pool } from "../db/pool.js";
 
 export const platformSettingsSchema = z.object({
-  plans: z.array(z.object({ id: z.enum(["starter", "pro", "scale"]), orderQuota: z.number().int().min(0).max(100000) })).length(3),
+  plans: z.array(z.object({ id: z.enum(["starter", "pro", "scale"]), orderQuota: z.number().int().min(0).max(100000) })).length(3)
+    .refine((plans) => new Set(plans.map((plan) => plan.id)).size === 3, "Chaque plan doit apparaître une seule fois.")
+    .refine((plans) => plans.every((plan) => plan.id === "scale" || plan.orderQuota > 0), "Starter et Pro doivent avoir un quota positif."),
   supportEmail: z.string().email(),
   maintenanceMode: z.boolean(),
 });

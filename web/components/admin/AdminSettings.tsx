@@ -54,11 +54,11 @@ export function AdminSettings() {
           {form.plans.map((plan, index) => (
             <label key={plan.id} className="rounded-xl border border-white/10 p-3 text-sm capitalize">
               {plan.id}
-              <input className={inputClass} type="number" min={0} max={100000} value={plan.orderQuota} disabled={loading} onChange={(event) => {
+              <input className={inputClass} type="number" min={plan.id === "scale" ? 0 : 1} max={100000} value={plan.orderQuota} disabled={loading} onChange={(event) => {
                 const plans = form.plans.map((item, i) => i === index ? { ...item, orderQuota: Number(event.target.value) } : item);
                 setForm({ ...form, plans });
               }} />
-              <span className="mt-1 block text-xs text-white/40">{plan.orderQuota === 0 ? t.adminSettings.unlimited : t.adminSettings.ordersPerMonth}</span>
+              <span className="mt-1 block text-xs text-white/40">{plan.id === "scale" && plan.orderQuota === 0 ? t.adminSettings.unlimited : t.adminSettings.ordersPerMonth}</span>
             </label>
           ))}
         </div>

@@ -80,6 +80,11 @@ export async function updateAdminTenantStatusAction(id: string, status: AdminTen
   return { data: result.data?.data };
 }
 
+export async function updateAdminTenantPlanAction(id: string, plan: "starter" | "pro" | "scale") {
+  return request<{ data: { id: string; plan: typeof plan; monthly_order_quota: number | null } }>(
+    `/v1/admin/tenants/${encodeURIComponent(id)}/plan`, { method: "PATCH", body: JSON.stringify({ plan }) });
+}
+
 export async function getAdminSettingsAction() {
   const result = await request<{ data: AdminSettingsData }>("/v1/admin/settings");
   if (result.error) return { error: result.error };

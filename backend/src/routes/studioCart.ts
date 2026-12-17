@@ -81,10 +81,10 @@ studioCartRouter.post("/order", async (req, res) => {
     }
 
     const tenant = await client.query(
-      `SELECT status, monthly_order_quota FROM tenants WHERE id = $1 FOR UPDATE`,
+      `SELECT status, monthly_order_quota, plan FROM tenants WHERE id = $1 FOR UPDATE`,
       [req.auth!.tenantId],
     );
-    const tenantRow = tenant.rows[0] as { status: string; monthly_order_quota: number | null } | undefined;
+    const tenantRow = tenant.rows[0] as { status: string; monthly_order_quota: number | null; plan: string } | undefined;
     if (!tenantRow) throw new AppError(404, "Boutique introuvable.", "NOT_FOUND");
     if (tenantRow.status !== "active") throw new AppError(403, "Cette boutique est suspendue.", "TENANT_SUSPENDED");
 
@@ -108,7 +108,7 @@ studioCartRouter.post("/order", async (req, res) => {
     if (new Set(lines.map((line) => line.currency ?? "USD")).size > 1) {
       throw new AppError(400, "Le panier doit utiliser une seule devise.", "MIXED_CURRENCIES");
     }
-    if (tenantRow.monthly_order_quota != null) {
+    if (tenantRow.monthly_order_quota != null && !(tenantRow.plan === "scale" && tenantRow.monthly_order_quota === 0)) {
       const used = await client.query(
         `SELECT count(*)::int AS n FROM orders WHERE tenant_id = $1 AND placed_at >= date_trunc('month', now())`,
         [req.auth!.tenantId],

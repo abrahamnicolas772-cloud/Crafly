@@ -20,7 +20,13 @@ export async function ingestOrder(input: IngestOrderInput) {
       `SELECT id FROM orders WHERE tenant_id = $1 AND platform = $2 AND external_order_id = $3 LIMIT 1`,
       [input.tenantId, input.platform, input.externalOrderId],
     );
-    if (!existing.rows[0]) await assertQuota(client, input.tenantId);
+    if (!existing.rows[0]) {
+      // Serialize new orders per tenant before checking the monthly quota.
+      await client.query(`SELECT id FROM tenants WHERE id=$1 FOR UPDATE`, [input.tenantId]);
+      const duplicate = await client.query(`SELECT id FROM orders WHERE tenant_id=$1 AND platform=$2 AND external_order_id=$3`,
+        [input.tenantId, input.platform, input.externalOrderId]);
+      if (!duplicate.rowCount) await assertQuota(client, input.tenantId);
+    }
     const order = await client.query(
       `INSERT INTO orders
         (tenant_id, platform, external_order_id, customer_email, line_items, raw_payload, placed_at, marketplace_status)
@@ -56,17 +62,17 @@ export async function ingestOrder(input: IngestOrderInput) {
 
 async function assertQuota(client: DbClient, tenantId: string) {
   const tenant = await client.query(
-    `SELECT monthly_order_quota, status FROM tenants WHERE id = $1`,
+    `SELECT monthly_order_quota, status, plan FROM tenants WHERE id = $1`,
     [tenantId],
   );
-  const row = tenant.rows[0] as { monthly_order_quota: number | null; status: string } | undefined;
+  const row = tenant.rows[0] as { monthly_order_quota: number | null; status: string; plan: string } | undefined;
   if (!row) {
     throw new AppError(404, "Tenant not found", "NOT_FOUND");
   }
   if (row.status !== "active") {
     throw new AppError(403, "Tenant is suspended", "TENANT_SUSPENDED");
   }
-  if (row.monthly_order_quota == null) {
+  if (row.monthly_order_quota == null || (row.plan === "scale" && row.monthly_order_quota === 0)) {
     return;
   }
   const count = await client.query(

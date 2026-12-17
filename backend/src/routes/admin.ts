@@ -90,3 +90,24 @@ adminRouter.patch("/tenants/:id/status", async (req, res) => {
   if (!result.rowCount) throw new AppError(404, "Boutique introuvable", "NOT_FOUND");
   res.json({ data: result.rows[0] });
 });
+
+adminRouter.patch("/tenants/:id/plan", async (req, res) => {
+  const id = routeParam(req.params.id);
+  const { plan } = z.object({ plan: z.enum(["starter", "pro", "scale"]) }).parse(req.body);
+  const settings = await getPlatformSettings();
+  const quota = settings.plans.find((item) => item.id === plan)!.orderQuota;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const tenant = await client.query(`SELECT id FROM tenants WHERE id=$1 FOR UPDATE`, [id]);
+    if (!tenant.rowCount) throw new AppError(404, "Boutique introuvable", "NOT_FOUND");
+    const channels = await client.query(`SELECT channel FROM channel_connections WHERE tenant_id=$1 AND status IN ('connected','pending')`, [id]);
+    if ((plan === "starter" && channels.rows.some((row) => row.channel !== "shopify")) || (plan === "pro" && channels.rowCount > 1))
+      throw new AppError(409, "Déconnectez les canaux incompatibles avant de changer de plan.", "PLAN_CHANNEL_CONFLICT");
+    const result = await client.query(`UPDATE tenants SET plan=$1, monthly_order_quota=$2 WHERE id=$3 RETURNING id, plan, monthly_order_quota`,
+      [plan, plan === "scale" && quota === 0 ? null : quota, id]);
+    await client.query("COMMIT");
+    res.json({ data: result.rows[0] });
+  } catch (error) { await client.query("ROLLBACK"); throw error; }
+  finally { client.release(); }
+});
