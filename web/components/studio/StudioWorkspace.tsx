@@ -394,6 +394,7 @@ export function StudioWorkspace() {
               layer={selectedLayers(editor.state)[0]}
               locked={config.optionSet.lockLayers || selectedLayers(editor.state)[0].locked}
               onChange={editor.update}
+              onBegin={editor.begin}
             />
           ) : (
             <ImageToolbar

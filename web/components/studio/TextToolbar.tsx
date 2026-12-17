@@ -4,14 +4,17 @@ import { duplicateLayers, patchLayers, removeLayers } from "@/components/studio/
 import { STUDIO_FONTS, type StudioLayer, type StudioState, type TextAlign } from "@/components/studio/types";
 import { cn } from "@/lib/cn";
 import { AlignCenter, AlignLeft, AlignRight, Copy, Italic, Trash2, Type } from "lucide-react";
+import { useState } from "react";
 
 type Props = {
   layer: StudioLayer;
   locked: boolean;
-  onChange: (fn: (current: StudioState) => StudioState) => void;
+  onChange: (fn: (current: StudioState) => StudioState, record?: boolean) => void;
+  onBegin: () => void;
 };
 
-export function TextToolbar({ layer, locked, onChange }: Props) {
+export function TextToolbar({ layer, locked, onChange, onBegin }: Props) {
+  const [sizeInput, setSizeInput] = useState<string | null>(null);
   const alignments: { value: TextAlign; icon: typeof AlignLeft; label: string }[] = [
     { value: "left", icon: AlignLeft, label: "Align left" },
     { value: "center", icon: AlignCenter, label: "Align center" },
@@ -25,7 +28,11 @@ export function TextToolbar({ layer, locked, onChange }: Props) {
         aria-label="Edit text"
         value={layer.text}
         disabled={locked}
-        onChange={(event) => onChange((current) => patchLayers(current, [layer.id], { text: event.target.value }))}
+        onFocus={onBegin}
+        onChange={(event) => {
+          const text = event.target.value;
+          onChange((current) => patchLayers(current, [layer.id], { text }), false);
+        }}
         className="h-9 min-w-28 flex-1 rounded-xl border border-white/15 bg-white/[0.08] px-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[#4ade80]/60 focus:bg-white/[0.12] disabled:opacity-50 sm:max-w-52"
       />
       <select
@@ -47,11 +54,21 @@ export function TextToolbar({ layer, locked, onChange }: Props) {
           type="number"
           min={8}
           max={240}
-          value={Math.round(layer.fontSize)}
+          value={sizeInput ?? Math.round(layer.fontSize)}
           disabled={locked}
+          onFocus={() => { onBegin(); setSizeInput(String(Math.round(layer.fontSize))); }}
+          onBlur={() => {
+            if (sizeInput !== null && sizeInput.trim() && Number.isFinite(Number(sizeInput))) {
+              const fontSize = Math.min(240, Math.max(8, Number(sizeInput)));
+              onChange((current) => patchLayers(current, [layer.id], { fontSize }), false);
+            }
+            setSizeInput(null);
+          }}
           onChange={(event) => {
-            const value = Number(event.target.value);
-            if (Number.isFinite(value)) onChange((current) => patchLayers(current, [layer.id], { fontSize: Math.min(240, Math.max(8, value)) }));
+            const input = event.target.value;
+            setSizeInput(input);
+            const value = Number(input);
+            if (input && value >= 8 && value <= 240) onChange((current) => patchLayers(current, [layer.id], { fontSize: value }), false);
           }}
           className="w-10 bg-transparent text-center text-xs text-white outline-none disabled:opacity-50"
         />px
