@@ -13,7 +13,7 @@ import { tikTokWebhookHandler } from "../channels/tiktok/webhook.js";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
 import { routeParam } from "../http.js";
-import { requireAuth } from "../middleware/auth.js";
+import { requireAuth, requireStaff } from "../middleware/auth.js";
 import { env } from "../env.js";
 import { decryptCredentials, encryptCredentials } from "../services/credentials.js";
 
@@ -66,10 +66,30 @@ channelsRouter.get("/", requireAuth, async (req, res) => {
         status: (row?.status as string | undefined) ?? "disconnected",
         connectedAt: row?.connected_at ?? null,
         lastSyncedAt: row?.last_synced_at ?? null,
-        shop: decryptCredentials<{ shop?: string }>(row?.credentials ?? {})?.shop ?? null,
+        shop: (() => {
+          const credentials = decryptCredentials<{ shop?: string; shops?: Array<{ name?: string }> }>(row?.credentials ?? {});
+          return credentials.shop ?? credentials.shops?.[0]?.name ?? null;
+        })(),
       };
     }),
   });
+});
+
+// Read-only diagnostics. Never return tokens, shop ciphers or secret values.
+channelsRouter.get("/tiktok/diagnostics", requireStaff, async (req, res) => {
+  const row = (await pool.query(
+    "SELECT status, credentials, connected_at, last_synced_at FROM channel_connections WHERE tenant_id=$1 AND channel='tiktok'",
+    [req.auth!.tenantId],
+  )).rows[0];
+  const credentials = row ? decryptCredentials<{
+    accessToken?: string; refreshToken?: string; shops?: unknown[]; accessTokenExpiresAt?: number;
+  }>(row.credentials) : null;
+  res.setHeader("Cache-Control", "private, no-store");
+  res.json({ configured: Boolean(env.TIKTOK_SHOP_APP_KEY && env.TIKTOK_SHOP_APP_SECRET && env.TIKTOK_SHOP_AUTH_URL),
+    status: row?.status ?? "disconnected", shopCount: credentials?.shops?.length ?? 0,
+    hasTokens: Boolean(credentials?.accessToken && credentials.refreshToken),
+    accessTokenExpiresAt: credentials?.accessTokenExpiresAt ?? null,
+    connectedAt: row?.connected_at ?? null, lastSyncedAt: row?.last_synced_at ?? null });
 });
 
 channelsRouter.post("/:channel/connect", requireAuth, async (req, res) => {
