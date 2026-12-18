@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+.hero-actions > a {
+  min-height: 3rem;
+  padding-inline: 1.65rem;
+  font-size: 0.9375rem;
+}
+
 :root {
   --background: 249 250 251;
   --foreground: 17 24 39;

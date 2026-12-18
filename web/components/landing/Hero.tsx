@@ -41,13 +41,13 @@ export function Hero() {
         <p className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-[#103d29]/25 bg-[#d6efd8]/25 px-3 py-1.5 text-[10px] font-medium text-[#103d29] sm:text-[11px]">
           {t.hero.announcement}
         </p>
-        <h1 className="mx-auto max-w-[1000px] text-[2.55rem] font-semibold leading-[1.02] tracking-[-0.055em] text-[#092d20] sm:text-6xl lg:text-[4.35rem]">
+        <h1 className="mx-auto max-w-[1150px] text-[3rem] font-semibold leading-[1.02] tracking-[-0.055em] text-[#092d20] sm:text-[4.5rem] lg:text-[5.5rem]">
           <span className="block">{t.hero.line1}</span>
           <span className="block">{t.hero.line2}</span>
           <span className="block font-normal text-[#103d29]">{t.hero.line3}.</span>
         </h1>
-        <p className="mx-auto mt-4 max-w-none text-[12px] leading-relaxed text-[#123d2a] sm:text-[14px] lg:whitespace-nowrap">{t.hero.sub1} {t.hero.sub2}</p>
-        <div className="mt-5 flex flex-col justify-center gap-2.5 sm:flex-row">
+        <p className="mx-auto mt-5 max-w-[900px] text-[15px] leading-relaxed text-[#123d2a] sm:text-[18px]">{t.hero.sub1} {t.hero.sub2}</p>
+        <div className="hero-actions mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <HardLink href="/studio" className="landing-cta inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-5 text-[12px] font-semibold"><span>{t.hero.studio}</span><ArrowUpRight size={14} /></HardLink>
           <HardLink href="/signup" className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-white/[0.1] bg-white/[0.035] px-5 text-[12px] font-medium text-white/80 transition hover:bg-white/[0.07] hover:text-white"><span>{t.hero.trial}</span><ArrowDown size={13} /></HardLink>
           <HardLink href="/pricing" className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-[#4ade80]/20 bg-[#22c55e]/[0.06] px-5 text-[12px] font-medium text-[#a7f3c1] transition hover:border-[#4ade80]/35 hover:bg-[#22c55e]/[0.12]"><span>{t.hero.prices}</span><ArrowUpRight size={13} /></HardLink>
