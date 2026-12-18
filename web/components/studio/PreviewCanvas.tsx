@@ -276,7 +276,15 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         product = { x: CANVAS_W / 2 - (bounds.x + bounds.w / 2) * w,
           y: CANVAS_H / 2 - (bounds.y + bounds.h / 2) * h, w, h };
       }
+      ctx.save();
+      if (!exportModeRef.current) {
+        ctx.shadowColor = "rgba(16, 39, 26, 0.30)";
+        ctx.shadowBlur = 28;
+        ctx.shadowOffsetX = 8;
+        ctx.shadowOffsetY = 17;
+      }
       ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
+      ctx.restore();
     }
     const zone = product ? printBox(product, cfg.optionSet) : null;
     const surface = productSurface(cfg.optionSet.mockupSrc);
