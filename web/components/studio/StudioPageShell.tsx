@@ -24,7 +24,7 @@ export function StudioPageShell({ children }: { children: ReactNode }) {
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-35" style={{ backgroundImage: "linear-gradient(rgba(36,88,54,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(36,88,54,.08) 1px, transparent 1px)", backgroundSize: "72px 72px", maskImage: "linear-gradient(to bottom, black, transparent 95%)" }} />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] opacity-65" style={{ backgroundImage: "linear-gradient(rgba(74,222,128,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(74,222,128,.1) 1px, transparent 1px)", backgroundSize: "42px 42px", maskImage: "radial-gradient(ellipse 70% 72% at 50% 55%, black 12%, transparent 100%)" }} />
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-[290px] h-[480px] w-[min(1000px,95vw)] -translate-x-1/2 rounded-full bg-[#16a34a]/10 blur-[155px]" />
-      <div className="relative mx-auto flex h-full w-full max-w-[1920px] flex-col px-3 py-2 sm:px-4 sm:py-2.5 2xl:px-6">{children}</div>
+      <div className="relative mx-auto flex h-full w-full max-w-[2400px] flex-col">{children}</div>
     </main>
   );
 }

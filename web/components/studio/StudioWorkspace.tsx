@@ -70,7 +70,7 @@ export function StudioWorkspace() {
   const [config, setConfig] = useState<StudioConfig>(() => loadStudioConfig(setParam));
   const [products, setProducts] = useState<StoredOptionSet[]>([]);
   const [productPickerOpen, setProductPickerOpen] = useState(false);
-  const [leftTab, setLeftTab] = useState<LeftPanelTab>("design");
+  const [leftTab, setLeftTab] = useState<LeftPanelTab>("layers");
   const [rightTab, setRightTab] = useState<RightPanelTab>("properties");
   const [previewMode, setPreviewMode] = useState<PreviewMode>("edit");
   const [tabletRight, setTabletRight] = useState(false);
@@ -344,7 +344,7 @@ export function StudioWorkspace() {
 
   return (
     <div className="studio-ui-font flex h-full min-h-0 flex-col">
-      <header className="studio-navbar mb-2 grid min-h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-2xl border border-[#23744e] px-2.5 py-2 text-white sm:mb-3 sm:min-h-[60px] sm:px-4">
+      <header className="studio-navbar mb-2 grid min-h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b border-[#23744e] px-2.5 py-2 text-white sm:mb-2 sm:min-h-[60px] sm:px-4">
         <div className="inline-flex min-w-0 items-center gap-2.5 text-sm text-white sm:gap-3">
           <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#55a477]/40 bg-white/10 text-[#d7ffe5] transition hover:bg-white/20">
             <House size={16} />
@@ -377,8 +377,8 @@ export function StudioWorkspace() {
 
       <StudioProductPicker open={productPickerOpen} products={products} selectedId={config.optionSet.id} onClose={closeProductPicker} onSelect={(id) => router.push(`/studio?set=${encodeURIComponent(id)}`)} />
 
-      <div className="min-h-0 flex-1 sm:grid sm:grid-rows-[minmax(0,1fr)] sm:grid-cols-[minmax(210px,235px)_minmax(0,1fr)] sm:items-stretch sm:gap-2.5 xl:grid-cols-[minmax(238px,260px)_minmax(0,1fr)_minmax(285px,310px)] xl:gap-3">
-        <div className="studio-scroll studio-scroll-visible hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-[#e0e5e0] bg-white/90 sm:flex">
+      <div className="studio-editor-layout min-h-0 flex-1 sm:grid sm:grid-rows-[minmax(0,1fr)] sm:grid-cols-[minmax(190px,225px)_minmax(0,1fr)] sm:items-stretch xl:grid-cols-[minmax(205px,235px)_minmax(0,1fr)_minmax(275px,305px)]">
+        <div className="studio-scroll studio-scroll-visible studio-left-panel hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto bg-white sm:flex">
           <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1.5 backdrop-blur">
             {([["design", SlidersHorizontal, t.studio.customize], ["layers", Layers3, t.studio.layers]] as const).map(([id, Icon, label]) => (
               <button key={id} type="button" onClick={() => setLeftTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", leftTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
@@ -386,7 +386,7 @@ export function StudioWorkspace() {
           </div>
           <div className="min-h-0 px-2 pb-2 pt-1.5">{leftTab === "design" ? renderTools() : <LayersPanel state={editor.state} onChange={editor.update} lockAll={config.optionSet.lockLayers} />}</div>
         </div>
-        <div className="min-h-0 min-w-0 space-y-2 rounded-[24px] border border-[#d5e2d8] bg-white p-2.5 pb-14 shadow-[0_12px_36px_rgba(24,55,35,.08),inset_0_1px_0_white] sm:p-3 sm:pb-3 xl:flex xl:flex-col xl:gap-3 xl:space-y-0 xl:overflow-hidden xl:p-3.5">
+        <div className="studio-center-panel min-h-0 min-w-0 space-y-2 bg-[#e7e3e1] p-2.5 pb-14 sm:p-3 sm:pb-3 xl:flex xl:flex-col xl:gap-2 xl:space-y-0 xl:overflow-hidden">
           <input
             ref={replaceRef}
             type="file"
@@ -398,6 +398,27 @@ export function StudioWorkspace() {
               if (file) void onReplaceFile(file);
             }}
           />
+          <PreviewCanvas
+            state={editor.state}
+            config={config}
+            mode={previewMode}
+            onModeChange={setPreviewMode}
+            onChange={editor.update}
+            onBeginHistory={editor.begin}
+            onUndo={editor.undo}
+            onRedo={editor.redo}
+            canUndo={editor.canUndo}
+            canRedo={editor.canRedo}
+            snapshotRef={snapshotRef}
+          />
+        </div>
+        <div className="studio-scroll studio-scroll-visible studio-right-panel hidden min-h-0 flex-col overflow-y-auto bg-white p-2.5 xl:flex">
+          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1 backdrop-blur">
+            {([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => (
+              <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
+            ))}
+          </div>
+          <div className="studio-property-tools">
           {selectedLayers(editor.state).length === 1 && selectedLayers(editor.state)[0]?.kind === "text" ? (
             <TextToolbar
               layer={selectedLayers(editor.state)[0]}
@@ -417,25 +438,6 @@ export function StudioWorkspace() {
               onDelete={() => editor.update((current) => removeLayers(current, current.selectedIds))}
             />
           )}
-          <PreviewCanvas
-            state={editor.state}
-            config={config}
-            mode={previewMode}
-            onModeChange={setPreviewMode}
-            onChange={editor.update}
-            onBeginHistory={editor.begin}
-            onUndo={editor.undo}
-            onRedo={editor.redo}
-            canUndo={editor.canUndo}
-            canRedo={editor.canRedo}
-            snapshotRef={snapshotRef}
-          />
-        </div>
-        <div className="studio-scroll studio-scroll-visible hidden min-h-0 flex-col overflow-y-auto rounded-2xl border border-[#cddfd2] bg-white p-2.5 shadow-[0_8px_24px_rgba(24,55,35,.05)] xl:flex">
-          <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1 backdrop-blur">
-            {([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => (
-              <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
-            ))}
           </div>
           <div className="min-h-0 pt-2.5">{rightTab === "properties" ? renderProperties() : renderRecap()}</div>
         </div>

@@ -135,17 +135,22 @@ function drawMockupLighting(
 
 // Project the flat artwork around the visible cylindrical surface for the
 // customer preview. The editing canvas remains in flat print coordinates.
-function projectCylinder(ctx: CanvasRenderingContext2D, artwork: HTMLCanvasElement, zone: Rect) {
-  const slices = 120;
-  const curve = 1.15;
+function projectSurface(ctx: CanvasRenderingContext2D, artwork: HTMLCanvasElement, zone: Rect, surface: ReturnType<typeof productSurface>) {
+  const slices = 96;
+  const curve = surface === "tapered" ? 1.05 : surface === "cap" ? 0.85 : 1.15;
   const denominator = Math.sin(curve);
-  for (let i = 0; i < slices; i++) {
+  // Horizontal bands let the print narrow toward the base of a pot or cap.
+  const bands = surface === "tapered" || surface === "cap" ? 16 : 1;
+  for (let band = 0; band < bands; band++) for (let i = 0; i < slices; i++) {
     const a = i / slices, b = (i + 1) / slices;
     const project = (u: number) => (Math.sin((u * 2 - 1) * curve) / denominator + 1) / 2;
-    const left = zone.x + project(a) * zone.w;
-    const right = zone.x + project(b) * zone.w;
-    ctx.drawImage(artwork, a * artwork.width, 0, artwork.width / slices, artwork.height,
-      left, zone.y, right - left + 0.4, zone.h);
+    const v = (band + 0.5) / bands;
+    const scale = surface === "tapered" ? 1 - 0.22 * v : surface === "cap" ? 0.74 + 0.25 * Math.sin(v * Math.PI * 0.8) : 1;
+    const width = zone.w * scale;
+    const left = zone.x + (zone.w - width) / 2 + project(a) * width;
+    const right = zone.x + (zone.w - width) / 2 + project(b) * width;
+    ctx.drawImage(artwork, a * artwork.width, band * artwork.height / bands, artwork.width / slices, artwork.height / bands,
+      left, zone.y + band * zone.h / bands, right - left + 0.5, zone.h / bands + (bands > 1 ? 0.5 : 0));
   }
 }
 
@@ -289,7 +294,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     if (zone) {
       const destination = ctx;
       let artwork: HTMLCanvasElement | null = null;
-      if (mode === "customer" && surface === "cylinder" && !exportModeRef.current) {
+      if (mode === "customer" && ["cylinder", "tapered", "cap"].includes(surface) && !exportModeRef.current) {
         artwork = document.createElement("canvas");
         artwork.width = Math.ceil(zone.w * 2);
         artwork.height = Math.ceil(zone.h * 2);
@@ -373,7 +378,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         ctx = destination;
         ctx.save();
         clipPrintSurface(ctx, zone, surface);
-        projectCylinder(ctx, artwork, zone);
+        projectSurface(ctx, artwork, zone, surface);
         ctx.restore();
       }
 
