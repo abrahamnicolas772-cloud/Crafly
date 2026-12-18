@@ -139,7 +139,7 @@ export function Navbar({
             <NavbarProfileMenu user={user} homeHref={homeHref} spaceLabel={spaceLabel} />
             <HardLink href={homeHref} className="landing-cta hidden h-9 items-center gap-1.5 rounded-lg px-3.5 text-[15px] font-semibold sm:inline-flex">{spaceLabel}<ArrowUpRight size={13} /></HardLink>
           </> : <div className="flex items-center gap-2 sm:gap-4">
-            {signedIn ? (
+            {user && signedIn ? (
               <HardLink href={homeHref} className="landing-cta inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[15px] font-semibold">
                 <span>{spaceLabel}</span><ArrowUpRight size={13} />
               </HardLink>
