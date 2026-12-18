@@ -115,6 +115,36 @@ function applySurfaceTexture(art: HTMLCanvasElement, image: HTMLImageElement, zo
   }
 }
 
+// Fade only the outer print edges in the preview. The production artwork
+// remains untouched. Rounded products need a wider lateral falloff.
+function featherPreviewEdges(art: HTMLCanvasElement, surface: ReturnType<typeof productSurface>) {
+  const ctx = art.getContext("2d");
+  if (!ctx) return;
+  const curved = surface === "cylinder" || surface === "tapered" || surface === "cap";
+  const side = curved ? 0.075 : 0.035;
+  const vertical = curved ? 0.035 : 0.025;
+  const { width, height } = art;
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-in";
+  const horizontalFade = ctx.createLinearGradient(0, 0, width, 0);
+  horizontalFade.addColorStop(0, "rgba(0,0,0,0)");
+  horizontalFade.addColorStop(side * .35, "rgba(0,0,0,0.45)");
+  horizontalFade.addColorStop(side, "rgba(0,0,0,1)");
+  horizontalFade.addColorStop(1 - side, "rgba(0,0,0,1)");
+  horizontalFade.addColorStop(1 - side * .35, "rgba(0,0,0,0.45)");
+  horizontalFade.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = horizontalFade;
+  ctx.fillRect(0, 0, width, height);
+  const verticalFade = ctx.createLinearGradient(0, 0, 0, height);
+  verticalFade.addColorStop(0, "rgba(0,0,0,0)");
+  verticalFade.addColorStop(vertical, "rgba(0,0,0,1)");
+  verticalFade.addColorStop(1 - vertical, "rgba(0,0,0,1)");
+  verticalFade.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = verticalFade;
+  ctx.fillRect(0, 0, width, height);
+  ctx.restore();
+}
+
 // Project the flat artwork around the visible cylindrical surface for the
 // customer preview. The editing canvas remains in flat print coordinates.
 function projectSurface(ctx: CanvasRenderingContext2D, artwork: HTMLCanvasElement, zone: Rect, surface: ReturnType<typeof productSurface>) {
@@ -388,6 +418,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       if (artwork) {
         ctx = destination;
         if (productImg && product) applySurfaceTexture(artwork, productImg, zone, product);
+        featherPreviewEdges(artwork, surface);
         ctx.save();
         if (product && /\/mug-photo\.png(?:\?.*)?$/i.test(cfg.optionSet.mockupSrc)) {
           clipCatalogBody(ctx, cfg.optionSet.mockupSrc, product);
