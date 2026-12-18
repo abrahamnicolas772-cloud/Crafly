@@ -119,7 +119,7 @@ export function NavbarProfileMenu({ user, homeHref, spaceLabel }: { user: Sessio
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => { setOpen((value) => !value); setError(null); setNotice(null); }}
-        className={`group inline-flex h-11 items-center gap-2 rounded-2xl border px-1.5 pr-3 transition duration-200 ${open ? "border-[#4ade80]/35 bg-[#22c55e]/[0.08]" : "border-white/[0.09] bg-white/[0.035] hover:border-white/[0.16] hover:bg-white/[0.06]"}`}
+        className="group inline-flex h-11 items-center gap-2 transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#4ade80]"
       >
         <span className="rounded-full p-[2px] ring-1 ring-[#4ade80]/30 transition group-hover:ring-[#4ade80]/70"><ProfileAvatar email={user.email} name={user.name} role={user.role} size={32} /></span>
         <span className="hidden max-w-28 text-left sm:block"><span className="block truncate text-[11px] font-semibold leading-tight text-white/90">{user.name}</span><span className="mt-0.5 block text-[9px] uppercase tracking-[0.12em] text-white/40">Compte</span></span>
