@@ -73,8 +73,8 @@ export function Navbar({
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSearchOpen(false);
             }}
           >
-            <div className={`group flex h-9 items-center gap-1.5 rounded-full border pl-2.5 pr-0.5 transition ${searchOpen ? "border-[#4ade80]/35 bg-[#102017]/90 shadow-[0_0_20px_rgba(34,197,94,0.07)]" : "border-white/[0.09] bg-white/[0.035] hover:border-white/[0.16] hover:bg-white/[0.05]"}`}>
-              <Search size={13} className={`shrink-0 transition ${searchOpen ? "text-[#72e69b]" : "text-white/40 group-hover:text-white/65"}`} />
+            <div className={`group flex h-8 items-center gap-1.5 rounded-full border pl-2.5 pr-0.5 transition ${searchOpen ? "border-[#4ade80]/35 bg-[#102017]/60" : "border-[#a6efbc]/15 bg-white/[0.035] hover:border-[#a6efbc]/25"}`}>
+              <Search size={12} className="shrink-0 text-[#72e69b]/75" />
               <input
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
@@ -85,7 +85,7 @@ export function Navbar({
                 aria-controls="navbar-search-results"
                 className="h-full min-w-0 flex-1 bg-transparent text-[10px] text-white outline-none placeholder:text-white/35"
               />
-              <button type="button" onClick={() => { if (searchQuery.trim() && searchResults[0]) window.location.assign(searchResults[0].href); else setSearchOpen(true); }} className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#a4dcb6] transition hover:bg-[#51e58e]/15 hover:text-[#83f8b2] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#51e58e]" aria-label={t.nav.search}>
+              <button type="button" onClick={() => { if (searchQuery.trim() && searchResults[0]) window.location.assign(searchResults[0].href); else setSearchOpen(true); }} className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#0b3926] text-[#72e69b] transition hover:bg-[#145438] hover:text-[#83f8b2] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#51e58e]" aria-label={t.nav.search}>
                 <Search size={13} strokeWidth={1.6} />
               </button>
             </div>
