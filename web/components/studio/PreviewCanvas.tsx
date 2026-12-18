@@ -136,21 +136,22 @@ function drawMockupLighting(
 // Project the flat artwork around the visible cylindrical surface for the
 // customer preview. The editing canvas remains in flat print coordinates.
 function projectSurface(ctx: CanvasRenderingContext2D, artwork: HTMLCanvasElement, zone: Rect, surface: ReturnType<typeof productSurface>) {
-  const slices = 96;
-  const curve = surface === "tapered" ? 1.05 : surface === "cap" ? 0.85 : 1.15;
+  const slices = 160;
+  const curve = surface === "tapered" ? 1.18 : surface === "cap" ? 0.95 : 1.3;
   const denominator = Math.sin(curve);
   // Horizontal bands let the print narrow toward the base of a pot or cap.
-  const bands = surface === "tapered" || surface === "cap" ? 16 : 1;
+  const bands = surface === "cylinder" ? 1 : 12;
   for (let band = 0; band < bands; band++) for (let i = 0; i < slices; i++) {
     const a = i / slices, b = (i + 1) / slices;
     const project = (u: number) => (Math.sin((u * 2 - 1) * curve) / denominator + 1) / 2;
     const v = (band + 0.5) / bands;
-    const scale = surface === "tapered" ? 1 - 0.22 * v : surface === "cap" ? 0.74 + 0.25 * Math.sin(v * Math.PI * 0.8) : 1;
+    const scale = surface === "tapered" ? 1 - 0.22 * v : surface === "cap" ? 0.74 + 0.25 * Math.sin(v * Math.PI * 0.8) : 1 - 0.035 * v;
     const width = zone.w * scale;
     const left = zone.x + (zone.w - width) / 2 + project(a) * width;
     const right = zone.x + (zone.w - width) / 2 + project(b) * width;
+    const bow = (1 - Math.pow((a + b) - 1, 2)) * zone.h * 0.025;
     ctx.drawImage(artwork, a * artwork.width, band * artwork.height / bands, artwork.width / slices, artwork.height / bands,
-      left, zone.y + band * zone.h / bands, right - left + 0.5, zone.h / bands + (bands > 1 ? 0.5 : 0));
+      left, zone.y + band * zone.h / bands + bow, right - left + 0.6, zone.h / bands + 0.6);
   }
 }
 
@@ -306,7 +307,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     if (zone) {
       const destination = ctx;
       let artwork: HTMLCanvasElement | null = null;
-      if (mode === "customer" && ["cylinder", "tapered", "cap"].includes(surface) && !exportModeRef.current) {
+      if (["cylinder", "tapered", "cap"].includes(surface) && !exportModeRef.current) {
         artwork = document.createElement("canvas");
         artwork.width = Math.ceil(zone.w * 2);
         artwork.height = Math.ceil(zone.h * 2);
