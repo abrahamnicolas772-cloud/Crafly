@@ -265,12 +265,16 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     let product: Rect | null = null;
     if (productImg?.complete && productImg.naturalWidth) {
       product = productRect(productImg);
-      if (mode === "customer") {
+      {
         const bounds = visiblePhotoBounds(productImg);
-        const scale = Math.min(1.18, 0.86 / Math.max(bounds.w, bounds.h));
+        // Fit the visible product, excluding transparent padding in the PNG.
+        const scale = Math.min(
+          (CANVAS_W * 0.91) / (product.w * bounds.w),
+          (CANVAS_H * 0.92) / (product.h * bounds.h),
+        );
         const w = product.w * scale, h = product.h * scale;
         product = { x: CANVAS_W / 2 - (bounds.x + bounds.w / 2) * w,
-          y: CANVAS_H / 2 - (bounds.y + bounds.h / 2) * h - 18, w, h };
+          y: CANVAS_H / 2 - (bounds.y + bounds.h / 2) * h, w, h };
       }
       ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
     }
@@ -936,7 +940,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       <div
         role={mode === "edit" ? "application" : "img"}
         aria-label={mode === "customer" ? `${t.studio.customerPreview}: ${config.optionSet.name}` : t.studio.canvasAria}
-        className={`relative isolate mx-auto grid min-h-0 w-full max-w-full place-items-center overflow-hidden rounded-[24px] border border-[#d4ded6] bg-[radial-gradient(ellipse_at_50%_38%,#ffffff_0%,#f5f4f0_48%,#e1e8e1_100%)] shadow-[inset_0_1px_0_white,0_14px_40px_rgba(24,55,35,.08)] xl:flex-1`}
+        className={`studio-preview-stage relative isolate mx-auto grid min-h-0 w-full max-w-full place-items-center overflow-hidden rounded-[24px] border border-[#d4ded6] bg-[radial-gradient(ellipse_at_50%_38%,#ffffff_0%,#f5f4f0_48%,#e1e8e1_100%)] shadow-[inset_0_1px_0_white,0_14px_40px_rgba(24,55,35,.08)] xl:flex-1`}
         style={{ minHeight: "min(52vw, 340px)", maxHeight: "calc(100dvh - 205px)" }}
       >
         <canvas
