@@ -2,12 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-.hero-script {
-  font-family: "Brush Script MT", "Segoe Script", cursive;
-  font-style: italic;
-  letter-spacing: -0.035em;
-}
-
 :root {
   --background: 249 250 251;
   --foreground: 17 24 39;

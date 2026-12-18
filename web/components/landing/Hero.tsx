@@ -41,7 +41,7 @@ export function Hero() {
         <p className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-[#103d29]/25 bg-[#d6efd8]/25 px-3 py-1.5 text-[10px] font-medium text-[#103d29] sm:text-[11px]">
           {t.hero.announcement}
         </p>
-        <h1 className="hero-script mx-auto max-w-[1000px] text-[2.55rem] font-semibold leading-[1.12] text-[#092d20] sm:text-6xl lg:text-[4.35rem]">
+        <h1 className="mx-auto max-w-[1000px] text-[2.55rem] font-semibold leading-[1.02] tracking-[-0.055em] text-[#092d20] sm:text-6xl lg:text-[4.35rem]">
           <span className="block">{t.hero.line1}</span>
           <span className="block">{t.hero.line2}</span>
           <span className="block text-[#103d29]">{t.hero.line3}.</span>
