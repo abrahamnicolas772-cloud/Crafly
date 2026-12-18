@@ -44,7 +44,7 @@ export function Navbar({
   const searchResults = links.filter((link) => link.label.toLowerCase().includes(searchQuery.trim().toLowerCase()));
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#080a09]/92 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-[#72e69b]/20 bg-[#073522]/95 backdrop-blur-xl">
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute left-1/2 top-0 h-px w-[min(72%,760px)] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#4ade80]/20 to-transparent" />
       </div>
