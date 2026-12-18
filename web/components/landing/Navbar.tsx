@@ -85,8 +85,8 @@ export function Navbar({
                 aria-controls="navbar-search-results"
                 className="h-full min-w-0 flex-1 bg-transparent text-[10px] text-white outline-none placeholder:text-white/35"
               />
-              <button type="button" onClick={() => { if (searchQuery.trim() && searchResults[0]) window.location.assign(searchResults[0].href); else setSearchOpen(true); }} className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#51e58e] text-[#052919] transition hover:bg-[#83f8b2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#51e58e]" aria-label={t.nav.search}>
-                <Search size={14} />
+              <button type="button" onClick={() => { if (searchQuery.trim() && searchResults[0]) window.location.assign(searchResults[0].href); else setSearchOpen(true); }} className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#a4dcb6] transition hover:bg-[#51e58e]/15 hover:text-[#83f8b2] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#51e58e]" aria-label={t.nav.search}>
+                <Search size={13} strokeWidth={1.6} />
               </button>
             </div>
             {searchOpen ? (
@@ -171,7 +171,7 @@ export function Navbar({
               aria-label={t.nav.search}
               className="h-12 min-w-0 flex-1 bg-transparent text-[12px] text-white outline-none placeholder:text-white/35"
             />
-            <button type="button" onClick={() => { if (searchQuery.trim() && searchResults[0]) window.location.assign(searchResults[0].href); else setSearchOpen(true); }} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#51e58e] text-[#052919] hover:bg-[#83f8b2]" aria-label={t.nav.search}><Search size={15} /></button>
+            <button type="button" onClick={() => { if (searchQuery.trim() && searchResults[0]) window.location.assign(searchResults[0].href); else setSearchOpen(true); }} className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#a4dcb6] hover:bg-[#51e58e]/15 hover:text-[#83f8b2]" aria-label={t.nav.search}><Search size={14} strokeWidth={1.6} /></button>
           </div>
           <div className="p-1.5">
             <p className="px-2.5 pb-1 pt-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-white/30">{t.nav.pages}</p>
