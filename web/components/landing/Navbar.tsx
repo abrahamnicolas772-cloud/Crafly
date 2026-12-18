@@ -45,10 +45,22 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#72e69b]/15 bg-[#031b12] backdrop-blur-xl">
-      <div className="flex min-h-9 items-center justify-center border-b border-[#72e69b]/15 bg-[#0b3926] px-4 py-1.5 text-center text-[11px] text-[#d4ffe1] sm:text-xs">
-        <HardLink href="/signup" className="inline-flex items-center gap-2 transition hover:text-white">
-          <span>{locale === "fr" ? "Découvrez le Studio CustomifyPro — commencez gratuitement" : "Discover CustomifyPro Studio — get started free"}</span><ArrowUpRight size={13} />
-        </HardLink>
+      <div className="coupon-bar border-b border-[#72e69b]/15 bg-[#0b3926] py-1.5">
+        <div className="coupon-track">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="coupon-group" aria-hidden={copy === 1 ? true : undefined}>
+              {[
+                { href: "/signup", label: locale === "fr" ? "Commencez gratuitement" : "Get started free" },
+                { href: "/studio", label: locale === "fr" ? "Découvrez le Studio" : "Explore the Studio" },
+                { href: "/pricing", label: locale === "fr" ? "Découvrez nos tarifs" : "Explore pricing" },
+              ].map((item) => (
+                <a key={item.href} href={item.href} tabIndex={copy === 1 ? -1 : undefined} className="coupon-ticket">
+                  {item.label}<ArrowUpRight size={12} />
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute left-1/2 top-0 h-px w-[min(72%,760px)] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#4ade80]/20 to-transparent" />

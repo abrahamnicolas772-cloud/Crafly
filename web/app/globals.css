@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+.coupon-bar { overflow: hidden; }
+.coupon-track { display: flex; width: max-content; animation: coupon-scroll 24s linear infinite; }
+.coupon-group { display: flex; align-items: center; justify-content: space-around; min-width: 100vw; gap: 12px; padding-right: 12px; }
+.coupon-ticket {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 5px 15px; font-size: 11px; font-weight: 600; color: #d4ffe1;
+  background: #145638; border: 1px dashed rgba(160, 245, 187, .48); border-radius: 5px;
+}
+.coupon-ticket:hover, .coupon-ticket:focus-visible { color: white; background: #1b6945; }
+.coupon-bar:hover .coupon-track, .coupon-bar:focus-within .coupon-track { animation-play-state: paused; }
+@keyframes coupon-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .coupon-track { animation: none; width: auto; }
+  .coupon-bar { overflow-x: auto; }
+  .coupon-group:last-child { display: none; }
+}
+
 .hero-actions > a {
   min-height: 3rem;
   padding-inline: 1.65rem;
