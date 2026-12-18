@@ -49,7 +49,7 @@ export function Navbar({
         <div className="coupon-track">
           {[0, 1].map((copy) => (
             <div key={copy} className="coupon-group" aria-hidden={copy === 1 ? true : undefined}>
-              {Array.from({ length: 8 }, (_, index) => (
+              {Array.from({ length: 32 }, (_, index) => (
                 <a key={index} href="/signup" tabIndex={copy === 1 || index > 0 ? -1 : undefined} className="coupon-ticket">
                   {locale === "fr" ? "Profitez-en" : "Get yours"}<ArrowUpRight size={12} />
                 </a>
