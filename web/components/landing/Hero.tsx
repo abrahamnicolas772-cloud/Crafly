@@ -38,9 +38,6 @@ export function Hero() {
         backgroundSize: "64px 64px, 64px 64px, auto, auto, auto"
       }} />
       <div className="mx-auto max-w-[1000px] text-center">
-        <p className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-[#103d29]/25 bg-[#d6efd8]/25 px-3 py-1.5 text-[10px] font-medium text-[#103d29] sm:text-[11px]">
-          {t.hero.announcement}
-        </p>
         <h1 className="mx-auto max-w-[1150px] text-[3rem] font-semibold leading-[1.02] tracking-[-0.055em] text-[#06291d] sm:text-[4.5rem] lg:text-[5.5rem]">
           <span className="block [text-shadow:0_1px_4px_rgba(255,255,255,0.18)]">{t.hero.line1}</span>
           <span className="block [text-shadow:0_1px_4px_rgba(255,255,255,0.18)]">{t.hero.line2}</span>
