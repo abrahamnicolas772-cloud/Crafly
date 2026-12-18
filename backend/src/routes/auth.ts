@@ -10,7 +10,7 @@ import { AppError } from "../errors.js";
 import { requireStaff } from "../middleware/auth.js";
 import { storeUpload, validateImageUpload } from "../services/storage.js";
 import { getPlatformSettings } from "../services/platform-settings.js";
-import { sendPasswordResetEmail } from "../services/email.js";
+import { sendPasswordResetEmail, sendAccountEmail } from "../services/email.js";
 
 export const authRouter = Router();
 const avatarUpload = multer({
@@ -113,10 +113,11 @@ authRouter.post("/bootstrap-admin", async (req, res) => {
 
 authRouter.post("/register", async (req, res) => {
   const body = RegisterSchema.parse(req.body);
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) throw new AppError(503, "Account email is temporarily unavailable.", "EMAIL_UNAVAILABLE");
   if (isConfiguredAdminEmail(body.email)) {
     throw new AppError(403, "Cette adresse est réservée à un compte administrateur configuré.", "ADMIN_ACCOUNT_RESERVED");
   }
-  const slug = slugify(body.tenantName);
+  const slug = `${slugify(body.tenantName) || "shop"}-${randomBytes(4).toString("hex")}`;
   const passwordHash = await bcrypt.hash(body.password, 12);
   const settings = await getPlatformSettings();
   const starterQuota = settings.plans.find((plan) => plan.id === "starter")?.orderQuota ?? 300;
@@ -124,6 +125,9 @@ authRouter.post("/register", async (req, res) => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [body.email.toLowerCase()]);
+    const existingEmail = await client.query("SELECT 1 FROM users WHERE lower(email)=$1 LIMIT 1", [body.email.toLowerCase()]);
+    if (existingEmail.rows.length) throw new AppError(409, "An account already uses this email.", "CONFLICT");
     const tenant = await client.query(
       `INSERT INTO tenants (name, slug, plan, monthly_order_quota)
        VALUES ($1, $2, 'starter', $3)
@@ -131,17 +135,21 @@ authRouter.post("/register", async (req, res) => {
       [body.tenantName, slug, starterQuota],
     );
     const user = await client.query(
-      `INSERT INTO users (tenant_id, email, password_hash, role)
-       VALUES ($1, $2, $3, 'owner')
+      `INSERT INTO users (tenant_id, email, password_hash, role, email_verification_required)
+       VALUES ($1, $2, $3, 'owner', true)
        RETURNING id, tenant_id, email, role, created_at`,
       [tenant.rows[0].id, body.email.toLowerCase(), passwordHash],
     );
+    const verification = randomBytes(32).toString("base64url");
+    await client.query(
+      "INSERT INTO email_verification_tokens (user_id, token_hash, expires_at) VALUES ($1,$2,now() + interval '24 hours')",
+      [user.rows[0].id, createHash("sha256").update(verification).digest("hex")],
+    );
     await client.query("COMMIT");
-    res.status(201).json({
-      tenant: tenant.rows[0],
-      user: user.rows[0],
-      token: signToken(user.rows[0]),
+    await sendAccountEmail(body.email.toLowerCase(), "verify", verification).catch(() => {
+      console.error("Verification email delivery failed.");
     });
+    res.status(201).json({ verificationRequired: true });
   } catch (error: unknown) {
     await client.query("ROLLBACK");
     if (isUniqueViolation(error)) {
@@ -153,10 +161,43 @@ authRouter.post("/register", async (req, res) => {
   }
 });
 
+authRouter.post("/verify-email", async (req, res) => {
+  const { token } = z.object({ token: z.string().min(32).max(128) }).parse(req.body);
+  const hash = createHash("sha256").update(token).digest("hex");
+  const result = await pool.query(
+    `WITH claimed AS (
+       DELETE FROM email_verification_tokens WHERE token_hash=$1 AND expires_at > now() RETURNING user_id
+     ) UPDATE users SET email_verified_at=now()
+       FROM claimed WHERE users.id=claimed.user_id AND users.email_verified_at IS NULL
+       RETURNING users.email`, [hash],
+  );
+  if (!result.rows[0]) throw new AppError(400, "This verification link is invalid or expired.", "INVALID_VERIFICATION");
+  await sendAccountEmail(result.rows[0].email, "welcome").catch(() => console.error("Welcome email delivery failed."));
+  res.json({ ok: true });
+});
+
+authRouter.post("/resend-verification", async (req, res) => {
+  const { email } = z.object({ email: z.string().email() }).parse(req.body);
+  const token = randomBytes(32).toString("base64url");
+  const hash = createHash("sha256").update(token).digest("hex");
+  // A fresh token can be issued at most once per minute per account.
+  const result = await pool.query(
+    `INSERT INTO email_verification_tokens (user_id,token_hash,expires_at)
+     SELECT id,$2,now()+interval '24 hours' FROM users
+     WHERE email=$1 AND email_verification_required=true AND email_verified_at IS NULL
+     ORDER BY created_at LIMIT 1
+     ON CONFLICT (user_id) DO UPDATE SET token_hash=EXCLUDED.token_hash, expires_at=EXCLUDED.expires_at
+     WHERE email_verification_tokens.expires_at < now()+interval '23 hours 59 minutes'
+     RETURNING user_id`, [email.toLowerCase(), hash],
+  );
+  if (result.rows[0]) await sendAccountEmail(email.toLowerCase(), "verify", token).catch(() => console.error("Verification email delivery failed."));
+  res.status(202).json({ ok: true });
+});
+
 authRouter.post("/login", async (req, res) => {
   const body = LoginSchema.parse(req.body);
   const result = await pool.query(
-    `SELECT u.id, u.tenant_id, u.email, u.role, u.password_hash, t.slug
+    `SELECT u.id, u.tenant_id, u.email, u.role, u.password_hash, u.email_verified_at, u.email_verification_required, t.slug
      FROM users u
      JOIN tenants t ON t.id = u.tenant_id
      WHERE u.email = $1
@@ -168,6 +209,9 @@ authRouter.post("/login", async (req, res) => {
   const user = result.rows[0];
   if (!user || !(await bcrypt.compare(body.password, user.password_hash))) {
     throw new AppError(401, "Invalid credentials", "INVALID_CREDENTIALS");
+  }
+  if (user.email_verification_required && !user.email_verified_at) {
+    throw new AppError(403, "Verify your email before signing in.", "EMAIL_NOT_VERIFIED");
   }
   const isPlatformAdmin = isConfiguredAdminEmail(body.email);
   if (user.role === "admin" && env.NODE_ENV === "production" && !isPlatformAdmin) {

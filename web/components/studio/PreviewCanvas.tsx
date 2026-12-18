@@ -382,7 +382,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       ctx.restore();
     }
 
-    if (!exportModeRef.current && cfg.settings.watermarkPreview) {
+    if (!exportModeRef.current && document.querySelector(".studio-protected")) {
       ctx.save();
       ctx.translate(CANVAS_W * 0.72, CANVAS_H * 0.82);
       ctx.rotate(-0.4);
@@ -474,6 +474,14 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     stateRef.current = state;
     draw();
   }, [state, config.optionSet, draw]);
+
+  useEffect(() => {
+    const root = document.querySelector("[data-preview-access]");
+    if (!root) return;
+    const observer = new MutationObserver(() => draw());
+    observer.observe(root, { attributes: true, attributeFilter: ["data-preview-access"] });
+    return () => observer.disconnect();
+  }, [draw]);
 
   function handleAt(box: Rect, wx: number, wy: number, rotateEnabled: boolean): Handle | null {
     const pts: Array<[Handle, number, number]> = [
@@ -796,11 +804,12 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
   const toolBtn = "grid h-8 w-8 place-items-center rounded-lg border border-transparent text-[#59645d]/70 transition hover:border-[#22c55e]/25 hover:bg-[#22c55e]/[0.08] hover:text-[#18221b] disabled:opacity-30";
 
   return (
-    <section className="flex min-w-0 flex-col gap-2 xl:min-h-0 xl:flex-1 xl:justify-center">
-      <div className="flex min-h-10 flex-wrap items-center justify-between gap-2">
+    <section className="flex min-w-0 flex-col gap-3 xl:min-h-0 xl:flex-1">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#4ade80] shadow-[0_0_12px_rgba(74,222,128,.55)]" />
-          <p className="text-xs font-medium text-[#59645d]/75">{mode === "customer" ? t.studio.customerPreview : t.studio.preview}</p>
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-100 text-emerald-800"><Eye size={16} /></span>
+          <div><p className="text-sm font-semibold tracking-tight text-[#163b29]">{mode === "customer" ? t.studio.customerPreview : t.studio.preview}</p>
+            <p className="text-[10px] text-[#61766a]">Live · {config.optionSet.name}</p></div>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           <div className="mr-0.5 inline-flex h-9 rounded-xl border border-[#dce2dd] bg-[#f5f7f5] p-0.5" role="group" aria-label={t.studio.previewMode}>
@@ -832,13 +841,13 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           </button>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t.studio.zone}>
+      <div className="flex flex-wrap items-center justify-center gap-1 rounded-xl bg-[#eaf2ec] p-1 self-center" role="group" aria-label={t.studio.zone}>
         {([['front', t.studio.front, config.settings.printFront], ['back', t.studio.back, config.settings.printBack], ['sleeve', t.studio.sleeve, config.settings.printSleeve]] as const)
           .filter(([, , enabled]) => enabled)
           .map(([side, label]) => (
             <button key={side} type="button" aria-pressed={state.printSide === side}
               onClick={() => onChange((current) => changePrintSide(current, side))}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${state.printSide === side ? "border-[#22c55e]/45 bg-[#e4f6e9] text-[#126b34]" : "border-[#dce2dd] bg-white text-[#59645d] hover:bg-[#f3f8f4]"}`}>
+              className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition ${state.printSide === side ? "bg-[#17643b] text-white shadow-sm" : "text-[#45634f] hover:bg-white"}`}>
               {label}
             </button>
           ))}
@@ -851,8 +860,8 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       <div
         role={mode === "edit" ? "application" : "img"}
         aria-label={mode === "customer" ? `${t.studio.customerPreview}: ${config.optionSet.name}` : t.studio.canvasAria}
-        className={`relative isolate mx-auto grid aspect-square w-full max-w-full place-items-center overflow-hidden rounded-[22px] border shadow-[0_20px_55px_rgba(29,42,32,0.09),inset_0_1px_0_white] transition-colors xl:flex-1 xl:shrink ${mode === "edit" ? "border-[#cbded0] bg-[radial-gradient(ellipse_at_50%_45%,#ffffff_0%,#f9fcf9_52%,#e4eee6_100%)] before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(rgba(26,73,42,.08)_1px,transparent_1px),linear-gradient(90deg,rgba(26,73,42,.08)_1px,transparent_1px)] before:bg-[size:34px_34px] before:opacity-50" : "border-[#244832]/[0.18] bg-[radial-gradient(ellipse_at_50%_48%,#ffffff_0%,#ffffff_58%,#eef2ef_100%)]"}`}
-        style={{ width: "min(100%, calc(100dvh - 190px))" }}
+        className={`relative isolate mx-auto grid min-h-0 w-full max-w-full place-items-center overflow-hidden rounded-[24px] border border-[#d4ded6] bg-[radial-gradient(ellipse_at_50%_38%,#ffffff_0%,#f5f4f0_48%,#e1e8e1_100%)] shadow-[inset_0_1px_0_white,0_14px_40px_rgba(24,55,35,.08)] xl:flex-1`}
+        style={{ minHeight: "min(52vw, 340px)", maxHeight: "calc(100dvh - 205px)" }}
       >
         <canvas
           ref={canvasRef}

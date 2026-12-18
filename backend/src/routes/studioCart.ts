@@ -3,10 +3,11 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
-import { requireStaff } from "../middleware/auth.js";
+import { requireStaff, requirePaidPlan } from "../middleware/auth.js";
 
 export const studioCartRouter = Router();
 studioCartRouter.use(requireStaff);
+studioCartRouter.use(requirePaidPlan);
 
 const CartLine = z.object({
   id: z.string().min(1).max(100),

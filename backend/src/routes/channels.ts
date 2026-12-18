@@ -14,7 +14,7 @@ import { tikTokWebhookHandler } from "../channels/tiktok/webhook.js";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
 import { routeParam } from "../http.js";
-import { requireAuth, requireStaff } from "../middleware/auth.js";
+import { requireAuth, requireStaff, requirePaidPlan } from "../middleware/auth.js";
 import { env } from "../env.js";
 import { decryptCredentials, encryptCredentials } from "../services/credentials.js";
 
@@ -93,7 +93,7 @@ channelsRouter.get("/tiktok/diagnostics", requireStaff, async (req, res) => {
     connectedAt: row?.connected_at ?? null, lastSyncedAt: row?.last_synced_at ?? null });
 });
 
-channelsRouter.post("/:channel/connect", requireAuth, async (req, res) => {
+channelsRouter.post("/:channel/connect", requireAuth, requirePaidPlan, async (req, res) => {
   const channel = ChannelParam.parse(routeParam(req.params.channel));
   const adapter = getChannelAdapter(channel);
   const tenantId = req.auth!.tenantId;
@@ -232,7 +232,7 @@ async function clearTikTokPendingConnection(state: string) {
 }
 
 // Read-only catalog preview for the signed-in tenant's authorized shop.
-channelsRouter.get("/tiktok/products", requireAuth, async (req, res) => {
+channelsRouter.get("/tiktok/products", requireAuth, requirePaidPlan, async (req, res) => {
   const tenantId = req.auth!.tenantId;
   await assertPlanAllowsChannel(tenantId, "tiktok");
   const connection = await pool.query(
@@ -253,7 +253,7 @@ channelsRouter.delete("/:channel", requireAuth, async (req, res) => {
   res.status(204).end();
 });
 
-channelsRouter.post("/:channel/sync", requireAuth, async (req, res) => {
+channelsRouter.post("/:channel/sync", requireAuth, requirePaidPlan, async (req, res) => {
   const channel = ChannelParam.parse(routeParam(req.params.channel));
   const tenantId = req.auth!.tenantId;
   const connected = await pool.query(

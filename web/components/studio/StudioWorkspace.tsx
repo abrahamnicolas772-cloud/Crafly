@@ -200,7 +200,15 @@ export function StudioWorkspace() {
       const studioPresets = OPTION_SETS.filter((set) => ["os-tumbler", "os-flower-pot", "os-cap", "os-bottle", "os-pillow"].includes(set.id));
       const additions = studioPresets.filter((preset) => !sets.some((set) => set.id === preset.id)).map((set) => optionSetSchema.parse(set));
       const products = sets.length ? [...sets, ...additions] : OPTION_SETS.map((set) => optionSetSchema.parse(set));
-      const draft = parseStudioDraft(draftResult.data) ?? (process.env.NODE_ENV !== "production" ? readStudioDraft() : null);
+      let pending: unknown = null;
+      try {
+        const saved = sessionStorage.getItem("customifypro_pending_export");
+        if (saved) {
+          pending = JSON.parse(saved);
+          sessionStorage.removeItem("customifypro_pending_export");
+        }
+      } catch { /* Storage can be unavailable in private browsing. */ }
+      const draft = parseStudioDraft(pending) ?? parseStudioDraft(draftResult.data) ?? (process.env.NODE_ENV !== "production" ? readStudioDraft() : null);
       const next = createStudioConfig(settings, products, setParam ?? draft?.optionSetId);
       setProducts(products);
       setConfig(next);
@@ -378,7 +386,7 @@ export function StudioWorkspace() {
           </div>
           <div className="min-h-0 px-2 pb-2 pt-1.5">{leftTab === "design" ? renderTools() : <LayersPanel state={editor.state} onChange={editor.update} lockAll={config.optionSet.lockLayers} />}</div>
         </div>
-        <div className="min-h-0 min-w-0 space-y-2 rounded-[22px] border border-[#d5e2d8] bg-gradient-to-b from-white to-[#f8fbf8] p-2.5 pb-14 shadow-[0_12px_36px_rgba(24,55,35,.08),inset_0_1px_0_white] sm:p-3 sm:pb-3 xl:flex xl:flex-col xl:overflow-hidden xl:p-3.5">
+        <div className="min-h-0 min-w-0 space-y-2 rounded-[24px] border border-[#d5e2d8] bg-white p-2.5 pb-14 shadow-[0_12px_36px_rgba(24,55,35,.08),inset_0_1px_0_white] sm:p-3 sm:pb-3 xl:flex xl:flex-col xl:gap-3 xl:space-y-0 xl:overflow-hidden xl:p-3.5">
           <input
             ref={replaceRef}
             type="file"
@@ -423,7 +431,7 @@ export function StudioWorkspace() {
             snapshotRef={snapshotRef}
           />
         </div>
-        <div className="studio-scroll studio-scroll-visible hidden min-h-0 flex-col overflow-y-auto rounded-2xl border border-[#e0e5e0] bg-white/90 p-2 xl:flex">
+        <div className="studio-scroll studio-scroll-visible hidden min-h-0 flex-col overflow-y-auto rounded-2xl border border-[#cddfd2] bg-white p-2.5 shadow-[0_8px_24px_rgba(24,55,35,.05)] xl:flex">
           <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1 backdrop-blur">
             {([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => (
               <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>

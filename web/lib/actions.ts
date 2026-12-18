@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { patchOrderStatus } from "./api";
 import { contactSchema } from "./contact-schema";
 import { AUTH_HINT_COOKIE, API_URL, ROLE_COOKIE, TOKEN_COOKIE } from "./constants";
-import { canAccessStudio, encodeSession, getSession, homeForRole, login, SESSION_COOKIE, SESSION_MAX_AGE, type SessionUser } from "./mock-auth";
+import { canAccessStudio, encodeSession, getSession, homeForRole, login, SESSION_COOKIE, SESSION_MAX_AGE } from "./mock-auth";
 import { isStudioPlanId } from "./studio-plans";
 
 export type AuthState = { error: string | null; message?: string | null };
@@ -108,6 +108,8 @@ export async function loginAction(_prev: AuthState, formData: FormData) {
     sameSite: "lax",
   });
   const from = String(formData.get("from") || "");
+  if (from === "/merchant/integrations" && user.role === "merchant") redirect("/merchant/integrations");
+  if (from === "/studio" && user.role !== "client") redirect("/studio");
   if (from.startsWith("/studio") || from.startsWith("/pricing") || from.startsWith("/pay") || from.startsWith("/checkout")) {
     if (canAccessStudio(user)) redirect("/studio");
     if (from.startsWith("/checkout")) redirect(from);
@@ -133,35 +135,15 @@ export async function registerAction(prev: AuthState, formData: FormData) {
       cache: "no-store",
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok || !body.token || !body.user?.tenant_id) {
-      return { error: body?.error?.message || "Impossible de créer le compte." };
+    if (res.ok && body.verificationRequired) {
+      // Redirect after the request handler so Next can process it.
+    } else {
+      return { error: body?.error?.message || "Unable to create your account." };
     }
-    const user: SessionUser = {
-      email: String(body.user.email || email),
-      role: "merchant",
-      name: String(body.tenant?.name || tenantName),
-      tenantId: String(body.user.tenant_id),
-    };
-    cookies().set(TOKEN_COOKIE, String(body.token), {
-      path: "/",
-      maxAge: SESSION_MAX_AGE,
-      sameSite: "lax",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-    });
-    cookies().set(SESSION_COOKIE, encodeSession(user), {
-      path: "/",
-      maxAge: SESSION_MAX_AGE,
-      sameSite: "lax",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-    });
-    cookies().set(ROLE_COOKIE, user.role, { path: "/", maxAge: SESSION_MAX_AGE, sameSite: "lax" });
-    cookies().set(AUTH_HINT_COOKIE, "1", { path: "/", maxAge: SESSION_MAX_AGE, sameSite: "lax" });
   } catch {
-    return { error: "Impossible de joindre le serveur. Vérifiez la configuration de l’API (API_URL)." };
+    return { error: "Cannot reach the account server. Please try again." };
   }
-  redirect("/merchant/integrations");
+  redirect("/verify-email?sent=1");
 }
 
 export async function forgotPasswordAction(_prev: ForgotPasswordState, formData: FormData): Promise<ForgotPasswordState> {

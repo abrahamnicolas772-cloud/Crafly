@@ -2,6 +2,7 @@
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { StripeCheckout } from "@/components/checkout/StripeCheckout";
+import { PayPalCheckout } from "@/components/checkout/PayPalCheckout";
 import { LanguageToggle } from "@/components/landing/LanguageToggle";
 import { useAppCopy, useLandingCopy, useLandingLocale } from "@/components/landing/LandingLocale";
 import { CheckoutLegal } from "@/components/studio/CheckoutLegal";
@@ -71,8 +72,8 @@ function CheckoutInner() {
           <section className="rounded-3xl border border-white/[0.08] bg-white/[0.03] p-7 shadow-[0_40px_120px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
             <>
               <h2 className="text-lg font-semibold">{t.checkout.payment}</h2>
-              <p className="mt-1 text-sm text-white/45">{locale === "fr" ? "Paiement sécurisé sur Stripe." : "Secure checkout on Stripe."}</p>
-              <div className="mt-6"><StripeCheckout plan={plan.id} annual={annual} /><CheckoutLegal /></div>
+              <p className="mt-1 text-sm text-white/45">{locale === "fr" ? "Choisissez Stripe ou PayPal." : "Choose Stripe or PayPal for secure checkout."}</p>
+              <div className="mt-6"><StripeCheckout plan={plan.id} annual={annual} /><PayPalCheckout plan={plan.id} annual={annual} /><CheckoutLegal /></div>
             </>
           </section>
         </div>

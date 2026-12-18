@@ -2,6 +2,19 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { canAccessStudio, homeForRole, SESSION_COOKIE } from "./lib/session-model";
 import { getEdgeSession } from "./lib/session-edge";
+import { API_URL, TOKEN_COOKIE } from "./lib/constants";
+
+async function hasActivePlan(request: NextRequest) {
+  const token = request.cookies.get(TOKEN_COOKIE)?.value;
+  if (!token || !API_URL) return false;
+  try {
+    const response = await fetch(`${API_URL}/v1/billing/access`, {
+      headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    return response.ok && (await response.json()).allowed === true;
+  } catch { return false; }
+}
 
 const AUTH_PREFIXES = ["/login", "/signup", "/forgot", "/reset"];
 
@@ -58,9 +71,6 @@ export async function middleware(request: NextRequest) {
       loginUrl.searchParams.set("from", "/studio");
       return NextResponse.redirect(loginUrl);
     }
-    if (!canAccessStudio(session)) {
-      return NextResponse.redirect(new URL("/pricing", request.url));
-    }
     return NextResponse.next();
   }
 
@@ -83,6 +93,9 @@ export async function middleware(request: NextRequest) {
     }
     if (session.role !== "merchant") {
       return NextResponse.redirect(new URL(homeForRole(session), request.url));
+    }
+    if ((pathname === "/merchant/integrations" || pathname.startsWith("/merchant/integrations/")) && !(await hasActivePlan(request))) {
+      return NextResponse.redirect(new URL("/pricing", request.url));
     }
   }
 

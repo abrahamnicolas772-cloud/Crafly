@@ -4,10 +4,11 @@ import path from "node:path";
 import { access, readFile } from "node:fs/promises";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
-import { requireAuth, requireStaff, requireWidgetOrigin } from "../middleware/auth.js";
+import { requireAuth, requireStaff, requireWidgetOrigin, requirePaidPlan } from "../middleware/auth.js";
 import { storeUpload, verifyLocalUploadSignature } from "../services/storage.js";
 import { env } from "../env.js";
 import { randomUUID } from "node:crypto";
+import { exportSchema, renderExport } from "../services/render-export.js";
 
 export const uploadsRouter = Router();
 const upload = multer({
@@ -18,7 +19,28 @@ const upload = multer({
 const chunkUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 } });
 let chunkTable: Promise<unknown> | undefined;
 
-uploadsRouter.post("/production/chunk", requireStaff, chunkUpload.single("file"), async (req, res) => {
+uploadsRouter.post("/render-export", requireStaff, async (req, res) => {
+  if (!["owner", "admin"].includes(req.auth!.role ?? "")) throw new AppError(403, "Owner required.", "FORBIDDEN");
+  const input = exportSchema.parse(req.body);
+  const tenantId = req.auth!.tenantId;
+  const access = await pool.query(`SELECT 1 FROM tenant_subscriptions WHERE tenant_id=$1 AND status IN ('active','trialing')
+    UNION ALL SELECT 1 FROM paypal_subscriptions WHERE tenant_id=$1 AND status='ACTIVE' LIMIT 1`, [tenantId]);
+  if (!access.rows.length && req.auth!.role !== "admin") {
+    const credit = await pool.query("SELECT 1 FROM export_credits WHERE tenant_id=$1 AND used_at IS NULL LIMIT 1", [tenantId]);
+    if (!credit.rows.length) throw new AppError(402, "Purchase an export first.", "EXPORT_CREDIT_REQUIRED");
+  }
+  const png = await renderExport(input);
+  if (!access.rows.length && req.auth!.role !== "admin") {
+    const credit = await pool.query(`UPDATE export_credits SET used_at=now() WHERE id=(
+      SELECT id FROM export_credits WHERE tenant_id=$1 AND used_at IS NULL ORDER BY created_at
+      FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING id`, [tenantId]);
+    if (!credit.rows.length) throw new AppError(402, "Purchase an export first.", "EXPORT_CREDIT_REQUIRED");
+  }
+  res.setHeader("Cache-Control", "private, no-store");
+  res.type("png").send(png);
+});
+
+uploadsRouter.post("/production/chunk", requireStaff, requirePaidPlan, chunkUpload.single("file"), async (req, res) => {
   const { uploadId, index, total } = req.body as Record<string, string>;
   const part = Number(index), count = Number(total);
   if (!req.file || !req.file.buffer.length || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uploadId ?? "") || !Number.isInteger(part) || !Number.isInteger(count) || count < 1 || count > 25 || part < 0 || part >= count) {
@@ -49,7 +71,7 @@ uploadsRouter.post("/production/chunk", requireStaff, chunkUpload.single("file")
   res.status(201).json({ id: asset.rows[0].id });
 });
 
-uploadsRouter.get("/production/:id", requireStaff, async (req, res) => {
+uploadsRouter.get("/production/:id", requireStaff, requirePaidPlan, async (req, res) => {
   const id = String(req.params.id);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new AppError(404, "Fichier introuvable.", "NOT_FOUND");
   const result = await pool.query(`SELECT storage_driver, storage_key, url FROM assets WHERE id = $1 AND tenant_id = $2 AND kind = 'production'`, [id, req.auth!.tenantId]);
@@ -102,6 +124,7 @@ uploadsRouter.post("/", requireAuth, requireWidgetOrigin, upload.single("file"),
   const stored = await storeUpload(req.file);
   const customizationId = typeof req.body?.customizationId === "string" ? req.body.customizationId : null;
   const kind = req.body?.kind === "preview" || req.body?.kind === "production" ? req.body.kind : "original";
+  if (kind === "production") throw new AppError(403, "Use the protected production export endpoint.", "EXPORT_REQUIRED");
 
   const result = await pool.query(
     `INSERT INTO assets (tenant_id, customization_id, kind, storage_driver, storage_key, url, mime_type, byte_size)

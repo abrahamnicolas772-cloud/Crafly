@@ -55,7 +55,7 @@ export async function requireStaff(req: Request, _res: Response, next: NextFunct
     if (!req.auth || req.auth.via !== "jwt") {
       throw new AppError(401, "Staff session required", "UNAUTHENTICATED");
     }
-    if (!req.originalUrl.startsWith("/v1/billing/")) {
+    if (!req.originalUrl.startsWith("/v1/billing/") && !req.originalUrl.startsWith("/v1/paypal/")) {
       await requireCurrentSubscription(req.auth.tenantId);
     }
     next();
@@ -68,6 +68,23 @@ async function requireCurrentSubscription(tenantId: string) {
   const subscription = await pool.query(`SELECT status FROM tenant_subscriptions WHERE tenant_id=$1`, [tenantId]);
   if (subscription.rows[0] && !["active", "trialing"].includes(subscription.rows[0].status))
     throw new AppError(402, "Your subscription requires attention. Open billing settings.", "SUBSCRIPTION_INACTIVE");
+  const paypal = await pool.query("SELECT status FROM paypal_subscriptions WHERE tenant_id=$1", [tenantId]);
+  if (paypal.rows[0] && !["ACTIVE", "APPROVAL_PENDING", "CANCELLED", "EXPIRED"].includes(paypal.rows[0].status))
+    throw new AppError(402, "Your PayPal subscription requires attention.", "SUBSCRIPTION_INACTIVE");
+}
+
+export async function requirePaidPlan(req: Request, _res: Response, next: NextFunction) {
+  try {
+    if (!req.auth) throw new AppError(401, "Sign in required.", "UNAUTHENTICATED");
+    if (req.auth.role === "admin" && req.auth.via === "jwt") { next(); return; }
+    const result = await pool.query(
+      `SELECT 1 FROM tenant_subscriptions WHERE tenant_id=$1 AND status IN ('active','trialing')
+       UNION ALL SELECT 1 FROM paypal_subscriptions WHERE tenant_id=$1 AND status='ACTIVE' LIMIT 1`,
+      [req.auth.tenantId],
+    );
+    if (!result.rows.length) throw new AppError(402, "An active subscription is required.", "PLAN_REQUIRED");
+    next();
+  } catch (error) { next(error); }
 }
 
 export async function requireAdmin(req: Request, _res: Response, next: NextFunction) {

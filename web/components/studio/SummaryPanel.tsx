@@ -2,13 +2,17 @@
 
 import { containsForbidden, fieldOf, productionFileName, studioTotalFor, type StudioConfig } from "@/components/studio/studio-config";
 import { serializeStudioDraft, writeStudioDraft } from "@/components/studio/studio-draft";
-import { prepareProductionFiles, productionWarnings, renderProductionPng } from "@/components/studio/production-export";
+import { productionWarnings, uploadProductionPng, type ProductionFile } from "@/components/studio/production-export";
 import { STUDIO_FONTS, STUDIO_FONT_WEIGHTS, STUDIO_OPTIONS, type StudioState } from "@/components/studio/types";
 import { addCartLine } from "@/lib/studio-cart";
 import { saveStudioDraftAction } from "@/lib/studio-draft-actions";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { Check, Loader2 } from "lucide-react";
 import { useState } from "react";
+import Link from "next/link";
+import { useEffect } from "react";
+import { getStudioAccess, getPreviewAccess, exportPayment, paypalExport } from "@/lib/studio-access";
+import { serverExport } from "./server-export";
 
 type CartState = "idle" | "loading" | "success";
 
@@ -19,6 +23,51 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   const [savingDraft, setSavingDraft] = useState(false);
   const [draftError, setDraftError] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [canExport, setCanExport] = useState(false);
+  const [canPreviewExport, setCanPreviewExport] = useState(false);
+  const [paymentBusy, setPaymentBusy] = useState(false);
+  async function buyExport() {
+    try { sessionStorage.setItem("customifypro_pending_export", JSON.stringify(serializeStudioDraft(state, config.optionSet.id))); }
+    catch { setDraft("Unable to preserve this design. Save your draft before paying."); setPaymentBusy(false); return; }
+    setPaymentBusy(true);
+    const result = await exportPayment("checkout");
+    if (result.url?.startsWith("https://checkout.stripe.com/")) { window.location.assign(result.url); return; }
+    setDraft(result.error ?? "Payment unavailable."); setPaymentBusy(false);
+  }
+  async function buyPaypal() {
+    try { sessionStorage.setItem("customifypro_pending_export", JSON.stringify(serializeStudioDraft(state, config.optionSet.id))); }
+    catch { setDraft("Unable to preserve this design. Save your draft before paying."); setPaymentBusy(false); return; }
+    setPaymentBusy(true);
+    const result = await paypalExport("checkout");
+    if (result.url && /^https:\/\/www\.(sandbox\.)?paypal\.com\//.test(result.url)) {
+      window.location.assign(result.url); return;
+    }
+    setDraft(result.error ?? "PayPal unavailable."); setPaymentBusy(false);
+  }
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("paypal_export")) {
+      const orderId = url.searchParams.get("token");
+      if (orderId) void paypalExport("capture", orderId).then(result => {
+        setDraft(result.ok ? "Payment confirmed. Your export is ready." : result.error ?? "Payment not confirmed.");
+        if (result.ok) setCanPreviewExport(true);
+        url.searchParams.delete("paypal_export"); url.searchParams.delete("token"); url.searchParams.delete("PayerID");
+        window.history.replaceState({}, "", url);
+      });
+      return;
+    }
+    const id = url.searchParams.get("export_session");
+    if (!id) return;
+    void exportPayment("redeem", id).then(result => {
+      setDraft(result.ok ? "Payment confirmed. Your export is ready." : result.error ?? "Payment not confirmed.");
+      if (result.ok) setCanPreviewExport(true);
+      url.searchParams.delete("export_session"); window.history.replaceState({}, "", url);
+    });
+  }, []);
+  useEffect(() => {
+    void getStudioAccess().then(setCanExport);
+    void getPreviewAccess().then(setCanPreviewExport);
+  }, []);
   const total = studioTotalFor(state, config);
   const option = STUDIO_OPTIONS.find((item) => item.id === state.optionId);
   const font = STUDIO_FONTS.find((item) => item.id === state.fontId);
@@ -34,16 +83,17 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     setExporting(true);
     setDraftError(false);
     try {
-      const { blob } = await renderProductionPng(state, config, side);
+      const blob = await serverExport(state, config, side);
+      if (!canExport) setCanPreviewExport(false);
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
       link.download = `${config.optionSet.sku || config.optionSet.id}-${side}.png`.replace(/[^a-zA-Z0-9_.-]/g, "-");
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 30000);
-    } catch {
+    } catch (error) {
       setDraftError(true);
-      setDraft(t.studio.cartError);
+      setDraft(error instanceof Error ? error.message : t.studio.cartError);
     } finally {
       setExporting(false);
     }
@@ -51,6 +101,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
 
   async function addToCart() {
     if (cart !== "idle") return;
+    if (!(await getStudioAccess())) { setDraft("A subscription is required to add production files to the cart."); return; }
     if (fieldOf(config, "image")?.required && !state.layers.some((layer) => layer.kind === "image" && layer.visible && (layer.src || layer.originalSrc))) {
       setDraft(t.studio.needImage);
       window.setTimeout(() => setDraft(null), 2200);
@@ -73,7 +124,15 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         setCart("idle");
         return;
       }
-      const productionFiles = await prepareProductionFiles(state, config);
+      const productionFiles: ProductionFile[] = [];
+      for (const side of exportSides) {
+        const blob = await serverExport(state, config, side);
+        const id = await uploadProductionPng(blob, side);
+        productionFiles.push({ id, side, name: `${config.optionSet.sku || config.optionSet.id}-${side}.png`,
+          width: Math.round(config.settings.printWidth / 2.54 * config.settings.dpi),
+          height: Math.round(config.settings.printHeight / 2.54 * config.settings.dpi), dpi: config.settings.dpi,
+          warnings: productionWarnings(state, config, side) });
+      }
       const sides = new Set(state.layers.filter((layer) => layer.visible).map((layer) => layer.side));
       const side = ([['front', t.studio.front], ['back', t.studio.back], ['sleeve', t.studio.sleeve]] as const)
         .filter(([id]) => sides.has(id)).map(([, label]) => label).join(" / ") || t.studio.front;
@@ -201,6 +260,15 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         <ul className="mt-1 space-y-1">{qualityWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
       </div> : null}
 
+      {!canPreviewExport && <div className="grid gap-2">
+        <button type="button" disabled={paymentBusy} onClick={() => void buyExport()} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white">
+          Pay $2.99 with Stripe
+        </button>
+        <button type="button" disabled={paymentBusy} onClick={() => void buyPaypal()} className="rounded-xl border border-emerald-700 px-4 py-3 text-sm font-semibold text-emerald-800">
+          Pay $2.99 with PayPal
+        </button>
+        <Link href="/pricing" className="text-center text-xs text-emerald-800 underline">View subscription plans</Link>
+      </div>}
       {exportSides.length > 0 ? (
         <div className="space-y-2">
           {exportSides.map((side) => (
@@ -222,7 +290,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
       <button
         type="button"
         onClick={() => void addToCart()}
-        disabled={cart !== "idle"}
+        disabled={cart !== "idle" || !canExport}
         className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#6af5a3] to-[#31d978] text-sm font-semibold text-[#06120a] shadow-[0_8px_28px_rgba(34,197,94,.22)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_36px_rgba(34,197,94,.3)] disabled:opacity-70"
       >
         {cart === "loading" ? (

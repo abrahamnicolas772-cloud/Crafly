@@ -19,6 +19,7 @@ import { studioDraftsRouter } from "./routes/studioDrafts.js";
 import { studioCartRouter } from "./routes/studioCart.js";
 import { getTenantAllowedOrigins } from "./services/allowed-origins.js";
 import { billingRouter, stripeWebhook } from "./routes/billing.js";
+import { paypalRouter, paypalWebhook } from "./routes/paypal.js";
 import { contactRouter } from "./routes/contact.js";
 
 export function createApp() {
@@ -57,12 +58,15 @@ export function createApp() {
     void walmartWebhookHandler(req, res).catch(next);
   });
   app.post("/v1/webhooks/stripe", ...stripeWebhook);
+  app.use("/v1/uploads/render-export", express.json({ limit: "26mb" }));
   app.use(express.json({ limit: "8mb" }));
+  app.post("/v1/webhooks/paypal", paypalWebhook);
 
   app.use(healthRouter);
   app.use("/v1/auth", authRouter);
   app.use("/v1/contact", contactRouter);
   app.use("/v1/billing", billingRouter);
+  app.use("/v1/paypal", paypalRouter);
   app.use("/v1/admin", adminRouter);
   app.use("/v1/platform", platformSettingsRouter);
   app.use("/v1/studio/drafts", studioDraftsRouter);

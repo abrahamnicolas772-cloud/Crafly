@@ -18,6 +18,20 @@ export async function createBillingCheckout(plan: StudioPlanId, annual: boolean)
   return billingRequest("checkout", { plan, interval: annual ? "annual" : "monthly" });
 }
 export async function createBillingPortal() { return billingRequest("portal", {}); }
+export async function paypalAction(plan: StudioPlanId, annual: boolean, action: "checkout" | "status" | "cancel") {
+  const token = cookies().get(TOKEN_COOKIE)?.value;
+  if (!token) return { configured: false, error: "Sign in with your merchant account." };
+  try {
+    const response = await fetch(`${API_URL}/v1/paypal/${action}`, {
+      method: action === "status" ? "GET" : "POST", cache: "no-store",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      ...(action === "status" ? {} : { body: JSON.stringify({ plan, interval: annual ? "annual" : "monthly" }) }),
+    });
+    const body = await response.json();
+    return { configured: Boolean(body.configured), url: response.ok ? body.url as string | undefined : undefined,
+      error: response.ok ? undefined : body.error?.message as string | undefined };
+  } catch { return { configured: false, error: "PayPal is unavailable." }; }
+}
 export async function getBillingStatus() {
   const token = cookies().get(TOKEN_COOKIE)?.value;
   if (!token) return { configured: false, subscription: null };
