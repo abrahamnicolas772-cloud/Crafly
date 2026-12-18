@@ -27,7 +27,6 @@ export function FAQ() {
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_5%_55%,rgba(34,197,94,0.08),transparent_40%)]" />
       <div className="relative mx-auto grid max-w-[1200px] gap-8 px-5 sm:px-8 lg:grid-cols-[0.88fr_1.12fr] lg:gap-14">
         <FadeIn className="flex flex-col justify-center">
-          <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4ade80]">FAQ</p>
           <h2 className="max-w-[460px] font-poppins text-[2.25rem] font-semibold leading-[1.06] tracking-[-0.045em] text-white sm:text-[2.8rem]">{t.faq.title}</h2>
           <p className="mt-4 max-w-[440px] text-[13px] leading-relaxed text-white/50 sm:text-[14px]">{t.faq.subtitle}</p>
 

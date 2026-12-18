@@ -27,7 +27,6 @@ export function Pricing({ checkout = false }: { checkout?: boolean }) {
       <PricingGlow />
       <div className="relative mx-auto max-w-[1100px] px-5 sm:px-8">
         <FadeIn className="mx-auto mb-9 max-w-xl text-center sm:mb-10">
-          <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4ade80]">{t.pricing.kicker}</p>
           <h2 className="font-poppins text-[2rem] font-semibold leading-tight tracking-[-0.04em] text-white sm:text-[2.65rem]">{t.pricing.title}</h2>
         </FadeIn>
 

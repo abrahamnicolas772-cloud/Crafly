@@ -17,7 +17,6 @@ export function Testimonials() {
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(34,197,94,0.09),transparent_62%)]" />
       <div className="relative mx-auto max-w-[1120px] px-5 sm:px-8">
         <FadeIn className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
-          <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4ade80]">{t.testimonials.kicker}</p>
           <h2 className="font-poppins text-[2rem] font-semibold leading-tight tracking-[-0.04em] text-white sm:text-[2.65rem]">{t.testimonials.title}</h2>
           <p className="mx-auto mt-3 max-w-xl text-[12px] leading-relaxed text-white/45 sm:text-[13px]">{t.testimonials.sub}</p>
         </FadeIn>
