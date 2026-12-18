@@ -115,69 +115,6 @@ function applySurfaceTexture(art: HTMLCanvasElement, image: HTMLImageElement, zo
   }
 }
 
-function drawMockupLighting(
-  ctx: CanvasRenderingContext2D,
-  zone: Rect,
-  surface: ReturnType<typeof productSurface>,
-  productImg: HTMLImageElement | null,
-  product: Rect | null,
-  reverse: boolean,
-) {
-  ctx.save();
-  clipPrintSurface(ctx, zone, surface);
-
-  // Subtle surface lighting keeps artwork integrated with the product photo,
-  // while preserving its original colors and leaving the production export flat.
-  if (surface === "cylinder" || surface === "tapered") {
-    const shade = ctx.createLinearGradient(zone.x, 0, zone.x + zone.w, 0);
-    shade.addColorStop(0, "rgba(16, 24, 32, 0.22)");
-    shade.addColorStop(0.12, "rgba(16, 24, 32, 0.06)");
-    shade.addColorStop(0.34, "rgba(255, 255, 255, 0)");
-    shade.addColorStop(0.5, "rgba(255, 255, 255, 0.04)");
-    shade.addColorStop(0.68, "rgba(255, 255, 255, 0)");
-    shade.addColorStop(0.88, "rgba(16, 24, 32, 0.06)");
-    shade.addColorStop(1, "rgba(16, 24, 32, 0.2)");
-    ctx.globalCompositeOperation = "multiply";
-    ctx.fillStyle = shade;
-    ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
-
-    const highlight = ctx.createLinearGradient(zone.x + zone.w * 0.28, 0, zone.x + zone.w * 0.52, 0);
-    highlight.addColorStop(0, "rgba(255, 255, 255, 0)");
-    highlight.addColorStop(0.52, "rgba(255, 255, 255, 0.22)");
-    highlight.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.globalCompositeOperation = "screen";
-    ctx.fillStyle = highlight;
-    ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
-  } else {
-    const fabricLight = ctx.createLinearGradient(zone.x, zone.y, zone.x + zone.w, zone.y + zone.h);
-    fabricLight.addColorStop(0, "rgba(255, 255, 255, 0.10)");
-    fabricLight.addColorStop(0.42, "rgba(255, 255, 255, 0)");
-    fabricLight.addColorStop(1, "rgba(16, 24, 32, 0.07)");
-    ctx.globalCompositeOperation = "soft-light";
-    ctx.fillStyle = fabricLight;
-    ctx.fillRect(zone.x, zone.y, zone.w, zone.h);
-  }
-
-  // Reuse the real product photo's folds, seams, and highlights as a subtle
-  // texture layer so customer artwork follows the lighting of the mockup.
-  if (productImg?.complete && product && productImg.naturalWidth) {
-    ctx.save();
-    if (reverse) {
-      ctx.translate(product.x + product.w / 2, product.y + product.h / 2);
-      ctx.scale(-1, 1);
-      ctx.translate(-(product.x + product.w / 2), -(product.y + product.h / 2));
-    }
-    ctx.globalAlpha = surface === "flat" ? 0.2 : 0.28;
-    ctx.globalCompositeOperation = "multiply";
-    ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
-    ctx.globalAlpha = surface === "flat" ? 0.07 : 0.1;
-    ctx.globalCompositeOperation = "screen";
-    ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
 // Project the flat artwork around the visible cylindrical surface for the
 // customer preview. The editing canvas remains in flat print coordinates.
 function projectSurface(ctx: CanvasRenderingContext2D, artwork: HTMLCanvasElement, zone: Rect, surface: ReturnType<typeof productSurface>) {
@@ -198,6 +135,22 @@ function projectSurface(ctx: CanvasRenderingContext2D, artwork: HTMLCanvasElemen
     ctx.drawImage(artwork, a * artwork.width, band * artwork.height / bands, artwork.width / slices, artwork.height / bands,
       left, zone.y + band * zone.h / bands + bow, right - left + 0.6, zone.h / bands + 0.6);
   }
+}
+
+// The mug's handle and rim are outside the printable ceramic body. Coordinates
+// refer to the catalog photograph, including its transparent padding.
+function clipCatalogBody(ctx: CanvasRenderingContext2D, src: string, product: Rect) {
+  if (!/\/mug-photo\.png(?:\?.*)?$/i.test(src)) return;
+  const x = (n: number) => product.x + n * product.w;
+  const y = (n: number) => product.y + n * product.h;
+  ctx.beginPath();
+  ctx.moveTo(x(.145), y(.166));
+  ctx.bezierCurveTo(x(.27), y(.197), x(.56), y(.197), x(.696), y(.166));
+  ctx.lineTo(x(.687), y(.792));
+  ctx.bezierCurveTo(x(.68), y(.855), x(.59), y(.864), x(.42), y(.867));
+  ctx.bezierCurveTo(x(.25), y(.864), x(.15), y(.854), x(.145), y(.792));
+  ctx.closePath();
+  ctx.clip();
 }
 
 const photoBounds = new WeakMap<HTMLImageElement, Rect>();
@@ -436,15 +389,18 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         ctx = destination;
         if (productImg && product) applySurfaceTexture(artwork, productImg, zone, product);
         ctx.save();
-        clipPrintSurface(ctx, zone, surface);
+        if (product && /\/mug-photo\.png(?:\?.*)?$/i.test(cfg.optionSet.mockupSrc)) {
+          clipCatalogBody(ctx, cfg.optionSet.mockupSrc, product);
+        } else {
+          clipPrintSurface(ctx, zone, surface);
+        }
         if (["cylinder", "tapered", "cap"].includes(surface)) projectSurface(ctx, artwork, zone, surface);
         else ctx.drawImage(artwork, zone.x, zone.y, zone.w, zone.h);
         ctx.restore();
       }
 
-      if (!exportModeRef.current) {
-        drawMockupLighting(ctx, zone, surface, productImg, product, false);
-      }
+      // Lighting is already transferred to artwork before compositing. Avoid
+      // painting a rectangular lighting layer over the photograph.
 
       // Draw selection controls after the lighting pass so handles stay crisp.
       if (!exportModeRef.current && mode === "edit") {
