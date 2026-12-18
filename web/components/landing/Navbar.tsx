@@ -7,7 +7,7 @@ import { useSignedIn } from "@/components/landing/auth-hint";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { NavbarProfileMenu } from "@/components/profile/NavbarProfileMenu";
 import type { SessionUser } from "@/lib/mock-auth";
-import { ArrowUpRight, Menu, Search, X } from "lucide-react";
+import { ArrowUpRight, Bell, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -19,6 +19,7 @@ export function Navbar({
   user?: SessionUser | null;
 }) {
   const [open, setOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const signedIn = useSignedIn();
@@ -117,6 +118,12 @@ export function Navbar({
         </div>
 
         <div className="flex items-center justify-self-end gap-1.5 sm:gap-3">
+          <div className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setNotificationsOpen(false); }}>
+            <button type="button" aria-label={locale === "fr" ? "Notifications" : "Notifications"} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(!notificationsOpen)} onKeyDown={(event) => { if (event.key === "Escape") setNotificationsOpen(false); }} className="grid h-9 w-9 place-items-center text-[#a4dcb6] transition hover:text-[#83f8b2]">
+              <Bell size={18} strokeWidth={1.7} />
+            </button>
+            {notificationsOpen && <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-white/10 bg-[#0b2418] p-4 text-sm text-white/80 shadow-xl">{locale === "fr" ? "Aucune notification." : "No notifications yet."}</div>}
+          </div>
           <span className="hidden items-center px-1 sm:inline-flex"><LanguageToggle /></span>
           <button
             type="button"
@@ -131,7 +138,7 @@ export function Navbar({
           {user ? <>
             <NavbarProfileMenu user={user} homeHref={homeHref} spaceLabel={spaceLabel} />
             <HardLink href={homeHref} className="landing-cta hidden h-9 items-center gap-1.5 rounded-lg px-3.5 text-[11px] font-semibold sm:inline-flex">{spaceLabel}<ArrowUpRight size={13} /></HardLink>
-          </> : <div className="hidden items-center gap-4 sm:flex">
+          </> : <div className="flex items-center gap-2 sm:gap-4">
             {signedIn ? (
               <HardLink href={homeHref} className="landing-cta inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[11px] font-semibold">
                 <span>{spaceLabel}</span><ArrowUpRight size={13} />
