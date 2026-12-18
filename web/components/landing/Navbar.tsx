@@ -84,7 +84,7 @@ export function Navbar({
                 placeholder={t.nav.search}
                 aria-label={t.nav.search}
                 aria-controls="navbar-search-results"
-                className="h-full min-w-0 flex-1 bg-transparent text-[10px] text-white outline-none placeholder:text-white/35"
+                className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-white outline-none placeholder:text-white/35"
               />
               <button type="button" onClick={() => { if (searchQuery.trim() && searchResults[0]) window.location.assign(searchResults[0].href); else setSearchOpen(true); }} className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#0b3926] text-[#72e69b] transition hover:bg-[#145438] hover:text-[#83f8b2] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#51e58e]" aria-label={t.nav.search}>
                 <Search size={13} strokeWidth={1.6} />
@@ -94,10 +94,10 @@ export function Navbar({
               <div id="navbar-search-results" className="absolute left-0 top-[calc(100%+10px)] z-50 w-[min(310px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-white/[0.1] bg-[#0c100e]/[0.98] p-1.5 shadow-[0_22px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
                 <p className="px-2.5 pb-1 pt-1.5 text-[9px] font-semibold uppercase tracking-[0.15em] text-white/35">{t.nav.pages}</p>
                 {searchResults.length ? searchResults.map((link) => (
-                  <HardLink key={link.href} href={link.href} onClick={() => setSearchOpen(false)} className="block rounded-lg px-2.5 py-2 text-[11px] text-white/65 transition hover:bg-white/[0.06] hover:text-white">
+                  <HardLink key={link.href} href={link.href} onClick={() => setSearchOpen(false)} className="block rounded-lg px-2.5 py-2 text-[15px] text-white/65 transition hover:bg-white/[0.06] hover:text-white">
                     {link.label}
                   </HardLink>
-                )) : <p className="px-2.5 py-2 text-[11px] text-white/40">{t.nav.search}: “{searchQuery}”</p>}
+                )) : <p className="px-2.5 py-2 text-[15px] text-white/40">{t.nav.search}: “{searchQuery}”</p>}
               </div>
             ) : null}
           </div>
@@ -137,16 +137,16 @@ export function Navbar({
           </button>
           {user ? <>
             <NavbarProfileMenu user={user} homeHref={homeHref} spaceLabel={spaceLabel} />
-            <HardLink href={homeHref} className="landing-cta hidden h-9 items-center gap-1.5 rounded-lg px-3.5 text-[11px] font-semibold sm:inline-flex">{spaceLabel}<ArrowUpRight size={13} /></HardLink>
+            <HardLink href={homeHref} className="landing-cta hidden h-9 items-center gap-1.5 rounded-lg px-3.5 text-[15px] font-semibold sm:inline-flex">{spaceLabel}<ArrowUpRight size={13} /></HardLink>
           </> : <div className="flex items-center gap-2 sm:gap-4">
             {signedIn ? (
-              <HardLink href={homeHref} className="landing-cta inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[11px] font-semibold">
+              <HardLink href={homeHref} className="landing-cta inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[15px] font-semibold">
                 <span>{spaceLabel}</span><ArrowUpRight size={13} />
               </HardLink>
             ) : (
               <>
-                <HardLink href="/login" className="text-[11px] font-medium text-white/55 transition hover:text-white">{t.nav.login}</HardLink>
-                <HardLink href="/signup" className="landing-cta inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-[11px] font-semibold">
+                <HardLink href="/login" className="text-[15px] font-medium text-white/55 transition hover:text-white">{t.nav.login}</HardLink>
+                <HardLink href="/signup" className="landing-cta inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-[15px] font-semibold">
                   <span>{t.nav.signup}</span><ArrowUpRight size={13} />
                 </HardLink>
               </>
@@ -195,7 +195,7 @@ export function Navbar({
         <div id="mobile-navigation" className="border-t border-white/[0.07] bg-[#080a09]/95 px-4 pb-6 pt-4 shadow-[0_20px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl lg:hidden">
           <div className="mx-auto max-w-[680px]">
             <div className="mb-3 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2">
-              <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-white/40">{locale === "fr" ? "Langue" : "Language"}</span>
+              <span className="text-[15px] font-medium uppercase tracking-[0.12em] text-white/40">{locale === "fr" ? "Langue" : "Language"}</span>
               <LanguageToggle />
             </div>
             <div className="grid gap-1">
@@ -206,7 +206,7 @@ export function Navbar({
                   onClick={closeMenu}
                   className="flex items-center justify-between border-b border-white/[0.05] px-2 py-3 text-[13px] font-medium text-white/65 transition hover:text-white"
                 >
-                  <span>{link.label}</span><span className="text-[10px] text-white/25">0{index + 1}</span>
+                  <span>{link.label}</span><span className="text-[15px] text-white/25">0{index + 1}</span>
                 </HardLink>
               ))}
             </div>
