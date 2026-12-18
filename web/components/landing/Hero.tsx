@@ -8,12 +8,12 @@ import { ArrowDown, ArrowUpRight, Image as ImageIcon, LayoutDashboard, PackageCh
 function ConsolePreview() {
   const navIcons = [LayoutDashboard, PackageCheck, ImageIcon, Type];
   return (
-    <div role="img" aria-label="Aperçu minimaliste de la console CustomifyPro" className="relative mx-auto w-full max-w-[1030px] overflow-hidden rounded-t-[18px] border border-white/[0.1] bg-[#101113] text-left shadow-[0_40px_120px_rgba(0,0,0,0.55),0_0_90px_rgba(34,197,94,0.08)] sm:rounded-t-[22px]">
+    <div role="img" aria-label="Aperçu minimaliste de la console CustomifyPro" className="relative mx-auto w-full max-w-[1030px] overflow-hidden rounded-t-[18px] border border-[#b87333]/35 bg-[#101113] text-left shadow-[0_40px_120px_rgba(0,0,0,0.55),0_0_70px_rgba(184,115,51,0.09)] sm:rounded-t-[22px]">
       <div className="grid h-11 grid-cols-[56px_1fr] border-b border-white/[0.06] bg-[#111214] sm:h-[54px] sm:grid-cols-[120px_1fr]">
         <div className="flex items-center justify-center border-r border-white/[0.06] sm:justify-start sm:px-4"><BrandLogo heightClass="h-3.5 sm:h-5" /></div>
         <div className="flex items-center gap-3 px-3 sm:px-5">
           <div className="flex h-6 min-w-0 flex-1 items-center gap-2 rounded-full bg-[#202123] px-3 sm:h-7 sm:max-w-[360px]"><Search size={11} className="shrink-0 text-white/25" /><span className="h-1.5 w-24 rounded-full bg-white/[0.08] sm:w-40" /></div>
-          <div className="ml-auto flex items-center gap-2"><span className="h-4 w-4 rounded-full bg-white/[0.07] sm:h-[18px] sm:w-[18px]" /><span className="h-4 w-4 rounded-full bg-white/[0.07] sm:h-[18px] sm:w-[18px]" /><span className="h-5 w-10 rounded-full bg-[#202123] sm:h-6 sm:w-[58px]" /></div>
+          <div className="ml-auto flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-[#b87333] shadow-[0_0_9px_rgba(184,115,51,.65)]" /><span className="h-4 w-4 rounded-full bg-white/[0.07] sm:h-[18px] sm:w-[18px]" /><span className="h-5 w-10 rounded-full bg-[#202123] sm:h-6 sm:w-[58px]" /></div>
         </div>
       </div>
       <div className="grid min-h-[210px] grid-cols-[56px_1fr] sm:min-h-[270px] sm:grid-cols-[120px_1fr]">
@@ -37,6 +37,7 @@ export function Hero() {
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 opacity-35" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px)", backgroundSize: "72px 72px", maskImage: "linear-gradient(to bottom, black, transparent 95%)" }} />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[72%] opacity-65" style={{ backgroundImage: "linear-gradient(rgba(74,222,128,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(74,222,128,.1) 1px, transparent 1px)", backgroundSize: "42px 42px", maskImage: "radial-gradient(ellipse 70% 72% at 50% 55%, black 12%, transparent 100%)" }} />
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-[290px] -z-10 h-[480px] w-[min(1000px,95vw)] -translate-x-1/2 rounded-full bg-[#16a34a]/20 blur-[155px]" />
+      <div aria-hidden className="pointer-events-none absolute left-[59%] top-[330px] -z-10 h-48 w-[min(470px,60vw)] -translate-x-1/2 rounded-full bg-[#b87333]/15 blur-[95px]" />
       <div className="mx-auto max-w-[1000px] text-center">
         <p className="mx-auto mb-4 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.035] px-3 py-1.5 text-[10px] font-medium text-white/65 shadow-[0_6px_24px_rgba(0,0,0,0.18)] sm:text-[11px]">
           {t.hero.announcement}

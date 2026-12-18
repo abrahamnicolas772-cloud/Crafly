@@ -36,15 +36,24 @@ export function AdminDashboardView() {
         setMerchants(merchantsResult.data ?? []);
       }
       setLoading(false);
+    }).catch(() => {
+      if (active) {
+        setError("Unable to load dashboard data. Please refresh and try again.");
+        setLoading(false);
+      }
     });
     return () => { active = false; };
   }, []);
 
   const planData = useMemo(() => (overview?.plans ?? []).map((row) => ({ name: row.plan, value: row.count })), [overview]);
-  const monthlyOrders = useMemo(() => (overview?.monthlyOrders ?? []).map((row) => ({
-    month: new Intl.DateTimeFormat(undefined, { month: "short" }).format(new Date(`${row.month}T12:00:00`)),
-    orders: row.orders,
-  })), [overview]);
+  const monthlyOrders = useMemo(() => (overview?.monthlyOrders ?? []).map((row) => {
+    const raw = String(row.month ?? "");
+    const date = new Date(raw.length === 7 ? `${raw}-01T12:00:00` : raw);
+    return {
+      month: Number.isNaN(date.getTime()) ? raw || "—" : new Intl.DateTimeFormat(undefined, { month: "short" }).format(date),
+      orders: Number(row.orders) || 0,
+    };
+  }), [overview]);
 
   return (
     <div>
