@@ -1,6 +1,7 @@
 "use client";
 
 import { HardLink } from "@/components/landing/HardLink";
+import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useLandingCopy } from "@/components/landing/LandingLocale";
 import { ArrowDown, ArrowUpRight, Image as ImageIcon, LayoutDashboard, PackageCheck, Search, Type } from "lucide-react";
@@ -33,10 +34,7 @@ export function Hero() {
   const t = useLandingCopy();
   return (
     <section className="hero-emerald relative isolate overflow-hidden px-5 pt-3 sm:pt-4">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{
-        backgroundImage: "linear-gradient(rgba(203,255,218,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(203,255,218,.13) 1px, transparent 1px), radial-gradient(ellipse at 8% 75%, #9acb9f 0%, transparent 43%), radial-gradient(ellipse at 78% 28%, #419872 0%, transparent 52%), linear-gradient(100deg,#52976e,#24674e 47%,#55a078)",
-        backgroundSize: "64px 64px, 64px 64px, auto, auto, auto"
-      }} />
+      <HeroBackdrop />
       <div className="mx-auto max-w-[1000px] text-center">
         <h1 className="mx-auto max-w-[1150px] text-[3rem] font-semibold leading-[1.02] tracking-[-0.055em] text-[#06291d] sm:text-[4.5rem] lg:text-[5.5rem]">
           <span className="block [text-shadow:0_1px_4px_rgba(255,255,255,0.18)]">{t.hero.line1}</span>

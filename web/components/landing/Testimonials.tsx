@@ -1,6 +1,7 @@
 "use client";
 
 import { FadeIn } from "@/components/landing/motion";
+import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 import { useLandingCopy } from "@/components/landing/LandingLocale";
 
 const FACES = [
@@ -13,7 +14,8 @@ export function Testimonials() {
   const t = useLandingCopy();
 
   return (
-    <section id="temoignages" className="relative scroll-mt-20 overflow-hidden border-y border-white/[0.06] bg-[#031b12] py-20 sm:py-24 lg:py-28">
+    <section id="temoignages" className="relative isolate scroll-mt-20 overflow-hidden border-y border-white/[0.06] bg-[#031b12] py-20 sm:py-24 lg:py-28">
+      <HeroBackdrop dim />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(34,197,94,0.09),transparent_62%)]" />
       <div className="relative mx-auto max-w-[1120px] px-5 sm:px-8">
         <FadeIn className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
