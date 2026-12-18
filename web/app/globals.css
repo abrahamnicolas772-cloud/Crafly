@@ -10,6 +10,10 @@
 .hero-future-title {
   text-shadow: 0 2px 5px rgba(3,35,22,.45), 0 8px 24px rgba(3,35,22,.32);
 }
+.hero-white-shadow {
+  color: #fff;
+  text-shadow: 0 2px 5px rgba(0, 38, 22, .55), 0 5px 18px rgba(0, 38, 22, .28);
+}
 .hero-future-accent {
   color: #0c3829;
   background: linear-gradient(105deg, #073523 12%, #14583b 45%, #1c6746 52%, #093b29 82%);
