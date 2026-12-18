@@ -145,6 +145,31 @@ function featherPreviewEdges(art: HTMLCanvasElement, surface: ReturnType<typeof 
   ctx.restore();
 }
 
+// Composite in a local buffer so the product's alpha silhouette also masks
+// curved projections. This keeps ink off transparent handles and cutouts.
+function compositeProductArtwork(
+  ctx: CanvasRenderingContext2D, art: HTMLCanvasElement, image: HTMLImageElement,
+  zone: Rect, product: Rect, surface: ReturnType<typeof productSurface>,
+) {
+  const buffer = document.createElement("canvas");
+  const scale = Math.min(2, 1600 / Math.max(zone.w, zone.h));
+  buffer.width = Math.max(1, Math.ceil(zone.w * scale));
+  buffer.height = Math.max(1, Math.ceil(zone.h * scale));
+  const local = buffer.getContext("2d");
+  if (!local) return;
+  local.setTransform(buffer.width / zone.w, 0, 0, buffer.height / zone.h,
+    -zone.x * buffer.width / zone.w, -zone.y * buffer.height / zone.h);
+  local.save();
+  if (/\/mug-photo\.png(?:\?.*)?$/i.test(image.src)) clipCatalogBody(local, image.src, product);
+  else clipPrintSurface(local, zone, surface);
+  if (["cylinder", "tapered", "cap"].includes(surface)) projectSurface(local, art, zone, surface);
+  else local.drawImage(art, zone.x, zone.y, zone.w, zone.h);
+  local.restore();
+  local.globalCompositeOperation = "destination-in";
+  local.drawImage(image, product.x, product.y, product.w, product.h);
+  ctx.drawImage(buffer, zone.x, zone.y, zone.w, zone.h);
+}
+
 // Project the flat artwork around the visible cylindrical surface for the
 // customer preview. The editing canvas remains in flat print coordinates.
 function projectSurface(ctx: CanvasRenderingContext2D, artwork: HTMLCanvasElement, zone: Rect, surface: ReturnType<typeof productSurface>) {
@@ -419,15 +444,14 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         ctx = destination;
         if (productImg && product) applySurfaceTexture(artwork, productImg, zone, product);
         featherPreviewEdges(artwork, surface);
-        ctx.save();
-        if (product && /\/mug-photo\.png(?:\?.*)?$/i.test(cfg.optionSet.mockupSrc)) {
-          clipCatalogBody(ctx, cfg.optionSet.mockupSrc, product);
+        if (productImg && product) {
+          compositeProductArtwork(ctx, artwork, productImg, zone, product, surface);
         } else {
+          ctx.save();
           clipPrintSurface(ctx, zone, surface);
+          ctx.drawImage(artwork, zone.x, zone.y, zone.w, zone.h);
+          ctx.restore();
         }
-        if (["cylinder", "tapered", "cap"].includes(surface)) projectSurface(ctx, artwork, zone, surface);
-        else ctx.drawImage(artwork, zone.x, zone.y, zone.w, zone.h);
-        ctx.restore();
       }
 
       // Lighting is already transferred to artwork before compositing. Avoid
