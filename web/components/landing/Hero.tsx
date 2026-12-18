@@ -46,7 +46,7 @@ export function Hero() {
           <span className="block [text-shadow:0_1px_4px_rgba(255,255,255,0.18)]">{t.hero.line2}</span>
           <span className="hero-white-shadow block font-normal">{t.hero.line3}.</span>
         </h1>
-        <p className="hero-white-shadow mx-auto mt-5 max-w-[900px] text-[15px] leading-relaxed sm:text-[18px]">{t.hero.sub1} {t.hero.sub2}</p>
+        <p className="mx-auto mt-5 max-w-[900px] text-[15px] leading-relaxed text-[#073d25] sm:text-[18px]">{t.hero.sub1} {t.hero.sub2}</p>
         <div className="hero-actions mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <HardLink href="/studio" className="landing-cta inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-5 text-[12px] font-semibold"><span>{t.hero.studio}</span><ArrowUpRight size={14} /></HardLink>
           <HardLink href="/signup" className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border border-white/[0.1] bg-white/[0.035] px-5 text-[12px] font-medium text-white/80 transition hover:bg-white/[0.07] hover:text-white"><span>{t.hero.trial}</span><ArrowDown size={13} /></HardLink>
