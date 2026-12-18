@@ -117,7 +117,7 @@ export function Navbar({
           </div>
         </div>
 
-        <div className="flex items-center justify-self-end gap-1.5 sm:gap-3">
+        <div className="flex items-center justify-self-end gap-1.5 sm:gap-3 lg:-translate-x-12">
           <div className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setNotificationsOpen(false); }}>
             <button type="button" aria-label={locale === "fr" ? "Notifications" : "Notifications"} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(!notificationsOpen)} onKeyDown={(event) => { if (event.key === "Escape") setNotificationsOpen(false); }} className="grid h-9 w-9 place-items-center text-[#a4dcb6] transition hover:text-[#83f8b2]">
               <Bell size={18} strokeWidth={1.7} />
@@ -138,7 +138,7 @@ export function Navbar({
           {user ? <>
             <NavbarProfileMenu user={user} homeHref={homeHref} spaceLabel={spaceLabel} />
             <HardLink href={homeHref} className="landing-cta hidden h-9 items-center gap-1.5 rounded-lg px-3.5 text-[15px] font-semibold sm:inline-flex">{spaceLabel}<ArrowUpRight size={13} /></HardLink>
-          </> : <div className="flex items-center gap-2 sm:gap-4 lg:-translate-x-6">
+          </> : <div className="flex items-center gap-2 sm:gap-4">
             {user && signedIn ? (
               <HardLink href={homeHref} className="landing-cta inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[15px] font-semibold">
                 <span>{spaceLabel}</span><ArrowUpRight size={13} />
