@@ -884,13 +884,8 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
 
   return (
     <section className="flex min-w-0 flex-col gap-3 xl:min-h-0 xl:flex-1">
-      <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-100 text-emerald-800"><Eye size={16} /></span>
-          <div><p className="text-sm font-semibold tracking-tight text-[#163b29]">{mode === "customer" ? t.studio.customerPreview : t.studio.preview}</p>
-            <p className="text-[10px] text-[#61766a]">Live · {config.optionSet.name}</p></div>
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
+      <div className="flex min-h-10 flex-wrap items-center justify-center gap-2 px-1">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <div className="mr-0.5 inline-flex h-9 rounded-xl border border-[#dce2dd] bg-[#f5f7f5] p-0.5" role="group" aria-label={t.studio.previewMode}>
             <button type="button" onClick={() => onModeChange("edit")} aria-pressed={mode === "edit"} className={`inline-flex items-center gap-1.5 rounded-md px-2 text-[11px] transition ${mode === "edit" ? "bg-[#e9ede9] text-[#18221b]" : "text-[#59645d]/55 hover:text-[#3c473f]/85"}`}>
               <MousePointer2 size={13} /><span>{t.studio.editDesign}</span>
