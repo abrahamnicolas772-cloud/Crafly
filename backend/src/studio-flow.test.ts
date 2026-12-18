@@ -12,7 +12,18 @@ test("isolated Studio flow saves drafts, stores PNGs and creates an idempotent u
     NODE_ENV: "test", DATABASE_URL: `pglite:${path.join(root, "db")}`,
     JWT_SECRET: randomUUID(), STORAGE_DRIVER: "local", UPLOAD_DIR: path.join(root, "uploads"),
     STRIPE_SECRET_KEY: "", STRIPE_WEBHOOK_SECRET: "",
+    RESEND_API_KEY: "test-only", EMAIL_FROM: "test@example.test",
   });
+  const originalFetch = globalThis.fetch;
+  let verificationToken = "";
+  globalThis.fetch = async (input, init) => {
+    if (String(input) === "https://api.resend.com/emails") {
+      const body = JSON.parse(String(init?.body)) as { text: string };
+      verificationToken = body.text.match(/token=([\w-]+)/)?.[1] ?? "";
+      return new Response("{}", { status: 200 });
+    }
+    return originalFetch(input, init);
+  };
   const { pool } = await import("./db/pool.js");
   const { createApp } = await import("./app.js");
   const schema = await readFile(new URL("./db/schema.sql", import.meta.url), "utf8");
@@ -30,7 +41,11 @@ test("isolated Studio flow saves drafts, stores PNGs and creates an idempotent u
       tenantName: "Isolated Studio Test", email: "studio@example.test", password: "TestStudio123!",
     }));
     assert.equal(register.status, 201, await register.clone().text());
-    const { token } = await register.json() as { token: string };
+    assert.ok(verificationToken);
+    assert.equal((await fetch(`${base}/v1/auth/verify-email`, json("POST", { token: verificationToken }))).status, 200);
+    const login = await fetch(`${base}/v1/auth/login`, json("POST", { email: "studio@example.test", password: "TestStudio123!" }));
+    assert.equal(login.status, 200, await login.clone().text());
+    const { token } = await login.json() as { token: string };
     const headers = { Authorization: `Bearer ${token}` };
     const draft = { optionSetId: "shirt", value: { printSide: "back", layers: [{ side: "front", text: "Front" }, { side: "back", text: "Back" }] } };
     assert.equal((await fetch(`${base}/v1/studio/drafts`, json("PUT", draft, token))).status, 200);
@@ -43,6 +58,9 @@ test("isolated Studio flow saves drafts, stores PNGs and creates an idempotent u
     const empty = new FormData();
     empty.set("file", new Blob([]), "empty.png");
     empty.set("uploadId", randomUUID()); empty.set("index", "0"); empty.set("total", "1");
+    assert.equal((await fetch(`${base}/v1/uploads/production/chunk`, { method: "POST", headers, body: empty })).status, 402);
+    const account = await pool.query("SELECT tenant_id FROM users WHERE email=$1", ["studio@example.test"]);
+    await pool.query("INSERT INTO tenant_subscriptions (tenant_id,stripe_customer_id,stripe_subscription_id,plan,status) VALUES ($1,'test-customer','test-sub','starter','active')", [account.rows[0].tenant_id]);
     assert.equal((await fetch(`${base}/v1/uploads/production/chunk`, { method: "POST", headers, body: empty })).status, 400);
     const upload = await fetch(`${base}/v1/uploads/production/chunk`, { method: "POST", headers, body: form });
     assert.equal(upload.status, 201, await upload.clone().text());
@@ -63,6 +81,7 @@ test("isolated Studio flow saves drafts, stores PNGs and creates an idempotent u
     assert.equal(retry.status, 200);
     assert.equal((await retry.json() as { data: { id: string } }).data.id, created.data.id);
   } finally {
+    globalThis.fetch = originalFetch;
     if (server) await new Promise<void>((resolve, reject) => server!.close((error) => error ? reject(error) : resolve()));
     await pool.end();
     if (path.dirname(path.resolve(root)) !== path.resolve(tmpdir()) || !path.basename(root).startsWith("customify-studio-test-")) throw new Error("Unexpected test directory");
