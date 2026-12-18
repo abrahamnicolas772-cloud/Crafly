@@ -27,7 +27,7 @@ export function LandingView({
 }) {
   return (
     <AuthHintProvider signedIn={signedIn}>
-      <div className="landing-shell relative min-h-screen overflow-x-clip bg-[#080a09] text-white">
+      <div className="landing-shell relative min-h-screen overflow-x-clip bg-[#031b12] text-white">
         <BackgroundGlow />
         <Navbar homeHref={homeHref} user={user} />
         <main>

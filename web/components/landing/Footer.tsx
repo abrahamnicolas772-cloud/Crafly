@@ -29,9 +29,9 @@ export function Footer() {
   const companyItems = t.footer.companyItems;
 
   return (
-    <footer className="relative w-full bg-[#080a09] pb-8 pt-12 sm:pt-16">
+    <footer className="relative w-full bg-[#031b12] pb-8 pt-12 sm:pt-16">
       <div className="w-full px-5 sm:px-8 lg:px-12">
-        <div className="relative isolate overflow-hidden bg-[#080a09] px-7 py-9 sm:px-10 sm:py-11">
+        <div className="relative isolate overflow-hidden bg-[#031b12] px-7 py-9 sm:px-10 sm:py-11">
         <div aria-hidden className="pointer-events-none absolute inset-0 z-0 opacity-25 [background:radial-gradient(circle_at_12%_0%,rgba(34,197,94,.55),transparent_32%),linear-gradient(135deg,transparent_45%,rgba(1,25,18,.5)_45%,transparent_70%)]" />
         <div className="relative z-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr_1fr] lg:gap-8">
           <div>

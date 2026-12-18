@@ -14,7 +14,7 @@ export function HowItWorks() {
   ];
 
   return (
-    <section id="docs" className="relative scroll-mt-20 overflow-hidden border-y border-white/[0.06] bg-[#080a09] py-16 text-white sm:py-20 lg:py-[92px]">
+    <section id="docs" className="relative scroll-mt-20 overflow-hidden border-y border-white/[0.06] bg-[#031b12] py-16 text-white sm:py-20 lg:py-[92px]">
       <div aria-hidden className="pointer-events-none absolute -right-10 -top-24 h-[360px] w-[360px] rounded-full border-[26px] border-[#0e1711] sm:right-[10%] sm:top-[-150px] sm:h-[460px] sm:w-[460px] sm:border-[34px]">
         <div className="absolute inset-[22%] rounded-full border-[20px] border-[#0b130e] sm:border-[26px]" />
         <div className="absolute inset-[43%] rounded-full bg-[#0b130e]" />

@@ -34,7 +34,7 @@ export function Contact() {
   const t = useLandingCopy();
 
   return (
-    <section id="contact" className="relative scroll-mt-20 overflow-hidden border-y border-white/[0.06] bg-[#080a09] py-16 sm:py-20 lg:py-24">
+    <section id="contact" className="relative scroll-mt-20 overflow-hidden border-y border-white/[0.06] bg-[#031b12] py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
         <div className="grid overflow-hidden border border-white/[0.08] shadow-[0_28px_100px_rgba(0,0,0,0.3)] md:grid-cols-[1fr_0.9fr]">
           <FadeIn className="relative flex min-h-[390px] flex-col justify-between overflow-hidden bg-[linear-gradient(145deg,#174d2d_0%,#0d2416_58%,#0a120d_100%)] p-6 sm:min-h-[470px] sm:p-9 lg:p-11">
@@ -49,7 +49,7 @@ export function Contact() {
             <div className="relative mt-10 border-t border-white/[0.12] pt-4 text-[10px] text-white/40">{t.footer.blurb}</div>
           </FadeIn>
 
-          <FadeIn delay={0.06} className="bg-[#0b0e0c] p-6 sm:p-9 lg:p-11">
+          <FadeIn delay={0.06} className="bg-[#082719] p-6 sm:p-9 lg:p-11">
             {state.ok ? (
               <div className="flex h-full min-h-[360px] flex-col items-start justify-center">
                 <span className="mb-5 grid h-10 w-10 place-items-center border border-[#4ade80]/25 bg-[#22c55e]/10 text-[#4ade80]">✓</span>

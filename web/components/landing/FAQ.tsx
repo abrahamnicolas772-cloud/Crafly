@@ -23,7 +23,7 @@ export function FAQ() {
   };
 
   return (
-    <section id="faq" className="relative scroll-mt-20 overflow-hidden border-y border-white/[0.06] bg-[#080a09] py-20 sm:py-24 lg:py-28">
+    <section id="faq" className="relative scroll-mt-20 overflow-hidden border-y border-white/[0.06] bg-[#031b12] py-20 sm:py-24 lg:py-28">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_5%_55%,rgba(34,197,94,0.08),transparent_40%)]" />
       <div className="relative mx-auto grid max-w-[1200px] gap-8 px-5 sm:px-8 lg:grid-cols-[0.88fr_1.12fr] lg:gap-14">
         <FadeIn className="flex flex-col justify-center">

@@ -10,7 +10,7 @@ const brands = [
 
 export function TrustBar() {
   return (
-    <section id="canaux" className="relative z-10 -mt-5 overflow-hidden border-y border-white/[0.07] bg-[#080a09]/95 py-5 backdrop-blur-xl">
+    <section id="canaux" className="relative z-10 -mt-5 overflow-hidden border-y border-white/[0.07] bg-[#031b12]/95 py-5 backdrop-blur-xl">
       <FadeIn className="relative mx-auto max-w-[1000px] px-5 text-center">
         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 sm:gap-x-16">
           {brands.map((brand) => (

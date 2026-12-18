@@ -191,7 +191,7 @@ export function Navbar({
       ) : null}
 
       {open ? (
-        <div id="mobile-navigation" className="border-t border-white/[0.07] bg-[#080a09]/95 px-4 pb-6 pt-4 shadow-[0_20px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl lg:hidden">
+        <div id="mobile-navigation" className="border-t border-white/[0.07] bg-[#031b12]/95 px-4 pb-6 pt-4 shadow-[0_20px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl lg:hidden">
           <div className="mx-auto max-w-[680px]">
             <div className="mb-3 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2">
               <span className="text-[15px] font-medium uppercase tracking-[0.12em] text-white/40">{locale === "fr" ? "Langue" : "Language"}</span>
