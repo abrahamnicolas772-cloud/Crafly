@@ -175,7 +175,9 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
   }
   await assertPlanAllowsChannel(tenantId, channel);
   const result = await adapter.handleCallback(query.code, tenantId, query.sellerId);
-  const connectedLastSync = channel === "walmart" ? null : new Date().toISOString();
+  // A successful authorization does not prove that the initial import succeeded.
+  const importFailed = channel === "tiktok" && result.warnings?.some((warning) => warning.includes("import initial"));
+  const connectedLastSync = channel === "walmart" || importFailed ? null : new Date().toISOString();
   const shop = channel === "shopify"
     ? normalizeShop(result.shop ?? query.shop ?? "")
     : String(result.shop ?? "TikTok Shop");
@@ -188,7 +190,6 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
   );
   const callbackUrl = new URL(`${env.APP_URL.replace(/\/$/, "")}/merchant/integrations`);
   callbackUrl.searchParams.set("connected", channel);
-  callbackUrl.searchParams.set("shop", shop);
   callbackUrl.searchParams.set("imported", String(result.importedOrders ?? 0));
   if (result.warnings?.length) callbackUrl.searchParams.set("warning", result.warnings.join(" "));
   res.redirect(303, callbackUrl.toString());
