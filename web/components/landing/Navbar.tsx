@@ -49,13 +49,9 @@ export function Navbar({
         <div className="coupon-track">
           {[0, 1].map((copy) => (
             <div key={copy} className="coupon-group" aria-hidden={copy === 1 ? true : undefined}>
-              {[
-                { href: "/signup", label: locale === "fr" ? "Commencez gratuitement" : "Get started free" },
-                { href: "/studio", label: locale === "fr" ? "Découvrez le Studio" : "Explore the Studio" },
-                { href: "/pricing", label: locale === "fr" ? "Découvrez nos tarifs" : "Explore pricing" },
-              ].map((item) => (
-                <a key={item.href} href={item.href} tabIndex={copy === 1 ? -1 : undefined} className="coupon-ticket">
-                  {item.label}<ArrowUpRight size={12} />
+              {Array.from({ length: 8 }, (_, index) => (
+                <a key={index} href="/signup" tabIndex={copy === 1 || index > 0 ? -1 : undefined} className="coupon-ticket">
+                  {locale === "fr" ? "Profitez-en" : "Get yours"}<ArrowUpRight size={12} />
                 </a>
               ))}
             </div>
