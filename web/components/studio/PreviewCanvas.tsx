@@ -251,7 +251,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     const current = stateRef.current;
     const cfg = configRef.current;
     ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
-    if (!cfg.settings.transparentBg) {
+    if (!cfg.settings.transparentBg && exportModeRef.current) {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
     }
