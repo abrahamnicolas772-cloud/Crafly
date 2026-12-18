@@ -17,7 +17,7 @@ import { fieldOf, type StudioConfig } from "@/components/studio/studio-config";
 import { STUDIO_FONTS, STUDIO_FONT_WEIGHTS, type StudioState, type TextAlign } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { cn } from "@/lib/cn";
-import { AlignCenter, AlignLeft, AlignRight, Copy, Trash2 } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Copy, Maximize2, Scan, Trash2 } from "lucide-react";
 import { useRef } from "react";
 
 type Props = {
@@ -122,12 +122,28 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
 
   if (selected[0] && (selected[0].kind === "image" || selected[0].kind === "clipart" || selected[0].kind === "shape")) {
     const layer = selected[0];
+    const resizeToArea = (fill: boolean) => {
+      const width = Math.max(0.01, layer.w);
+      const height = Math.max(0.01, layer.h);
+      const scale = (fill ? Math.max : Math.min)(0.96 / width, 0.96 / height);
+      onChange((current) => patchLayers(current, [layer.id], {
+        x: 0.5, y: 0.5, w: width * scale, h: height * scale, rotation: 0, keepAspect: true,
+      }));
+    };
     return (
       <aside className="flex flex-col gap-4 px-1 py-3">
         <div>
           <h2 className="mt-1 text-lg font-semibold">{layer.kind === "clipart" ? t.studio.cliparts : t.studio.image}</h2>
         </div>
         {locked ? <p className="text-xs text-[#59645d]/60">{t.studio.lockedHint}</p> : null}
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label={t.studio.zone}>
+          <button type="button" disabled={locked} onClick={() => resizeToArea(false)} className="flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-40">
+            <Scan size={15} /> {t.studio.fitArtwork}
+          </button>
+          <button type="button" disabled={locked} onClick={() => resizeToArea(true)} className="flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-white px-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-50 disabled:opacity-40" title={t.studio.fillArtworkHint}>
+            <Maximize2 size={15} /> {t.studio.fillArtwork}
+          </button>
+        </div>
         {overflow ? <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{t.studio.overflowWarn}</p> : null}
         <label className="block rounded-xl border border-[#e3e8e3] bg-[#f8faf8] p-2.5 text-xs text-[#59645d]/75">
           {t.studio.width}
