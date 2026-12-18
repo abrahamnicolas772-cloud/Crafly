@@ -20,6 +20,7 @@
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 3px rgba(3, 42, 23, 0.65));
 }
 .hero-future-accent {
   color: #0c3829;
