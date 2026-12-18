@@ -24,7 +24,7 @@ export function AuthPanel({
 }) {
   const isLogin = variant === "login";
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#080a09] px-4 py-6 text-white sm:py-8">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#031b12] px-4 py-6 text-white sm:py-8">
       <BackgroundGlow />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] bg-[size:56px_56px] opacity-60 [mask-image:radial-gradient(ellipse_80%_70%_at_50%_30%,black,transparent_78%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 hero-noise" />

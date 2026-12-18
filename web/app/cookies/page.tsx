@@ -13,7 +13,7 @@ function CookiesContent() {
   ];
 
   return (
-    <main className="relative min-h-screen overflow-x-clip bg-[#0a0002] text-white">
+    <main className="relative min-h-screen overflow-x-clip bg-[#031b12] text-white">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"

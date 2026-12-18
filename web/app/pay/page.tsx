@@ -32,7 +32,7 @@ export default function PayPage() {
   const details = { starter: t.pay.starter, pro: t.pay.pro, scale: t.pay.scale };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#07100b] px-4 py-10 text-white">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#031b12] px-4 py-10 text-white">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"

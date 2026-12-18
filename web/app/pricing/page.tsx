@@ -9,7 +9,7 @@ import Link from "next/link";
 export default function PricingPage() {
   const t = useAppCopy();
   return (
-    <main className="relative min-h-screen overflow-x-clip bg-[#070a08] text-white">
+    <main className="relative min-h-screen overflow-x-clip bg-[#031b12] text-white">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"

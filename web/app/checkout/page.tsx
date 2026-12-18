@@ -21,7 +21,7 @@ function CheckoutInner() {
   const annual = searchParams.get("billing") === "annual";
   if (!plan) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#070a08] text-white">
+      <main className="flex min-h-screen items-center justify-center bg-[#031b12] text-white">
         <Link href="/pricing" className="text-sm text-white/60 hover:text-white">
           {t.pricingPage.kicker}
         </Link>
@@ -32,7 +32,7 @@ function CheckoutInner() {
   const detail = plan.id === "starter" ? t.plans.starterDetail : plan.id === "pro" ? t.plans.proDetail : t.plans.scaleDetail;
 
   return (
-    <main className="relative min-h-screen overflow-x-clip bg-[#070a08] px-4 py-10 text-white">
+    <main className="relative min-h-screen overflow-x-clip bg-[#031b12] px-4 py-10 text-white">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
