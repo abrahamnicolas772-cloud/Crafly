@@ -442,11 +442,19 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
 
       if (artwork) {
         ctx = destination;
-        if (productImg && product) applySurfaceTexture(artwork, productImg, zone, product);
-        featherPreviewEdges(artwork, surface);
-        if (productImg && product) {
-          compositeProductArtwork(ctx, artwork, productImg, zone, product, surface);
-        } else {
+        let composited = false;
+        try {
+          if (productImg && product) applySurfaceTexture(artwork, productImg, zone, product);
+          featherPreviewEdges(artwork, surface);
+          if (productImg?.complete && productImg.naturalWidth && product &&
+            Number.isFinite(zone.w) && Number.isFinite(zone.h) && zone.w > 0 && zone.h > 0) {
+            compositeProductArtwork(ctx, artwork, productImg, zone, product, surface);
+            composited = true;
+          }
+        } catch (error) {
+          console.warn("Studio preview compositing failed; using simple rendering.", error);
+        }
+        if (!composited) {
           ctx.save();
           clipPrintSurface(ctx, zone, surface);
           ctx.drawImage(artwork, zone.x, zone.y, zone.w, zone.h);
