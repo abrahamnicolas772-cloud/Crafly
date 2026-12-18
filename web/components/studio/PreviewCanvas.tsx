@@ -462,17 +462,8 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       ctx.restore();
     }
 
-    if (!exportModeRef.current && document.querySelector(".studio-protected")) {
-      ctx.save();
-      ctx.translate(CANVAS_W * 0.72, CANVAS_H * 0.82);
-      ctx.rotate(-0.4);
-      ctx.fillStyle = "rgba(255,255,255,0.18)";
-      ctx.font = "700 48px Inter, sans-serif";
-      ctx.fillText(t.studio.preview.toUpperCase(), 0, 0);
-      ctx.restore();
-    }
     ctx.restore();
-  }, [ensureSize, mode, t.studio.preview]);
+  }, [ensureSize, mode]);
 
   const captureSnapshot = useCallback(() => {
     const source = canvasRef.current;
