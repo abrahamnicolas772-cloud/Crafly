@@ -68,23 +68,26 @@ export function Navbar({
             <BrandLogo heightClass="h-10 sm:h-12" className="max-w-[190px] transition-opacity group-hover:opacity-90" />
           </Link>
           <div
-            className="relative ml-2 hidden w-[124px] shrink-0 xl:block 2xl:ml-3 2xl:w-[150px]"
+            className="relative ml-2 hidden w-[150px] shrink-0 xl:block 2xl:ml-3 2xl:w-[175px]"
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSearchOpen(false);
             }}
           >
-            <div className={`group flex h-8 items-center gap-2 rounded-full border px-3 transition ${searchOpen ? "border-[#4ade80]/35 bg-[#102017]/90 shadow-[0_0_20px_rgba(34,197,94,0.07)]" : "border-white/[0.09] bg-white/[0.035] hover:border-white/[0.16] hover:bg-white/[0.05]"}`}>
+            <div className={`group flex h-9 items-center gap-1.5 rounded-full border pl-2.5 pr-0.5 transition ${searchOpen ? "border-[#4ade80]/35 bg-[#102017]/90 shadow-[0_0_20px_rgba(34,197,94,0.07)]" : "border-white/[0.09] bg-white/[0.035] hover:border-white/[0.16] hover:bg-white/[0.05]"}`}>
               <Search size={13} className={`shrink-0 transition ${searchOpen ? "text-[#72e69b]" : "text-white/40 group-hover:text-white/65"}`} />
               <input
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 onFocus={() => setSearchOpen(true)}
-                onKeyDown={(event) => { if (event.key === "Escape") { setSearchOpen(false); event.currentTarget.blur(); } }}
+                onKeyDown={(event) => { if (event.key === "Escape") { setSearchOpen(false); event.currentTarget.blur(); } if (event.key === "Enter" && searchQuery.trim() && searchResults[0]) window.location.assign(searchResults[0].href); }}
                 placeholder={t.nav.search}
                 aria-label={t.nav.search}
                 aria-controls="navbar-search-results"
                 className="h-full min-w-0 flex-1 bg-transparent text-[10px] text-white outline-none placeholder:text-white/35"
               />
+              <button type="button" onClick={() => { if (searchQuery.trim() && searchResults[0]) window.location.assign(searchResults[0].href); else setSearchOpen(true); }} className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#51e58e] text-[#052919] transition hover:bg-[#83f8b2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#51e58e]" aria-label={t.nav.search}>
+                <Search size={14} />
+              </button>
             </div>
             {searchOpen ? (
               <div id="navbar-search-results" className="absolute left-0 top-[calc(100%+10px)] z-50 w-[min(310px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-white/[0.1] bg-[#0c100e]/[0.98] p-1.5 shadow-[0_22px_60px_rgba(0,0,0,0.55)] backdrop-blur-2xl">
@@ -163,12 +166,12 @@ export function Navbar({
             <input
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              onKeyDown={(event) => { if (event.key === "Escape") setSearchOpen(false); }}
+              onKeyDown={(event) => { if (event.key === "Escape") setSearchOpen(false); if (event.key === "Enter" && searchQuery.trim() && searchResults[0]) window.location.assign(searchResults[0].href); }}
               placeholder={t.nav.search}
               aria-label={t.nav.search}
               className="h-12 min-w-0 flex-1 bg-transparent text-[12px] text-white outline-none placeholder:text-white/35"
             />
-            <kbd className="hidden border border-white/10 px-1.5 py-0.5 text-[9px] text-white/30 sm:block">ESC</kbd>
+            <button type="button" onClick={() => { if (searchQuery.trim() && searchResults[0]) window.location.assign(searchResults[0].href); else setSearchOpen(true); }} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#51e58e] text-[#052919] hover:bg-[#83f8b2]" aria-label={t.nav.search}><Search size={15} /></button>
           </div>
           <div className="p-1.5">
             <p className="px-2.5 pb-1 pt-2 text-[9px] font-semibold uppercase tracking-[0.14em] text-white/30">{t.nav.pages}</p>
