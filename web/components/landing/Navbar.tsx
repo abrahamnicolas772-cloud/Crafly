@@ -105,7 +105,7 @@ export function Navbar({
               <HardLink
                 key={link.href}
                 href={link.href}
-                className="relative py-2 text-[11px] font-medium text-white/55 transition duration-200 after:absolute after:inset-x-0 after:-bottom-[3px] after:h-px after:origin-left after:scale-x-0 after:bg-[#4ade80] after:transition-transform hover:text-white hover:after:scale-x-100"
+                className="relative py-2 text-[15px] font-medium text-white/85 transition duration-200 after:absolute after:inset-x-0 after:-bottom-[3px] after:h-px after:origin-left after:scale-x-0 after:bg-[#4ade80] after:transition-transform hover:text-white hover:after:scale-x-100"
               >
                 {link.label}
               </HardLink>
