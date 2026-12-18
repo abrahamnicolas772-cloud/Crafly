@@ -327,33 +327,9 @@ body {
   box-shadow: 0 0 12px rgba(31, 167, 86, .22);
 }
 
-/* Readable Studio controls */
-.studio-light .studio-ui-font :where(button, label, input, select, textarea, p, h2, h3, span) {
+/* Emphasize Studio headings */
+.studio-light .studio-ui-font :where(h1, h2, h3) {
   font-weight: 600;
-}
-.studio-light .studio-ui-font :where(.font-bold, .font-extrabold, .font-black) {
-  font-weight: 700;
-}
-.studio-light .studio-left-panel :where(p, label, button, span),
-.studio-light .studio-right-panel :where(p, label, button, span) {
-  color: #244b34;
-}
-.studio-light .studio-left-panel button[class*="17643b"],
-.studio-light .studio-right-panel button[class*="17643b"],
-.studio-light .studio-left-panel button[class*="17643b"] span,
-.studio-light .studio-right-panel button[class*="17643b"] span {
-  color: #fff;
-}
-.studio-light .studio-left-panel button :where(svg),
-.studio-light .studio-right-panel button :where(svg) {
-  color: inherit;
-}
-.studio-light .studio-ui-font .studio-navbar :where(button, a, p, span) {
-  font-weight: 600;
-}
-.studio-light .studio-ui-font :where(input, select, textarea)::placeholder {
-  color: #617566;
-  font-weight: 500;
 }
 
 .studio-light .studio-navbar {
