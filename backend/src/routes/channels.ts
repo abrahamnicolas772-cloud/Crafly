@@ -7,6 +7,7 @@ import { decodeOAuthState, encodeOAuthState, normalizeShop } from "../channels/s
 import { syncRecentShopifyOrders } from "../channels/shopify/sync.js";
 import { decodeTikTokOAuthState, encodeTikTokOAuthState, getFreshTikTokCredentials, registerTikTokOrderWebhooks } from "../channels/tiktok/oauth.js";
 import { syncRecentTikTokOrders } from "../channels/tiktok/sync.js";
+import { readTikTokProducts } from "../channels/tiktok/products.js";
 import { decodeWalmartOAuthState, encodeWalmartOAuthState, getFreshWalmartCredentials } from "../channels/walmart/oauth.js";
 import { syncRecentWalmartOrders } from "../channels/walmart/sync.js";
 import { tikTokWebhookHandler } from "../channels/tiktok/webhook.js";
@@ -228,6 +229,21 @@ async function clearTikTokPendingConnection(state: string) {
     // The callback can still report the authorization error if cleanup fails.
   }
 }
+
+// Read-only catalog preview for the signed-in tenant's authorized shop.
+channelsRouter.get("/tiktok/products", requireAuth, async (req, res) => {
+  const tenantId = req.auth!.tenantId;
+  await assertPlanAllowsChannel(tenantId, "tiktok");
+  const connection = await pool.query(
+    "SELECT 1 FROM channel_connections WHERE tenant_id=$1 AND channel='tiktok' AND status='connected'",
+    [tenantId],
+  );
+  if (!connection.rows.length) throw new AppError(409, "Connectez TikTok Shop avant de consulter les produits.", "CHANNEL_NOT_CONNECTED");
+  const credentials = await getFreshTikTokCredentials(tenantId);
+  const products = await readTikTokProducts(credentials);
+  res.setHeader("Cache-Control", "private, no-store");
+  res.json({ data: products, preview: true });
+});
 
 channelsRouter.delete("/:channel", requireAuth, async (req, res) => {
   const channel = ChannelParam.parse(routeParam(req.params.channel));

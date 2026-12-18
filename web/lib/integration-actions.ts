@@ -67,3 +67,7 @@ export async function syncChannelOrdersAction(channel: "shopify" | "tiktok" | "w
     body: JSON.stringify({}),
   });
 }
+
+export async function previewTikTokProductsAction() {
+  return apiRequest<{ data: Array<{ id: string; title: string; status: string }>; preview: boolean }>("/v1/channels/tiktok/products");
+}

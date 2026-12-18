@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, ExternalLink, LoaderCircle, PlugZap, RefreshCw, Store, Unplug } from "lucide-react";
 import { useAppCopy } from "@/components/landing/LandingLocale";
-import { disconnectChannelAction, getChannelConnectionsAction, startShopifyConnectionAction, startTikTokShopConnectionAction, startWalmartConnectionAction, syncChannelOrdersAction } from "@/lib/integration-actions";
+import { disconnectChannelAction, getChannelConnectionsAction, previewTikTokProductsAction, startShopifyConnectionAction, startTikTokShopConnectionAction, startWalmartConnectionAction, syncChannelOrdersAction } from "@/lib/integration-actions";
 import { MerchantToast, useMerchantToast } from "./MerchantToast";
 
 type Connection = { id: "shopify" | "tiktok" | "walmart"; status: string; connectedAt: string | null; lastSyncedAt: string | null; shop: string | null };
@@ -19,6 +19,21 @@ export function MerchantIntegrations() {
   const [warning, setWarning] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [products, setProducts] = useState<Array<{ id: string; title: string; status: string }> | null>(null);
+
+  async function previewProducts() {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await previewTikTokProductsAction();
+      if (result.error) setError(result.error);
+      else setProducts(result.data?.data ?? []);
+    } catch {
+      setError("Unable to load TikTok Shop products. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function refresh() {
     setRefreshing(true);
@@ -80,6 +95,7 @@ export function MerchantIntegrations() {
       const result = await disconnectChannelAction(channel);
       if (result.error) setError(result.error);
       else {
+        if (channel === "tiktok") setProducts(null);
         toast(channel === "shopify" ? "Boutique Shopify déconnectée" : channel === "tiktok" ? "TikTok Shop déconnecté" : "Boutique Walmart déconnectée");
         await refresh();
       }
@@ -139,6 +155,18 @@ export function MerchantIntegrations() {
       <p className="rounded-xl border border-[#22c55e]/20 bg-[#22c55e]/[0.06] px-4 py-3 text-xs leading-5 text-white/70">
         {plan === "starter" ? "Starter : Shopify uniquement." : plan === "pro" ? `Pro : un seul canal au choix${selectedChannel ? ` — ${selectedChannel.id === "tiktok" ? "TikTok Shop" : selectedChannel.id === "walmart" ? "Walmart" : "Shopify"} sélectionné` : " — choisissez Shopify, TikTok Shop ou Walmart"}.` : "Scale : commandes illimitées et accès à tous les canaux."}
       </p>
+      {tiktokConnected && (
+        <section className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4">
+          <button type="button" disabled={loading} onClick={() => void previewProducts()} className="rounded-lg border border-emerald-400/30 px-4 py-2 text-sm text-emerald-100">
+            Preview TikTok Shop products
+          </button>
+          {products && (products.length ? (
+            <ul className="mt-3 divide-y divide-white/10">
+              {products.map((product) => <li key={product.id} className="py-2 text-sm text-white/80">{product.title || product.id} · {product.status}</li>)}
+            </ul>
+          ) : <p className="mt-3 text-sm text-white/60">No products returned for this authorized shop.</p>)}
+        </section>
+      )}
       <div className="grid gap-4 md:grid-cols-3">
         {[
           { id: "shopify", name: "Shopify", ready: true, detail: "Import automatique des commandes et des personnalisations." },

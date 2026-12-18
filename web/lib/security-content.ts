@@ -13,7 +13,7 @@ export const securitySections = [
   },
   {
     title: "Security incidents",
-    body: "The team should preserve relevant logs, restrict affected access, rotate exposed credentials, assess affected data and jurisdictions, document decisions, and notify affected parties and authorities when applicable law requires it. No fixed notification deadline is promised here; it depends on the applicable law and facts. The website contact form does not currently deliver reports; a monitored security reporting channel must be configured before this public page is used as an incident contact.",
+    body: "The team should preserve relevant logs, restrict affected access, rotate exposed credentials, assess affected data and jurisdictions, document decisions, and notify affected parties and authorities when applicable law requires it. Use the website Contact form to report a concern without including secrets. Delivery depends on the operator's configured email service and monitored support inbox.",
   },
   {
     title: "Vulnerability and patch management",

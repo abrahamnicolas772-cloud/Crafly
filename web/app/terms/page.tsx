@@ -4,6 +4,7 @@ import { legalFrame } from "@/lib/security-content";
 export const metadata = { title: "Terms of Service | CustomifyPro", description: "Terms for using CustomifyPro." };
 
 const sections = [
+  { title: "Service operator", body: "CustomifyPro is operated by SOLID ART PHOTOGRAPHY LLC." },
   { title: "Using the service", body: "CustomifyPro provides tools for product personalization, order handling, and connected commerce workflows. You must provide accurate account information, keep your credentials confidential, and use the service only where you have authority to connect the relevant store and process its data." },
   { title: "Store and customer data", body: "You remain responsible for the products, artwork, text, customer information, permissions, and legal notices you submit. You must have the rights and legal basis needed to use that information and must not upload unlawful, harmful, or infringing material." },
   { title: "Integrations and availability", body: "Marketplace integrations require separate authorization and remain subject to the marketplace's terms, scopes, limits, and availability. Features may change as those providers change their services. You can disconnect integrations from your account where the relevant controls are available." },
