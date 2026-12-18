@@ -70,6 +70,51 @@ function wrapCanvasText(ctx: CanvasRenderingContext2D, value: string, maxWidth: 
   return lines;
 }
 
+// Transfer the photograph's local luminance onto the artwork only. Keeping the
+// photo outside the artwork mask preserves clean edges and avoids ghost seams.
+function applySurfaceTexture(art: HTMLCanvasElement, image: HTMLImageElement, zone: Rect, product: Rect) {
+  // Limit the texture pass to preview resolution to keep dragging responsive.
+  const ratio = Math.min(1, 720 / Math.max(art.width, art.height));
+  const layer = document.createElement("canvas");
+  layer.width = Math.max(1, Math.round(art.width * ratio));
+  layer.height = Math.max(1, Math.round(art.height * ratio));
+  const layerContext = layer.getContext("2d", { willReadFrequently: true });
+  if (!layerContext) return;
+  layerContext.drawImage(art, 0, 0, layer.width, layer.height);
+  const ctx = art.getContext("2d");
+  const sample = document.createElement("canvas");
+  sample.width = layer.width;
+  sample.height = layer.height;
+  const light = sample.getContext("2d", { willReadFrequently: true });
+  if (!ctx || !light) return;
+  try {
+    light.drawImage(image, (zone.x - product.x) / product.w * image.naturalWidth,
+      (zone.y - product.y) / product.h * image.naturalHeight,
+      zone.w / product.w * image.naturalWidth, zone.h / product.h * image.naturalHeight,
+      0, 0, layer.width, layer.height);
+    const source = light.getImageData(0, 0, layer.width, layer.height).data;
+    const pixels = layerContext.getImageData(0, 0, layer.width, layer.height);
+    let sum = 0, count = 0;
+    for (let i = 0; i < source.length; i += 16) {
+      if (source[i + 3] < 128) continue;
+      sum += source[i] * .2126 + source[i + 1] * .7152 + source[i + 2] * .0722;
+      count++;
+    }
+    const mean = Math.max(35, count ? sum / count : 180);
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      if (!pixels.data[i + 3] || source[i + 3] < 128) continue;
+      const lum = source[i] * .2126 + source[i + 1] * .7152 + source[i + 2] * .0722;
+      const shade = Math.max(.72, Math.min(1.14, 1 + (lum / mean - 1) * .55));
+      for (let c = 0; c < 3; c++) pixels.data[i + c] = Math.min(255, pixels.data[i + c] * shade);
+    }
+    layerContext.putImageData(pixels, 0, 0);
+    ctx.clearRect(0, 0, art.width, art.height);
+    ctx.drawImage(layer, 0, 0, art.width, art.height);
+  } catch {
+    // Cross-origin product photos may not permit pixel access.
+  }
+}
+
 function drawMockupLighting(
   ctx: CanvasRenderingContext2D,
   zone: Rect,
@@ -307,7 +352,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     if (zone) {
       const destination = ctx;
       let artwork: HTMLCanvasElement | null = null;
-      if (["cylinder", "tapered", "cap"].includes(surface) && !exportModeRef.current) {
+      if (!exportModeRef.current && productImg && product) {
         artwork = document.createElement("canvas");
         artwork.width = Math.ceil(zone.w * 2);
         artwork.height = Math.ceil(zone.h * 2);
@@ -389,9 +434,11 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
 
       if (artwork) {
         ctx = destination;
+        if (productImg && product) applySurfaceTexture(artwork, productImg, zone, product);
         ctx.save();
         clipPrintSurface(ctx, zone, surface);
-        projectSurface(ctx, artwork, zone, surface);
+        if (["cylinder", "tapered", "cap"].includes(surface)) projectSurface(ctx, artwork, zone, surface);
+        else ctx.drawImage(artwork, zone.x, zone.y, zone.w, zone.h);
         ctx.restore();
       }
 
