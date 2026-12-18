@@ -44,7 +44,7 @@ export function Hero() {
         <h1 className="mx-auto max-w-[1000px] text-[2.55rem] font-semibold leading-[1.02] tracking-[-0.055em] text-[#092d20] sm:text-6xl lg:text-[4.35rem]">
           <span className="block">{t.hero.line1}</span>
           <span className="block">{t.hero.line2}</span>
-          <span className="block text-[#103d29]">{t.hero.line3}.</span>
+          <span className="block font-normal text-[#103d29]">{t.hero.line3}.</span>
         </h1>
         <p className="mx-auto mt-4 max-w-none text-[12px] leading-relaxed text-[#123d2a] sm:text-[14px] lg:whitespace-nowrap">{t.hero.sub1} {t.hero.sub2}</p>
         <div className="mt-5 flex flex-col justify-center gap-2.5 sm:flex-row">
