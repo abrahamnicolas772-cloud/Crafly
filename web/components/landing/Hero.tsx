@@ -42,8 +42,8 @@ export function Hero() {
           {t.hero.announcement}
         </p>
         <h1 className="mx-auto max-w-[1150px] text-[3rem] font-semibold leading-[1.02] tracking-[-0.055em] text-[#06291d] sm:text-[4.5rem] lg:text-[5.5rem]">
-          <span className="block">{t.hero.line1}</span>
-          <span className="block">{t.hero.line2}</span>
+          <span className="block [text-shadow:0_2px_12px_rgba(255,255,255,0.55)]">{t.hero.line1}</span>
+          <span className="block [text-shadow:0_2px_12px_rgba(255,255,255,0.55)]">{t.hero.line2}</span>
           <span className="hero-white-shadow block font-normal">{t.hero.line3}.</span>
         </h1>
         <p className="hero-white-shadow mx-auto mt-5 max-w-[900px] text-[15px] leading-relaxed sm:text-[18px]">{t.hero.sub1} {t.hero.sub2}</p>
