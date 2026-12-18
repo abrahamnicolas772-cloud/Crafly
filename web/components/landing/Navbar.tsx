@@ -69,13 +69,12 @@ export function Navbar({
             <BrandLogo heightClass="h-10 sm:h-12" className="max-w-[190px] transition-opacity group-hover:opacity-90" />
           </Link>
           <div
-            className="relative ml-2 hidden w-[150px] shrink-0 xl:block 2xl:ml-3 2xl:w-[175px]"
+            className="relative ml-6 hidden w-[150px] shrink-0 xl:block 2xl:ml-8 2xl:w-[175px]"
             onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSearchOpen(false);
             }}
           >
             <div className={`group flex h-8 items-center gap-1.5 rounded-full border pl-2.5 pr-0.5 transition ${searchOpen ? "border-[#4ade80]/35 bg-[#102017]/60" : "border-[#a6efbc]/15 bg-white/[0.035] hover:border-[#a6efbc]/25"}`}>
-              <Search size={12} className="shrink-0 text-[#72e69b]/75" />
               <input
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
