@@ -8,7 +8,7 @@
   font-size: 0.9375rem;
 }
 .hero-future-title {
-  text-shadow: 0 1px 0 rgba(190,255,213,.38), 0 5px 24px rgba(5,48,32,.12);
+  text-shadow: 0 2px 5px rgba(3,35,22,.45), 0 8px 24px rgba(3,35,22,.32);
 }
 .hero-future-accent {
   color: #0c3829;
