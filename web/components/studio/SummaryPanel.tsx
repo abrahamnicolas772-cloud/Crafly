@@ -26,6 +26,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   const [canExport, setCanExport] = useState(false);
   const [canPreviewExport, setCanPreviewExport] = useState(false);
   const [paymentBusy, setPaymentBusy] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<"stripe" | "paypal">("stripe");
   async function buyExport() {
     try { sessionStorage.setItem("customifypro_pending_export", JSON.stringify(serializeStudioDraft(state, config.optionSet.id))); }
     catch { setDraft("Unable to preserve this design. Save your draft before paying."); setPaymentBusy(false); return; }
@@ -261,17 +262,14 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         <ul className="mt-1 space-y-1">{qualityWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
       </div> : null}
 
-      <div className="rounded-xl border border-[#dce2dd] bg-[#eef2ef] px-4 py-3">
-        <p className="text-xs font-medium text-[#59645d]">Export fee</p>
-        <p className="mt-1 text-3xl font-semibold">$2.99</p>
-      </div>
-
       {!canPreviewExport && <div className="grid gap-2">
-        <button type="button" disabled={paymentBusy} onClick={() => void buyExport()} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white">
-          Pay $2.99 with Stripe
-        </button>
-        <button type="button" disabled={paymentBusy} onClick={() => void buyPaypal()} className="rounded-xl border border-emerald-700 px-4 py-3 text-sm font-semibold text-emerald-800">
-          Pay $2.99 with PayPal
+        <label className="text-sm text-[#59645d]">Payment method
+          <select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as "stripe" | "paypal")} className="mt-1 w-full rounded-xl border border-[#dce2dd] bg-white p-3 text-[#18221b]">
+            <option value="stripe">Stripe</option><option value="paypal">PayPal</option>
+          </select>
+        </label>
+        <button type="button" disabled={paymentBusy} onClick={() => void (paymentMethod === "stripe" ? buyExport() : buyPaypal())} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white">
+          {paymentBusy ? "Processing…" : "Pay $2.99 to export"}
         </button>
         <Link href="/pricing" className="text-center text-xs text-emerald-800 underline">View subscription plans</Link>
       </div>}
