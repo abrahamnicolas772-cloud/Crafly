@@ -420,7 +420,7 @@ export function StudioWorkspace() {
               <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
             ))}
           </div>
-          <div className="studio-property-tools">
+          {rightTab === "properties" && <div className="studio-property-tools">
           {selectedLayers(editor.state).length === 1 && selectedLayers(editor.state)[0]?.kind === "text" ? (
             <TextToolbar
               layer={selectedLayers(editor.state)[0]}
@@ -440,7 +440,7 @@ export function StudioWorkspace() {
               onDelete={() => editor.update((current) => removeLayers(current, current.selectedIds))}
             />
           )}
-          </div>
+          </div>}
           <div className="min-h-0 pt-2.5">{rightTab === "properties" ? renderProperties() : renderRecap()}</div>
         </div>
       </div>
