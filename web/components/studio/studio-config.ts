@@ -13,7 +13,7 @@ export function fieldOf(config: StudioConfig, type: OptionFieldConfig["type"]): 
 
 export function createStudioConfig(settings: MerchantSettingsData, sets: OptionSet[], setId?: string | null): StudioConfig {
   const optionSet = sets.find((item) => item.id === setId) ?? sets.find((item) => item.active) ?? sets[0] ?? OPTION_SETS[0];
-  return { settings, optionSet };
+  return { settings: { ...settings, dpi: Math.min(settings.dpi, 150) }, optionSet };
 }
 
 export function loadStudioConfig(setId?: string | null): StudioConfig {

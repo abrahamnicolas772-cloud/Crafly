@@ -178,7 +178,7 @@ export const DEFAULT_MERCHANT_SETTINGS: MerchantSettingsData = {
   widgetPosition: "bottom-right",
   printWidth: 30,
   printHeight: 40,
-  dpi: 300,
+  dpi: 150,
   allowedFormats: ["png", "jpg", "webp"],
   maxFileMb: 5,
   notifyOrders: true,
