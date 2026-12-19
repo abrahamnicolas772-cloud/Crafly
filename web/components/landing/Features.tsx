@@ -20,7 +20,7 @@ export function Features() {
       <div className="relative mx-auto max-w-[1120px] px-5 sm:px-8">
         <FadeIn className="mx-auto mb-10 max-w-[560px] text-center sm:mb-12">
           <h2 className="font-poppins text-[1.85rem] font-semibold leading-tight tracking-[-0.04em] text-white sm:text-[2.35rem]">
-            {t.features.title}
+            {t.features.title.split(", ")[0]}<br />{t.features.title.split(", ").slice(1).join(", ")}
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-[12px] leading-relaxed text-white/45 sm:text-[13px]">{t.features.channelsBody}</p>
         </FadeIn>

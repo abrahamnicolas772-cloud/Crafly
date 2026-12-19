@@ -26,7 +26,7 @@ export function HowItWorks() {
       <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8 lg:px-10">
         <FadeIn className="mx-auto mb-12 max-w-[560px] text-center sm:mb-14">
           <h2 className="font-poppins text-[2.25rem] font-bold leading-[1.05] tracking-[-0.045em] text-white sm:text-[2.8rem]">{t.steps.title}</h2>
-          <p className="mx-auto mt-3 max-w-[430px] text-[12px] leading-relaxed text-white/50 sm:text-[13px]">{t.steps.subtitle}</p>
+          <p className="relative left-1/2 mt-3 w-max max-w-[90vw] -translate-x-1/2 text-[12px] leading-relaxed text-white/50 sm:whitespace-nowrap sm:text-[13px]">{t.steps.subtitle}</p>
         </FadeIn>
 
         <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-7">
