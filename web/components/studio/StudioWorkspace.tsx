@@ -270,9 +270,10 @@ export function StudioWorkspace() {
       setReplaceError(quality
         ? t.studio.uploadResolutionError(result.file.naturalWidth, result.file.naturalHeight, Math.floor(quality.dpi), quality.required, quality.minWidth, quality.minHeight)
         : t.studio.invalidImage);
-      return;
+      // Low-resolution images remain editable in the preview.
+    } else {
+      setReplaceError(null);
     }
-    setReplaceError(null);
     editor.update((current) => {
       const target = current.layers.find(layer => layer.id === current.selectedIds[0] && layer.kind === "image")?.id
         ?? current.layers.find((layer) => layer.kind === "image" && layer.side === current.printSide)?.id;

@@ -68,9 +68,10 @@ export function ToolPanel({ state, onChange, config }: Props) {
       setError(quality
         ? t.studio.uploadResolutionError(result.asset.naturalWidth, result.asset.naturalHeight, Math.floor(quality.dpi), quality.required, quality.minWidth, quality.minHeight)
         : t.studio.invalidImage);
-      return;
+      // Keep the image available for editing; production quality is checked at export.
+    } else {
+      setError(null);
     }
-    setError(null);
     onChange((current) => {
       const next = upsertImage(current, result.asset);
       const layer = next.layers.find(item => next.selectedIds.includes(item.id) && item.kind === "image");
@@ -135,7 +136,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
               {t.studio.uploading} {progress}%
             </p>
           ) : null}
-          {error ? <p className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p> : null}
+          {error ? <p role="status" className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{error}</p> : null}
         </div>
       );
     }

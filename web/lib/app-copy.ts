@@ -619,7 +619,7 @@ const copy = {
       qualityPrint: (w: number, h: number) => `Zone ${w.toFixed(1)} × ${h.toFixed(1)} cm`,
       uploading: "Import…",
       invalidImage: "Fichier image illisible.",
-      uploadResolutionError: (w: number, h: number, dpi: number, required: number, minW: number, minH: number) => `Import refusé · ${w} × ${h} px donne ${dpi} DPI. Il faut au moins ${required} DPI, soit ${minW} × ${minH} px pour cette zone. Choisissez une image plus grande.`,
+      uploadResolutionError: (w: number, h: number, dpi: number, required: number, minW: number, minH: number) => `Aperçu uniquement · ${w} × ${h} px donne ${dpi} DPI. Pour imprimer à ${required} DPI, utilisez au moins ${minW} × ${minH} px.`,
       bgRemovalSoon: "Suppression d’arrière-plan automatique : prévue plus tard. Non disponible ici.",
       checkerboard: "Aperçu de transparence",
       presets: {
@@ -1347,7 +1347,7 @@ const copy = {
       qualityPrint: (w: number, h: number) => `Area ${w.toFixed(1)} × ${h.toFixed(1)} cm`,
       uploading: "Uploading…",
       invalidImage: "Image file could not be decoded.",
-      uploadResolutionError: (w: number, h: number, dpi: number, required: number, minW: number, minH: number) => `Upload rejected · ${w} × ${h} px gives ${dpi} DPI. This area requires ${required} DPI, at least ${minW} × ${minH} px. Choose a larger image.`,
+      uploadResolutionError: (w: number, h: number, dpi: number, required: number, minW: number, minH: number) => `Preview only · ${w} × ${h} px gives ${dpi} DPI. Printing at ${required} DPI requires at least ${minW} × ${minH} px.`,
       bgRemovalSoon: "Automatic background removal is a future feature. It is not available here.",
       checkerboard: "Transparency preview",
       presets: {
