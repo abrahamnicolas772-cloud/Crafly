@@ -6,7 +6,7 @@ import { useStudioEditor } from "@/components/studio/history";
 import { LayersPanel } from "@/components/studio/LayersPanel";
 import { CropEditor } from "@/components/studio/CropEditor";
 import { ImageToolbar } from "@/components/studio/ImageToolbar";
-import { fitImageForPrint, uploadPrintQuality } from "@/components/studio/image-edit";
+import { fitImageForPrint, uploadPrintQuality, IMAGE_PRESETS } from "@/components/studio/image-edit";
 import { TextToolbar } from "@/components/studio/TextToolbar";
 import { duplicateLayers, patchLayers, removeLayers, resetImageEdits, selectedLayers, syncLegacyFields, upsertImage } from "@/components/studio/layers";
 import { PreviewCanvas } from "@/components/studio/PreviewCanvas";
@@ -282,7 +282,7 @@ export function StudioWorkspace() {
       const fit = fitImageForPrint(replaced, config.settings);
       return syncLegacyFields({
         ...current,
-        layers: current.layers.map((layer) => (layer.id === target ? { ...replaced, ...fit } : layer)),
+        layers: current.layers.map((layer) => (layer.id === target ? { ...replaced, ...fit, ...IMAGE_PRESETS.natural } : layer)),
       });
     });
   }

@@ -9,6 +9,9 @@ export async function serverExport(state: StudioState, config: StudioConfig, sid
     originalSrc: l.originalSrc, text: l.text, color: l.color, fontSize: l.fontSize, bold: l.bold,
     cropX: l.cropX, cropY: l.cropY, cropW: l.cropW, cropH: l.cropH,
     flipH: l.flipH, flipV: l.flipV, orient: l.orient, opacity: l.opacity,
+    keepAspect: l.keepAspect, brightness: l.brightness, contrast: l.contrast,
+    saturation: l.saturation, exposure: l.exposure, temperature: l.temperature,
+    grayscale: l.grayscale, blur: l.blur,
   }));
   const response = await fetch("/api/studio-export", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ side, width: Math.round(printWidth / 2.54 * dpi), height: Math.round(printHeight / 2.54 * dpi), dpi, layers }) });
