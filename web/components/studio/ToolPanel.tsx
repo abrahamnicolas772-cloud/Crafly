@@ -1,6 +1,6 @@
 "use client";
 
-import { fitImageForPrint, ingestImageFile } from "@/components/studio/image-edit";
+import { fitImageForPrint, ingestImageFile, uploadPrintQuality } from "@/components/studio/image-edit";
 import type { StudioPatch } from "@/components/studio/history";
 import { addClipartLayer, changePrintSide, patchLayers, sideLayers, upsertImage, upsertText } from "@/components/studio/layers";
 import { allowedFonts, fieldOf, filterText, textMax, type StudioConfig } from "@/components/studio/studio-config";
@@ -61,6 +61,13 @@ export function ToolPanel({ state, onChange, config }: Props) {
             ? t.studio.tooHeavy(maxMb)
             : t.studio.invalidImage,
       );
+      return;
+    }
+    const quality = uploadPrintQuality(result.asset, config.settings);
+    if (!quality || !quality.acceptable) {
+      setError(quality
+        ? t.studio.uploadResolutionError(result.asset.naturalWidth, result.asset.naturalHeight, Math.floor(quality.dpi), quality.required, quality.minWidth, quality.minHeight)
+        : t.studio.invalidImage);
       return;
     }
     setError(null);

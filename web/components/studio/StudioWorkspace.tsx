@@ -6,7 +6,7 @@ import { useStudioEditor } from "@/components/studio/history";
 import { LayersPanel } from "@/components/studio/LayersPanel";
 import { CropEditor } from "@/components/studio/CropEditor";
 import { ImageToolbar } from "@/components/studio/ImageToolbar";
-import { fitImageForPrint } from "@/components/studio/image-edit";
+import { fitImageForPrint, uploadPrintQuality } from "@/components/studio/image-edit";
 import { TextToolbar } from "@/components/studio/TextToolbar";
 import { duplicateLayers, patchLayers, removeLayers, resetImageEdits, selectedLayers, syncLegacyFields, upsertImage } from "@/components/studio/layers";
 import { PreviewCanvas } from "@/components/studio/PreviewCanvas";
@@ -263,6 +263,13 @@ export function StudioWorkspace() {
             ? t.studio.tooHeavy(maxMb)
             : t.studio.invalidImage,
       );
+      return;
+    }
+    const quality = uploadPrintQuality(result.file, config.settings);
+    if (!quality || !quality.acceptable) {
+      setReplaceError(quality
+        ? t.studio.uploadResolutionError(result.file.naturalWidth, result.file.naturalHeight, Math.floor(quality.dpi), quality.required, quality.minWidth, quality.minHeight)
+        : t.studio.invalidImage);
       return;
     }
     setReplaceError(null);

@@ -4,7 +4,6 @@ export type { ImageAsset };
 import type { ImagePresetId, StudioLayer } from "@/components/studio/types";
 import type { MerchantSettingsData } from "@/lib/settings-schema";
 
-const ORIGINAL_MAX = 2400;
 const PREVIEW_MAX = 1400;
 
 export type QualityLevel = "excellent" | "good" | "low" | "critical";
@@ -108,10 +107,8 @@ export async function ingestImageFile(
     return { ok: false, error: "decode" };
   }
   onProgress?.(90);
-  let original: ReturnType<typeof fitCanvas>;
   let preview: ReturnType<typeof fitCanvas>;
   try {
-    original = fitCanvas(img, ORIGINAL_MAX, mime);
     preview = fitCanvas(img, PREVIEW_MAX, mime);
   } catch {
     return { ok: false, error: "decode" };
@@ -121,15 +118,24 @@ export async function ingestImageFile(
     ok: true,
     asset: {
       previewSrc: preview.src,
-      originalSrc: original.src,
+      originalSrc: dataUrl,
       fileName: file.name,
-      naturalWidth: original.width,
-      naturalHeight: original.height,
+      naturalWidth: img.naturalWidth,
+      naturalHeight: img.naturalHeight,
       mime,
       fileBytes: file.size,
-      hasAlpha: original.hasAlpha,
+      hasAlpha: preview.hasAlpha,
     },
   };
+}
+
+export function uploadPrintQuality(asset: ImageAsset, settings: MerchantSettingsData) {
+  if (!asset.naturalWidth || !asset.naturalHeight || settings.printWidth <= 0 || settings.printHeight <= 0 || settings.dpi <= 0) return null;
+  const dpi = Math.min(asset.naturalWidth / (settings.printWidth / 2.54), asset.naturalHeight / (settings.printHeight / 2.54));
+  return { dpi, required: settings.dpi,
+    minWidth: Math.ceil(settings.printWidth / 2.54 * settings.dpi),
+    minHeight: Math.ceil(settings.printHeight / 2.54 * settings.dpi),
+    acceptable: dpi >= settings.dpi };
 }
 
 export function editSignature(layer: StudioLayer) {
