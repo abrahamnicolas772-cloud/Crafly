@@ -43,9 +43,6 @@ export function AdminSidebar({
         <div className="mb-6 flex items-center justify-between gap-2 px-2">
           <Link href="/admin/dashboard" className="flex min-w-0 items-center gap-2" onClick={onClose}>
             <BrandLogo heightClass="h-7" />
-            <span className="rounded-full border border-[#22c55e]/25 bg-[#22c55e]/10 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-[#86efac]">
-              ADMIN
-            </span>
           </Link>
           <button type="button" className="rounded-md p-1 text-white/70 md:hidden" onClick={onClose}>
             <X className="h-4 w-4" />
