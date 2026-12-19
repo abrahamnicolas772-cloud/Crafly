@@ -104,7 +104,7 @@ export function Navbar({
         </div>
 
         <div className="hidden min-w-0 xl:flex">
-          <div className="flex items-center gap-3 xl:gap-4 2xl:gap-5">
+          <div className="flex items-center gap-4 xl:gap-5 2xl:gap-6">
             {links.map((link) => (
               <HardLink
                 key={link.href}
