@@ -3,6 +3,23 @@ import type { StudioLayer } from "@/components/studio/types";
 
 export type Guide = { axis: "x" | "y"; pos: number };
 
+// Prefer the print area's center while moving artwork, so its edges cannot
+// steal the center snap when the artwork is nearly the same size as the area.
+export function snapArtworkToPrintCenter(box: Rect, zone: Rect, tolerance: number) {
+  const centerX = zone.x + zone.w / 2;
+  const centerY = zone.y + zone.h / 2;
+  const dx = centerX - (box.x + box.w / 2);
+  const dy = centerY - (box.y + box.h / 2);
+  const guides: Guide[] = [];
+  if (Math.abs(dx) <= tolerance) guides.push({ axis: "x", pos: centerX });
+  if (Math.abs(dy) <= tolerance) guides.push({ axis: "y", pos: centerY });
+  return {
+    x: box.x + (Math.abs(dx) <= tolerance ? dx : 0),
+    y: box.y + (Math.abs(dy) <= tolerance ? dy : 0),
+    guides,
+  };
+}
+
 export function snapLayer(
   box: Rect,
   others: Rect[],

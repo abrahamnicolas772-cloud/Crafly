@@ -285,6 +285,9 @@ export function resetImageEdits(layer: StudioLayer, asset: ImageAsset): StudioLa
     // center-crops to this box so the photo keeps its proportions.
     w: 1,
     h: 1,
+    x: 0.5,
+    y: 0.5,
+    rotation: 0,
     src: asset.previewSrc,
     originalSrc: asset.originalSrc,
     fileName: asset.fileName,

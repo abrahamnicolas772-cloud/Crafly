@@ -16,7 +16,7 @@ import {
 } from "@/components/studio/print-zone";
 import { drawEditedImage } from "@/components/studio/image-edit";
 import { changePrintSide, patchLayers, removeLayers, sideLayers, syncLegacyFields } from "@/components/studio/layers";
-import { boxToLayer, layerWorldBox, snapLayer, type Guide } from "@/components/studio/snap";
+import { boxToLayer, layerWorldBox, snapArtworkToPrintCenter, snapLayer, type Guide } from "@/components/studio/snap";
 import { fontFamily, STUDIO_PRODUCT_SRC, VIEW_ZOOM_MAX, VIEW_ZOOM_MIN, type StudioLayer, type StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { Eye, Maximize2, MousePointer2, Redo2, RotateCcw, Undo2, ZoomIn, ZoomOut } from "lucide-react";
@@ -761,7 +761,9 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         if (moving && drag.ids.length === 1) {
           const box = layerWorldBox(zone, moving);
           const others = sideLayers(next).filter((layer) => layer.id !== moving.id && layer.visible).map((layer) => layerWorldBox(zone, layer));
-          const snapped = snapLayer(box, others, zone, { w: CANVAS_W, h: CANVAS_H }, item.snapTolerance);
+          const snapped = moving.kind === "image"
+            ? snapArtworkToPrintCenter(box, zone, Math.max(12, item.snapTolerance))
+            : snapLayer(box, others, zone, { w: CANVAS_W, h: CANVAS_H }, item.snapTolerance);
           guidesRef.current = snapped.guides;
           const mapped = boxToLayer(zone, { ...box, x: snapped.x, y: snapped.y });
           next = patchLayers(next, [moving.id], { x: mapped.x, y: mapped.y });
