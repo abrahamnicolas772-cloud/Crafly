@@ -11,7 +11,7 @@ import { Check, Loader2 } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import { useEffect } from "react";
-import { getStudioAccess, getPreviewAccess, exportPayment, paypalExport } from "@/lib/studio-access";
+import { getStudioAccess, getStudioSummaryAccess, exportPayment, paypalExport } from "@/lib/studio-access";
 import { serverExport } from "./server-export";
 
 type CartState = "idle" | "loading" | "success";
@@ -23,8 +23,9 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   const [savingDraft, setSavingDraft] = useState(false);
   const [draftError, setDraftError] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [canExport, setCanExport] = useState(false);
-  const [canPreviewExport, setCanPreviewExport] = useState(false);
+  const [access, setAccess] = useState<Awaited<ReturnType<typeof getStudioSummaryAccess>> | null>(null);
+  const canExport = access?.allowed === true;
+  const canPreviewExport = access?.preview === true;
   const [paymentBusy, setPaymentBusy] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"stripe" | "paypal">("stripe");
   async function buyExport() {
@@ -51,7 +52,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
       const orderId = url.searchParams.get("token");
       if (orderId) void paypalExport("capture", orderId).then(result => {
         setDraft(result.ok ? "Payment confirmed. Your export is ready." : result.error ?? "Payment not confirmed.");
-        if (result.ok) setCanPreviewExport(true);
+        if (result.ok) setAccess(current => ({ allowed: current?.allowed ?? false, preview: true, verified: true }));
         url.searchParams.delete("paypal_export"); url.searchParams.delete("token"); url.searchParams.delete("PayerID");
         window.history.replaceState({}, "", url);
       });
@@ -61,13 +62,18 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     if (!id) return;
     void exportPayment("redeem", id).then(result => {
       setDraft(result.ok ? "Payment confirmed. Your export is ready." : result.error ?? "Payment not confirmed.");
-      if (result.ok) setCanPreviewExport(true);
+      if (result.ok) setAccess(current => ({ allowed: current?.allowed ?? false, preview: true, verified: true }));
       url.searchParams.delete("export_session"); window.history.replaceState({}, "", url);
     });
   }, []);
   useEffect(() => {
-    void getStudioAccess().then(setCanExport);
-    void getPreviewAccess().then(setCanPreviewExport);
+    let active = true;
+    void getStudioSummaryAccess().then(result => {
+      if (active) setAccess(current => current?.preview ? current : result);
+    }).catch(() => {
+      if (active) setAccess(current => current ?? { allowed: false, preview: false, verified: false });
+    });
+    return () => { active = false; };
   }, []);
   const total = studioTotalFor(state, config);
   const option = STUDIO_OPTIONS.find((item) => item.id === state.optionId);
@@ -86,7 +92,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     setDraftError(false);
     try {
       const blob = await serverExport(state, config, side);
-      if (!canExport) setCanPreviewExport(false);
+      if (!canExport) setAccess(current => current ? { ...current, preview: false } : current);
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -262,7 +268,9 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         <ul className="mt-1 space-y-1">{qualityWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
       </div> : null}
 
-      {!canPreviewExport && <div className="grid gap-2">
+      {access === null && <div role="status" className="rounded-xl border border-[#dce2dd] bg-[#f3f8f4] p-3 text-sm text-[#326044]">Checking export access…</div>}
+      {access !== null && !access.verified && <p role="status" className="text-xs text-amber-800">Export access could not be verified. Sign in or try again later.</p>}
+      {access?.verified && !canPreviewExport && <div className="grid gap-2">
         <label className="text-sm text-[#59645d]">Payment method
           <select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as "stripe" | "paypal")} className="mt-1 w-full rounded-xl border border-[#dce2dd] bg-white p-3 text-[#18221b]">
             <option value="stripe">Stripe</option><option value="paypal">PayPal</option>

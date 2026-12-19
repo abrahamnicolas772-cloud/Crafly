@@ -63,6 +63,13 @@ try {
   assert.equal(await edit.inputValue(), "");
   await edit.fill("Rewritten");
   assert.equal(await edit.inputValue(), "Rewritten");
+  await page.getByRole("button", { name: /summary|récapitulatif/i }).first().click();
+  const creation = page.getByRole("heading", { name: /your creation|votre création/i });
+  await creation.waitFor();
+  await page.waitForTimeout(2500);
+  assert.ok(await creation.isVisible(), "Summary must remain visible after access checks");
+  assert.equal(await page.getByText("Export access could not be verified. Sign in or try again later.").count(), 1);
+  assert.equal(await page.getByRole("button", { name: /pay \$2\.99 to export/i }).count(), 0);
   assert.deepEqual(errors, []);
   console.log("PASS Studio browser: add, type, Backspace, format, delete, rewrite without page errors");
 } catch (error) {

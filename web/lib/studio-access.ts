@@ -2,6 +2,19 @@
 import { cookies } from "next/headers";
 import { API_URL, TOKEN_COOKIE } from "./constants";
 
+export async function getStudioSummaryAccess() {
+  const token = cookies().get(TOKEN_COOKIE)?.value;
+  if (!token) return { allowed: false, preview: false, verified: false };
+  try {
+    const response = await fetch(`${API_URL}/v1/billing/access`, {
+      headers: { Authorization: `Bearer ${token}` }, cache: "no-store",
+    });
+    if (!response.ok) return { allowed: false, preview: false, verified: false };
+    const access = await response.json();
+    return { allowed: access.allowed === true, preview: access.allowed === true || access.credit === true, verified: true };
+  } catch { return { allowed: false, preview: false, verified: false }; }
+}
+
 export async function getStudioAccess() {
   const token = cookies().get(TOKEN_COOKIE)?.value;
   if (!token) return false;
