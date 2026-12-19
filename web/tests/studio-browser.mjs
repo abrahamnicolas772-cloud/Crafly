@@ -70,7 +70,7 @@ try {
   assert.ok(await creation.isVisible(), "Summary must remain visible after access checks");
   assert.equal(await creation.count(), 1, "Only one summary may be mounted");
   assert.equal(await page.getByText("Export access could not be verified. Sign in or try again later.").count(), 1);
-  assert.equal(await page.getByRole("button", { name: /pay \$2\.99 to export/i }).count(), 0);
+  assert.equal(await page.getByRole("button", { name: /pay \$2\.99 to export/i }).count(), 1);
   assert.deepEqual(errors, []);
   console.log("PASS Studio browser: add, type, Backspace, format, delete, rewrite without page errors");
 } catch (error) {

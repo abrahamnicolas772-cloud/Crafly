@@ -268,19 +268,18 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         <ul className="mt-1 space-y-1">{qualityWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
       </div> : null}
 
-      {access === null && <div role="status" className="rounded-xl border border-[#dce2dd] bg-[#f3f8f4] p-3 text-sm text-[#326044]">Checking export access…</div>}
-      {access !== null && !access.verified && <p role="status" className="text-xs text-amber-800">Export access could not be verified. Sign in or try again later.</p>}
-      {access?.verified && !canPreviewExport && <div className="grid gap-2">
+      <div className="grid gap-2">
         <label className="text-sm text-[#59645d]">Payment method
           <select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as "stripe" | "paypal")} className="mt-1 w-full rounded-xl border border-[#dce2dd] bg-white p-3 text-[#18221b]">
             <option value="stripe">Stripe</option><option value="paypal">PayPal</option>
           </select>
         </label>
-        <button type="button" disabled={paymentBusy} onClick={() => void (paymentMethod === "stripe" ? buyExport() : buyPaypal())} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white">
-          {paymentBusy ? "Processing…" : "Pay $2.99 to export"}
+        <button type="button" disabled={paymentBusy || access === null || canPreviewExport || !access.verified} onClick={() => void (paymentMethod === "stripe" ? buyExport() : buyPaypal())} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">
+          {paymentBusy ? "Processing…" : canPreviewExport ? "Export access available" : "Pay $2.99 to export"}
         </button>
         <Link href="/pricing" className="text-center text-xs text-emerald-800 underline">View subscription plans</Link>
-      </div>}
+        <p role="status" className="min-h-4 text-xs text-[#59645d]">{access !== null && !access.verified ? "Export access could not be verified. Sign in or try again later." : "\u00a0"}</p>
+      </div>
       {exportSides.length > 0 ? (
         <div className="space-y-2">
           {exportSides.map((side) => (
