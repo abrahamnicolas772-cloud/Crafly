@@ -75,6 +75,18 @@ export function StudioWorkspace() {
   const [previewMode, setPreviewMode] = useState<PreviewMode>("edit");
   const [tabletRight, setTabletRight] = useState(false);
   const [sheet, setSheet] = useState<MobileSheet | null>(null);
+  const [layout, setLayout] = useState<"mobile" | "tablet" | "desktop" | null>(null);
+  useEffect(() => {
+    const sync = () => {
+      const next = window.innerWidth >= 1280 ? "desktop" : window.innerWidth >= 640 ? "tablet" : "mobile";
+      setLayout(next);
+      setTabletRight(false);
+      setSheet(null);
+    };
+    sync();
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
   const [replaceError, setReplaceError] = useState<string | null>(null);
   const [cropOpen, setCropOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
@@ -441,7 +453,7 @@ export function StudioWorkspace() {
             />
           )}
           </div>}
-          <div className="min-h-0 pt-2.5">{rightTab === "properties" ? renderProperties() : renderRecap()}</div>
+          <div className="min-h-0 pt-2.5">{rightTab === "properties" ? renderProperties() : layout === "desktop" ? renderRecap() : null}</div>
         </div>
       </div>
 
@@ -453,7 +465,7 @@ export function StudioWorkspace() {
             </button>
           </div>
             <div className="mb-3 grid grid-cols-2 gap-1 rounded-xl border border-[#e3e8e3] bg-[#f5f7f5] p-1">{([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-xs", rightTab === id ? "bg-[#e9ede9] text-[#18221b]" : "text-[#59645d]/55")}><Icon size={14} />{label}</button>)}</div>
-            <div className="flex flex-col gap-4">{rightTab === "properties" ? renderProperties() : renderRecap()}</div>
+            <div className="flex flex-col gap-4">{rightTab === "properties" ? renderProperties() : layout === "tablet" ? renderRecap() : null}</div>
         </div>
       ) : null}
 
@@ -471,7 +483,7 @@ export function StudioWorkspace() {
             </div>
           ) : null}
           {sheet === "props" ? renderProperties() : null}
-          {sheet === "recap" ? renderRecap() : null}
+          {sheet === "recap" && layout === "mobile" ? renderRecap() : null}
         </div>
       ) : null}
       {cartOpen ? (
