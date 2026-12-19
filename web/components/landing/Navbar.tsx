@@ -29,6 +29,7 @@ export function Navbar({
     { href: "/", label: t.nav.home },
     { href: "/#fonctionnalites", label: t.nav.features },
     { href: "/studio", label: t.nav.studio },
+    { href: "/#tutorials", label: locale === "fr" ? "Tutoriels" : "Tutorials" },
     { href: "/pricing", label: t.nav.pricing },
     { href: "/#docs", label: t.nav.blog },
     { href: "/#contact", label: t.nav.contact },
