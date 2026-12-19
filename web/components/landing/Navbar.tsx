@@ -63,8 +63,8 @@ export function Navbar({
         <div className="absolute left-1/2 top-0 h-px w-[min(72%,760px)] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#4ade80]/20 to-transparent" />
       </div>
 
-      <nav className="relative mx-auto grid h-[72px] max-w-[1400px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-3.5 sm:px-7 lg:px-10">
-        <div className="flex min-w-0 items-center lg:translate-x-8 xl:translate-x-12">
+      <nav className="relative mx-auto flex h-[72px] max-w-[1600px] items-center justify-between gap-4 px-3.5 sm:px-7 lg:gap-6 lg:px-10">
+        <div className="flex shrink-0 items-center">
           <Link href="/" onClick={closeMenu} className="group flex w-fit shrink-0 items-center py-1 pr-1" aria-label="CustomifyPro home">
             <BrandLogo heightClass="h-10 sm:h-12" className="max-w-[190px] transition-opacity group-hover:opacity-90" />
           </Link>
@@ -102,8 +102,8 @@ export function Navbar({
           </div>
         </div>
 
-        <div className="hidden lg:flex">
-          <div className="flex items-center gap-4 xl:gap-6">
+        <div className="hidden min-w-0 xl:flex">
+          <div className="flex items-center gap-3 xl:gap-5">
             {links.map((link) => (
               <HardLink
                 key={link.href}
@@ -116,7 +116,7 @@ export function Navbar({
           </div>
         </div>
 
-        <div className="flex items-center justify-self-end gap-1.5 sm:gap-3 lg:-translate-x-16">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3 lg:ml-4">
           <div className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setNotificationsOpen(false); }}>
             <button type="button" aria-label={locale === "fr" ? "Notifications" : "Notifications"} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(!notificationsOpen)} onKeyDown={(event) => { if (event.key === "Escape") setNotificationsOpen(false); }} className="grid h-9 w-9 place-items-center text-[#a4dcb6] transition hover:text-[#83f8b2]">
               <Bell size={18} strokeWidth={1.7} />
@@ -154,7 +154,7 @@ export function Navbar({
 
           <button
             type="button"
-            className="grid h-9 w-9 place-items-center rounded-lg text-white/65 transition hover:bg-white/[0.05] hover:text-white lg:hidden"
+            className="grid h-9 w-9 place-items-center rounded-lg text-white/65 transition hover:bg-white/[0.05] hover:text-white xl:hidden"
             onClick={() => { setOpen((value) => !value); setSearchOpen(false); }}
             aria-label={t.nav.menu}
             aria-expanded={open}
@@ -191,7 +191,7 @@ export function Navbar({
       ) : null}
 
       {open ? (
-        <div id="mobile-navigation" className="border-t border-white/[0.07] bg-[#031b12]/95 px-4 pb-6 pt-4 shadow-[0_20px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl lg:hidden">
+        <div id="mobile-navigation" className="border-t border-white/[0.07] bg-[#031b12]/95 px-4 pb-6 pt-4 shadow-[0_20px_40px_rgba(0,0,0,0.3)] backdrop-blur-2xl xl:hidden">
           <div className="mx-auto max-w-[680px]">
             <div className="mb-3 flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2">
               <span className="text-[15px] font-medium uppercase tracking-[0.12em] text-white/40">{locale === "fr" ? "Langue" : "Language"}</span>
