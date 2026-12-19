@@ -75,11 +75,13 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   const dropdown = fieldOf(config, "dropdown");
   const choice = dropdown?.choices?.[state.choiceIndex];
   const currency = config.settings.currency === "EUR" ? "€" : config.settings.currency === "CAD" ? "CA$" : "$";
-  const qualityWarnings = Array.from(new Set(state.layers.map((layer) => layer.side))).flatMap((side) => productionWarnings(state, config, side));
-  const exportSides = Array.from(new Set(state.layers.filter((layer) => layer.visible && (layer.kind !== "text" || layer.text.trim())).map((layer) => layer.side)));
+  const visibleLayers = state.layers.filter((layer) => layer.visible && (layer.kind === "text" ? Boolean(layer.text.trim()) : Boolean(layer.src || layer.originalSrc || layer.clipartId)));
+  const exportSides = (["front", "back", "sleeve"] as const).filter((side) => visibleLayers.some((layer) => layer.side === side));
+  const qualityWarnings = exportSides.flatMap((side) => productionWarnings(state, config, side));
+  const sideLabel = (side: StudioState["printSide"]) => side === "front" ? t.studio.front : side === "back" ? t.studio.back : t.studio.sleeve;
 
   async function downloadSide(side: StudioState["printSide"]) {
-    if (exporting) return;
+    if (exporting || (!canExport && !canPreviewExport)) return;
     setExporting(true);
     setDraftError(false);
     try {
@@ -208,10 +210,10 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
           <dt className="text-[#59645d]/60">{t.studio.sku}</dt>
           <dd>{config.optionSet.sku || config.settings.sku}</dd>
         </div>
-        {fieldOf(config, "text") ? (
+        {visibleLayers.some((layer) => layer.kind === "text") ? (
           <div className="flex justify-between gap-3">
             <dt className="text-[#59645d]/60">{t.studio.text}</dt>
-            <dd className="truncate text-right">{state.text || "—"}</dd>
+            <dd className="min-w-0 break-words text-right">{visibleLayers.filter((layer) => layer.kind === "text").map((layer) => layer.text).join(" · ")}</dd>
           </div>
         ) : null}
         {fieldOf(config, "text") ? (
@@ -247,7 +249,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         ) : null}
         <div className="flex justify-between gap-3">
           <dt className="text-[#59645d]/60">{t.studio.zone}</dt>
-          <dd>{state.printSide === "back" ? t.studio.back : state.printSide === "sleeve" ? t.studio.sleeve : t.studio.front}</dd>
+          <dd className="text-right">{exportSides.map(sideLabel).join(" / ") || "—"}</dd>
         </div>
         <div className="flex justify-between gap-3">
           <dt className="text-[#59645d]/60">{t.studio.file}</dt>
@@ -272,7 +274,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
       {exportSides.length > 0 ? (
         <div className="space-y-2">
           {exportSides.map((side) => (
-            <button key={side} type="button" disabled={exporting} onClick={() => void downloadSide(side)}
+            <button key={side} type="button" disabled={exporting || (!canExport && !canPreviewExport)} onClick={() => void downloadSide(side)}
               className="h-10 w-full rounded-xl border border-[#b9dfc4] bg-[#effaf2] text-xs font-semibold text-[#17643b] hover:bg-[#d9efdf] disabled:opacity-50">
               PNG ↓ · {side === "front" ? t.studio.front : side === "back" ? t.studio.back : t.studio.sleeve}
             </button>
