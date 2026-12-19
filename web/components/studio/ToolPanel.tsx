@@ -1,6 +1,6 @@
 "use client";
 
-import { ingestImageFile } from "@/components/studio/image-edit";
+import { fitImageForPrint, ingestImageFile } from "@/components/studio/image-edit";
 import type { StudioPatch } from "@/components/studio/history";
 import { addClipartLayer, changePrintSide, patchLayers, sideLayers, upsertImage, upsertText } from "@/components/studio/layers";
 import { allowedFonts, fieldOf, filterText, textMax, type StudioConfig } from "@/components/studio/studio-config";
@@ -64,7 +64,12 @@ export function ToolPanel({ state, onChange, config }: Props) {
       return;
     }
     setError(null);
-    onChange((current) => upsertImage(current, result.asset));
+    onChange((current) => {
+      const next = upsertImage(current, result.asset);
+      const layer = next.layers.find(item => next.selectedIds.includes(item.id) && item.kind === "image");
+      const fit = layer && fitImageForPrint(layer, config.settings);
+      return layer && fit ? patchLayers(next, [layer.id], fit) : next;
+    });
   }
 
   function extraLabel(cost: number) {

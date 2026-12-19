@@ -1,7 +1,7 @@
 "use client";
 
 import { AdjustmentsPanel, ImageQualityCard } from "@/components/studio/AdjustmentsPanel";
-import { analyzeImageQuality, ingestImageFile } from "@/components/studio/image-edit";
+import { analyzeImageQuality, fitImageForPrint, ingestImageFile } from "@/components/studio/image-edit";
 import {
   alignLayers,
   distributeLayers,
@@ -252,6 +252,7 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
                       ? t.studio.qualityLow
                       : t.studio.qualityCritical;
               return (
+                <div className="space-y-2">
                 <ImageQualityCard
                   level={report.level}
                   lines={[
@@ -262,6 +263,16 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
                     t.studio.qualityPrint(report.printWcm, report.printHcm),
                   ]}
                 />
+                <button type="button" disabled={locked || !fitImageForPrint(layer, config.settings)}
+                  className="w-full rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-40"
+                  onClick={() => {
+                    const fit = fitImageForPrint(layer, config.settings);
+                    if (fit) onChange(current => patchLayers(current, [layer.id], fit));
+                  }}>
+                  {t.studio.fitPrintQuality}
+                </button>
+                <p className="text-xs text-[#59645d]">{t.studio.fitPrintHint}</p>
+                </div>
               );
             })()}
           </>

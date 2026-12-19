@@ -6,6 +6,7 @@ import { useStudioEditor } from "@/components/studio/history";
 import { LayersPanel } from "@/components/studio/LayersPanel";
 import { CropEditor } from "@/components/studio/CropEditor";
 import { ImageToolbar } from "@/components/studio/ImageToolbar";
+import { fitImageForPrint } from "@/components/studio/image-edit";
 import { TextToolbar } from "@/components/studio/TextToolbar";
 import { duplicateLayers, patchLayers, removeLayers, resetImageEdits, selectedLayers, syncLegacyFields, upsertImage } from "@/components/studio/layers";
 import { PreviewCanvas } from "@/components/studio/PreviewCanvas";
@@ -266,11 +267,14 @@ export function StudioWorkspace() {
     }
     setReplaceError(null);
     editor.update((current) => {
-      const target = current.selectedIds[0] ?? current.layers.find((layer) => layer.kind === "image")?.id;
+      const target = current.layers.find(layer => layer.id === current.selectedIds[0] && layer.kind === "image")?.id
+        ?? current.layers.find((layer) => layer.kind === "image" && layer.side === current.printSide)?.id;
       if (!target) return upsertImage(current, result.file);
+      const replaced = resetImageEdits(current.layers.find(layer => layer.id === target)!, result.file);
+      const fit = fitImageForPrint(replaced, config.settings);
       return syncLegacyFields({
         ...current,
-        layers: current.layers.map((layer) => (layer.id === target ? resetImageEdits(layer, result.file) : layer)),
+        layers: current.layers.map((layer) => (layer.id === target ? { ...replaced, ...fit } : layer)),
       });
     });
   }
