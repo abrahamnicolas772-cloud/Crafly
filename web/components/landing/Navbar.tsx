@@ -65,7 +65,7 @@ export function Navbar({
       </div>
 
       <nav className="relative mx-auto flex h-[72px] max-w-[1600px] items-center justify-between gap-4 px-3.5 sm:px-7 lg:gap-6 lg:px-10">
-        <div className="flex shrink-0 items-center">
+        <div className="flex shrink-0 items-center xl:translate-x-4">
           <Link href="/" onClick={closeMenu} className="group flex w-fit shrink-0 items-center py-1 pr-1" aria-label="CustomifyPro home">
             <BrandLogo heightClass="h-10 sm:h-12" className="max-w-[190px] transition-opacity group-hover:opacity-90" />
           </Link>
@@ -117,7 +117,7 @@ export function Navbar({
           </div>
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3 xl:ml-10 2xl:ml-14">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3 xl:ml-6 2xl:ml-8 xl:-translate-x-4">
           <div className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setNotificationsOpen(false); }}>
             <button type="button" aria-label={locale === "fr" ? "Notifications" : "Notifications"} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(!notificationsOpen)} onKeyDown={(event) => { if (event.key === "Escape") setNotificationsOpen(false); }} className="grid h-9 w-9 place-items-center text-[#a4dcb6] transition hover:text-[#83f8b2]">
               <Bell size={18} strokeWidth={1.7} />
