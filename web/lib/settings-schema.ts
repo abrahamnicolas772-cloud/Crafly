@@ -112,6 +112,7 @@ export const optionFieldSchema = z.object({
 export type OptionFieldConfig = z.infer<typeof optionFieldSchema>;
 
 export const optionSetSchema = z.object({
+  basePrice: z.number().min(0).max(9999).optional(),
   id: z.string().min(1),
   name: z.string().trim().min(2).max(80),
   fieldTypes: z.array(z.enum(FIELD_TYPES)).min(1),

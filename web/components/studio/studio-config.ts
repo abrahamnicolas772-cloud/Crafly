@@ -31,11 +31,11 @@ export function textMax(config: StudioConfig) {
 }
 
 export function studioTotalFor(state: StudioState, config: StudioConfig) {
-  let total = STUDIO_BASE_PRICE;
+  let total = config.optionSet.basePrice ?? STUDIO_BASE_PRICE;
   const dropdown = fieldOf(config, "dropdown");
   if (dropdown?.choices?.length) {
     total += dropdown.choices[state.choiceIndex]?.extra ?? 0;
-  } else if (fieldOf(config, "dropdown") || true) {
+  } else {
     const option = STUDIO_OPTIONS.find((item) => item.id === state.optionId);
     if (!dropdown) total += option?.extra ?? 0;
   }

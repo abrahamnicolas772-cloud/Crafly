@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { MerchantToast, useMerchantToast } from "./MerchantToast";
 
 type Draft = {
+  basePrice?: number;
   id?: string;
   name: string;
   fields: OptionFieldConfig[];
@@ -119,6 +120,7 @@ export function MerchantOptionSets() {
   function openEdit(set: OptionSet) {
     setDraft({
       id: set.id,
+      basePrice: set.basePrice,
       name: set.name,
       fields: set.fields,
       active: set.active,
@@ -178,6 +180,7 @@ export function MerchantOptionSets() {
           set.id === draft.id
             ? {
                 ...set,
+                basePrice: value.basePrice,
                 name: value.name,
                 fieldTypes,
                 fields: value.fields,
@@ -210,6 +213,7 @@ export function MerchantOptionSets() {
       persisted = await persist([
         {
           id: `os-${sets.length + 1}`,
+          basePrice: value.basePrice,
           name: value.name,
           fieldTypes,
           fields: value.fields,
@@ -380,6 +384,10 @@ export function MerchantOptionSets() {
             <label className="block text-sm">
               Variante Shopify
               <input value={draft.shopifyVariantId} onChange={(event) => setDraft((current) => ({ ...current, shopifyVariantId: event.target.value }))} className={fieldInput} />
+            </label>
+            <label className="block text-sm">
+              Prix de base du produit
+              <input type="number" min={0} max={9999} step="0.01" value={draft.basePrice ?? 39} onChange={(event) => setDraft((current) => ({ ...current, basePrice: Number(event.target.value) }))} className={fieldInput} />
             </label>
             <div className="grid gap-3 sm:grid-cols-3">
               {(
