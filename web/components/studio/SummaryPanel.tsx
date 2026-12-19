@@ -74,7 +74,6 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   const fontWeightLabel = STUDIO_FONT_WEIGHTS.find((item) => item.value === state.fontWeight)?.label;
   const dropdown = fieldOf(config, "dropdown");
   const choice = dropdown?.choices?.[state.choiceIndex];
-  const currency = config.settings.currency === "EUR" ? "€" : config.settings.currency === "CAD" ? "CA$" : "$";
   const visibleLayers = state.layers.filter((layer) => layer.visible && (layer.kind === "text" ? Boolean(layer.text.trim()) : Boolean(layer.src || layer.originalSrc || layer.clipartId)));
   const exportSides = (["front", "back", "sleeve"] as const).filter((side) => visibleLayers.some((layer) => layer.side === side));
   const qualityWarnings = exportSides.flatMap((side) => productionWarnings(state, config, side));
@@ -262,6 +261,11 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
         <ul className="mt-1 space-y-1">{qualityWarnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
       </div> : null}
 
+      <div className="rounded-xl border border-[#dce2dd] bg-[#eef2ef] px-4 py-3">
+        <p className="text-xs font-medium text-[#59645d]">Export fee</p>
+        <p className="mt-1 text-3xl font-semibold">$2.99</p>
+      </div>
+
       {!canPreviewExport && <div className="grid gap-2">
         <button type="button" disabled={paymentBusy} onClick={() => void buyExport()} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white">
           Pay $2.99 with Stripe
@@ -281,13 +285,6 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
           ))}
         </div>
       ) : null}
-
-      <div className="rounded-xl border border-[#dce2dd] bg-[#eef2ef] px-4 py-3">
-        <p className="text-xs uppercase tracking-wide text-[#59645d]/55">{t.studio.total}</p>
-        <p className="mt-1 text-3xl font-semibold">
-          {total} {currency}
-        </p>
-      </div>
 
       <button
         type="button"
