@@ -116,7 +116,7 @@ export function Navbar({
           </div>
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3 lg:ml-4">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3 xl:ml-10 2xl:ml-14">
           <div className="relative" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setNotificationsOpen(false); }}>
             <button type="button" aria-label={locale === "fr" ? "Notifications" : "Notifications"} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(!notificationsOpen)} onKeyDown={(event) => { if (event.key === "Escape") setNotificationsOpen(false); }} className="grid h-9 w-9 place-items-center text-[#a4dcb6] transition hover:text-[#83f8b2]">
               <Bell size={18} strokeWidth={1.7} />
