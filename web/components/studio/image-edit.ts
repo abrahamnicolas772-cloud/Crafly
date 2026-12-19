@@ -217,17 +217,12 @@ export function croppedPixels(layer: StudioLayer) {
   return { w, h };
 }
 
-// Fit the complete cropped artwork inside the print area at the required
-// pixel density. Sizes are expressed in physical print dimensions.
+// Fill the product's printable area. The renderer center-crops to preserve
+// the image's aspect ratio; resolution is reported separately.
 export function fitImageForPrint(layer: StudioLayer, settings: MerchantSettingsData): Partial<StudioLayer> | null {
-  const pixels = croppedPixels(layer);
   if (!layer.naturalWidth || !layer.naturalHeight || settings.dpi <= 0 || settings.printWidth <= 0 || settings.printHeight <= 0) return null;
-  const maxWcm = pixels.w / settings.dpi * 2.54;
-  const maxHcm = pixels.h / settings.dpi * 2.54;
-  const scale = Math.min(settings.printWidth / maxWcm, settings.printHeight / maxHcm, 1);
   return {
-    w: maxWcm * scale / settings.printWidth,
-    h: maxHcm * scale / settings.printHeight,
+    w: 1, h: 1,
     x: 0.5, y: 0.5, rotation: 0, keepAspect: true,
   };
 }
