@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+.dash-workspace main :is(section, article)[class*="bg-white/[0.035]"] {
+  background: linear-gradient(145deg, #103522, #0a2618);
+  border-color: rgba(110, 231, 147, .16);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .15);
+}
+
 .coupon-bar { overflow: hidden; }
 .coupon-track { display: flex; width: max-content; animation: coupon-scroll 70s linear infinite; }
 .coupon-group { display: flex; align-items: center; }

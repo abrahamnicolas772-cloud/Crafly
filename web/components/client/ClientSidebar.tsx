@@ -36,7 +36,7 @@ export function ClientSidebar({
       ) : null}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-white/[0.06] bg-[#0c0c0f] px-3 py-4 transition-transform md:static md:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-white/[0.06] bg-[#031b12] px-3 py-4 transition-transform md:static md:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -48,7 +48,6 @@ export function ClientSidebar({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/30">{t.dash.clientNav}</p>
         <nav className="flex flex-1 flex-col gap-0.5">
           {links.map((link) => {
             const active = pathname === link.href || (link.href !== "/studio" && pathname.startsWith(`${link.href}/`));

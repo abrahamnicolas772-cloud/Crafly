@@ -36,7 +36,7 @@ export function AdminSidebar({
       ) : null}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-[#22c55e]/15 bg-[#07130c] px-3 py-4 transition-transform md:static md:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-[#22c55e]/15 bg-[#031b12] px-3 py-4 transition-transform md:static md:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -51,7 +51,6 @@ export function AdminSidebar({
             <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/35">{t.dash.platform}</p>
         <nav className="flex flex-1 flex-col gap-0.5">
           {links.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
