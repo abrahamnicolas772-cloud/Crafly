@@ -27,6 +27,7 @@ export function TextToolbar({ layer, locked, onChange, onBegin }: Props) {
       <input
         aria-label="Edit text"
         value={layer.text}
+        placeholder="Enter text"
         disabled={locked}
         onFocus={onBegin}
         onChange={(event) => {
