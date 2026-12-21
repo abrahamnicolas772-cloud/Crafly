@@ -35,12 +35,12 @@ export function LandingView({
         <main>
           <Hero />
           <TrustBar />
-          <PlatformOverview />
           <Features />
           <HowItWorks />
           <Tutorials />
           <Pricing />
           <Testimonials />
+          <PlatformOverview />
           <FAQ />
           <FinalCTA />
           <Contact />
