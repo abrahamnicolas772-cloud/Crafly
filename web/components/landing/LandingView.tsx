@@ -15,6 +15,7 @@ import { Pricing } from "@/components/landing/Pricing";
 import { TrustBar } from "@/components/landing/TrustBar";
 import { Testimonials } from "@/components/landing/Testimonials";
 import { Tutorials } from "@/components/landing/Tutorials";
+import { ProductionResources } from "@/components/landing/ProductionResources";
 import type { SessionUser } from "@/lib/mock-auth";
 
 export function LandingView({
@@ -36,6 +37,7 @@ export function LandingView({
           <TrustBar />
           <Features />
           <HowItWorks />
+          <ProductionResources />
           <Tutorials />
           <Pricing />
           <Testimonials />
