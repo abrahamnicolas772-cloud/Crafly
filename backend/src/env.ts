@@ -56,6 +56,8 @@ const EnvSchema = z.object({
   ADMIN_EMAILS: z.string().default(""),
   // Temporary one-time secret used only to initialize/reset an allowlisted admin account.
   ADMIN_BOOTSTRAP_TOKEN: z.string().default(""),
+  TURNSTILE_SECRET_KEY: z.string().default(""),
+  TURNSTILE_HOSTNAMES: z.string().default("www.customifypro.com,customifypro.com"),
 });
 
 export const env = EnvSchema.parse(process.env);

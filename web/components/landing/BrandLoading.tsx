@@ -6,7 +6,7 @@ export function BrandLoading() {
     <div className="relative z-10 flex flex-col items-center">
       <BrandLogo heightClass="h-10 sm:h-12" />
       <div className="brand-loading-products" aria-hidden>
-        {["mug-photo.png", "tumbler-photo.png", "hoodie-photo.png"].map((file, i) => <div className="brand-loading-product" key={file} style={{ animationDelay: `${i * 130}ms` }}>
+        {["mug-photo.png", "tumbler-photo.png", "hoodie-photo.png"].map((file, i) => <div className="brand-loading-product" key={file} style={{ animationDelay: `${i * -2.4}s` }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/products/${file}`} alt="" />
         </div>)}

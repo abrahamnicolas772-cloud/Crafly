@@ -1,32 +1,40 @@
 "use client";
 
 import { useFormState, useFormStatus } from "react-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { loginAction, type AuthState } from "@/lib/actions";
+import { Turnstile } from "@/components/Turnstile";
 
 const initial: AuthState = { error: null };
 
 const fieldClass =
   "w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none placeholder:text-white/30 transition focus:border-[#22c55e]/60 focus:bg-white/[0.06] focus:ring-4 focus:ring-[#22c55e]/15";
 
-function Submit() {
+function Submit({ blocked }: { blocked: boolean }) {
   const { pending } = useFormStatus();
   const t = useAppCopy();
   return (
     <button
       type="submit"
-      disabled={pending}
+      disabled={pending || blocked}
       className="landing-cta mt-5 flex h-12 w-full items-center justify-center rounded-full text-sm font-semibold text-[#06120a] disabled:opacity-60"
     >
       <span>{pending ? t.auth.loginPending : t.auth.loginSubmit}</span>
     </button>
   );
 }
-export function LoginForm({ from }: { from?: string }) {
+export function LoginForm({ from, turnstileSiteKey }: { from?: string; turnstileSiteKey: string }) {
   const [state, action] = useFormState(loginAction, initial);
   const [showPassword, setShowPassword] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [challengeVersion, setChallengeVersion] = useState(0);
+  useEffect(() => {
+    if (state === initial) return;
+    setTurnstileToken("");
+    setChallengeVersion(v => v + 1);
+  }, [state]);
   const t = useAppCopy();
 
   return (
@@ -79,7 +87,10 @@ export function LoginForm({ from }: { from?: string }) {
         <p className="whitespace-pre-line text-center text-[11px] leading-relaxed text-white/40">{t.auth.demo}</p>
       ) : null}
 
-      <Submit />
+      {turnstileSiteKey ? <><input type="hidden" name="turnstileToken" value={turnstileToken} />
+        <Turnstile key={challengeVersion} siteKey={turnstileSiteKey} onToken={setTurnstileToken} /></>
+        : null}
+      <Submit blocked={Boolean(turnstileSiteKey && !turnstileToken)} />
 
       <p className="pt-2 text-center text-xs text-white/40">
         {t.auth.noAccount}{" "}

@@ -48,6 +48,7 @@ const LoginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
   tenantSlug: z.string().optional(),
+  turnstileToken: z.string().max(2048).optional(),
 });
 
 authRouter.post("/bootstrap-admin", async (req, res) => {
@@ -196,6 +197,20 @@ authRouter.post("/resend-verification", async (req, res) => {
 
 authRouter.post("/login", async (req, res) => {
   const body = LoginSchema.parse(req.body);
+  if (env.TURNSTILE_SECRET_KEY) {
+    if (!env.TURNSTILE_SECRET_KEY || !body.turnstileToken) throw new AppError(403, "Complete Cloudflare verification to sign in.", "TURNSTILE_REQUIRED");
+    let verified = false;
+    try {
+      const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST", body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: body.turnstileToken }),
+        signal: AbortSignal.timeout(8000),
+      });
+      const result = await response.json() as { success?: boolean; hostname?: string; action?: string };
+      const hosts = env.TURNSTILE_HOSTNAMES.split(",").map(host => host.trim().toLowerCase());
+      verified = response.ok && result.success === true && result.action === "login" && hosts.includes((result.hostname ?? "").toLowerCase());
+    } catch { /* Verification must fail closed if Cloudflare is unavailable. */ }
+    if (!verified) throw new AppError(403, "Cloudflare verification expired or failed. Please retry.", "TURNSTILE_INVALID");
+  }
   const result = await pool.query(
     `SELECT u.id, u.tenant_id, u.email, u.role, u.password_hash, u.email_verified_at, u.email_verification_required, t.slug
      FROM users u

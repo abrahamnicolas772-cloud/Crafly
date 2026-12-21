@@ -49,6 +49,7 @@ function clearAuthCookies() {
 }
 
 export async function loginAction(_prev: AuthState, formData: FormData) {
+  const turnstileToken = String(formData.get("turnstileToken") || "");
   const email = String(formData.get("email") || "");
   const password = String(formData.get("password") || "");
   const localUser = process.env.NODE_ENV === "production" ? null : login(email, password);
@@ -60,7 +61,7 @@ export async function loginAction(_prev: AuthState, formData: FormData) {
       const res = await fetch(`${API_URL}/v1/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, turnstileToken }),
         cache: "no-store",
       });
       const body = await res.json().catch(() => ({}));
