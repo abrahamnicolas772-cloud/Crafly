@@ -16,6 +16,7 @@ import { TrustBar } from "@/components/landing/TrustBar";
 import { Testimonials } from "@/components/landing/Testimonials";
 import { Tutorials } from "@/components/landing/Tutorials";
 import { ProductionResources } from "@/components/landing/ProductionResources";
+import { PlatformOverview } from "@/components/landing/PlatformOverview";
 import type { SessionUser } from "@/lib/mock-auth";
 
 export function LandingView({
@@ -35,6 +36,7 @@ export function LandingView({
         <main>
           <Hero />
           <TrustBar />
+          <PlatformOverview />
           <Features />
           <HowItWorks />
           <ProductionResources />
