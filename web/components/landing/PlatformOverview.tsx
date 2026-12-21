@@ -2,6 +2,7 @@ import { PRODUCT_MOCKUPS } from "@/lib/mock-merchant";
 
 export function PlatformOverview() {
   const stats = [
+    ["200+", "Orders"],
     ["100+", "People served"],
     ["5", "Countries served"],
     [String(PRODUCT_MOCKUPS.length), "Product mockup types"],
