@@ -7,7 +7,7 @@ import { BrandLoading } from "@/components/landing/BrandLoading";
 export function NavigationLoading() {
   const pathname = usePathname();
   const search = useSearchParams();
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
   useEffect(() => {
     const timer = window.setTimeout(() => setVisible(false), 350);
     return () => window.clearTimeout(timer);
