@@ -54,16 +54,7 @@ function backMockupSrc(frontSrc: string) {
 }
 
 function wrapCanvasText(ctx: CanvasRenderingContext2D, value: string, maxWidth: number) {
-  const words = value.trim().split(/\s+/).filter(Boolean).flatMap(word => {
-    const chunks: string[] = [];
-    let chunk = "";
-    for (const char of Array.from(word)) {
-      if (chunk && ctx.measureText(chunk + char).width > maxWidth) { chunks.push(chunk); chunk = ""; }
-      chunk += char;
-    }
-    if (chunk) chunks.push(chunk);
-    return chunks;
-  });
+  const words = value.trim().split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let line = "";
   for (const word of words) {
@@ -439,8 +430,8 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
             ctx.font = `${layer.italic ? "italic " : ""}${weight} ${px}px ${canvasFamily || "sans-serif"}`;
             lines = wrapCanvasText(ctx, layer.text, maxWidth);
             lineHeight = px * 1.16;
-            if (lines.length * lineHeight <= maxHeight || px <= 1) break;
-            px = Math.max(1, px - 1);
+            if (lines.length * lineHeight <= maxHeight || px <= Math.max(8, cfg.settings.minFontPx)) break;
+            px = Math.max(Math.max(8, cfg.settings.minFontPx), px - 1);
           } while (true);
           ctx.font = `${layer.italic ? "italic " : ""}${weight} ${px}px ${canvasFamily || "sans-serif"}`;
           ctx.textAlign = layer.align;

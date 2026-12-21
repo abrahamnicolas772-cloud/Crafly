@@ -360,13 +360,13 @@ export function addShapeLayer(state: StudioState, shape: "rectangle" | "circle" 
   return syncLegacyFields({ ...state, layerSeq: state.layerSeq + 1, layers: [...layers, layer], selectedIds: [id] });
 }
 
-export function addTextLayer(state: StudioState, text = ""): StudioState {
+export function addTextLayer(state: StudioState, text = "Your text"): StudioState {
   const layers = migrateLegacyLayers(state);
   const id = `ly_${state.layerSeq}`;
   const layer: StudioLayer = {
     ...blankLayer(id, "text", text), side: state.printSide, text,
     x: 0.5, y: 0.5, fontId: state.fontId, customFontId: state.customFontId,
-    fontSize: INITIAL_STUDIO.textSize, fontWeight: state.fontWeight, color: state.color,
+    fontSize: state.textSize, fontWeight: state.fontWeight, color: state.color,
   };
   return syncLegacyFields({ ...state, layerSeq: state.layerSeq + 1, layers: [...layers, layer], selectedIds: [id] });
 }
