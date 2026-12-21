@@ -8,7 +8,7 @@ import { CropEditor } from "@/components/studio/CropEditor";
 import { ImageToolbar } from "@/components/studio/ImageToolbar";
 import { fitImageForPrint, ingestImageFile, uploadPrintQuality, IMAGE_PRESETS } from "@/components/studio/image-edit";
 import { TextToolbar } from "@/components/studio/TextToolbar";
-import { addTextLayer, duplicateLayers, patchLayers, removeLayers, resetImageEdits, selectedLayers, syncLegacyFields, upsertImage } from "@/components/studio/layers";
+import { addShapeLayer, addTextLayer, duplicateLayers, patchLayers, removeLayers, resetImageEdits, selectedLayers, syncLegacyFields, upsertImage } from "@/components/studio/layers";
 import { PreviewCanvas } from "@/components/studio/PreviewCanvas";
 import { PropertiesPanel, replaceStudioImage } from "@/components/studio/PropertiesPanel";
 import { createStudioConfig, loadStudioConfig, type StudioConfig } from "@/components/studio/studio-config";
@@ -442,6 +442,9 @@ export function StudioWorkspace() {
             <button type="button" disabled={config.optionSet.lockLayers} onClick={addText} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-[#c8dfd0] bg-[#f0f8f2] text-xs font-medium text-[#155c38] transition hover:bg-[#d8efdf] disabled:opacity-40"><Type size={19} />{t.studio.text}</button>
             <button type="button" disabled={config.optionSet.lockLayers} onClick={() => uploadRef.current?.click()} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-[#c8dfd0] bg-[#f0f8f2] text-xs font-medium text-[#155c38] transition hover:bg-[#d8efdf] disabled:opacity-40"><ImagePlus size={19} />{t.studio.image}</button>
             <input ref={uploadRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addImage(file); }} />
+          </div>
+          <div className="grid grid-cols-4 gap-1 border-b border-[#dce8df] px-3 py-2" aria-label="Add shapes">
+            {([['rectangle','▭'],['circle','○'],['triangle','△'],['line','─']] as const).map(([shape, symbol]) => <button key={shape} type="button" title={`Add ${shape}`} aria-label={`Add ${shape}`} disabled={config.optionSet.lockLayers} onClick={() => { setPreviewMode("edit"); setRightTab("properties"); editor.update(current => addShapeLayer(current, shape)); }} className="grid h-9 place-items-center rounded-lg border border-[#c8dfd0] bg-[#f0f8f2] text-xl text-[#155c38] hover:bg-[#d8efdf] disabled:opacity-40">{symbol}</button>)}
           </div>
           <div className="min-h-0 px-2 pb-2 pt-1.5">{leftTab === "design" ? renderTools() : <LayersPanel state={editor.state} onChange={editor.update} lockAll={config.optionSet.lockLayers} />}</div>
         </div>

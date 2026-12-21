@@ -352,6 +352,14 @@ export function upsertImage(state: StudioState, asset: ImageAsset | string, file
   });
 }
 
+export function addShapeLayer(state: StudioState, shape: "rectangle" | "circle" | "triangle" | "line"): StudioState {
+  const layers = migrateLegacyLayers(state);
+  const id = `ly_${state.layerSeq}`;
+  const layer: StudioLayer = { ...blankLayer(id, "shape", shape), side: state.printSide,
+    x: 0.5, y: 0.5, w: 0.3, h: shape === "line" ? 0.025 : 0.3, clipartId: shape, color: state.color };
+  return syncLegacyFields({ ...state, layerSeq: state.layerSeq + 1, layers: [...layers, layer], selectedIds: [id] });
+}
+
 export function addTextLayer(state: StudioState, text = "Your text"): StudioState {
   const layers = migrateLegacyLayers(state);
   const id = `ly_${state.layerSeq}`;

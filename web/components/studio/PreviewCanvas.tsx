@@ -19,8 +19,8 @@ import { changePrintSide, patchLayers, removeLayers, sideLayers, syncLegacyField
 import { boxToLayer, layerWorldBox, snapArtworkToPrintCenter, snapLayer, type Guide } from "@/components/studio/snap";
 import { fontFamily, STUDIO_PRODUCT_SRC, VIEW_ZOOM_MAX, VIEW_ZOOM_MIN, type StudioLayer, type StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
-import { Eye, Maximize2, MousePointer2, Redo2, RotateCcw, Undo2, ZoomIn, ZoomOut } from "lucide-react";
-import { useCallback, useEffect, useRef, type MutableRefObject } from "react";
+import { Eye, Grid3X3, Maximize2, MousePointer2, Redo2, RotateCcw, Undo2, ZoomIn, ZoomOut } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from "react";
 
 type Props = {
   state: StudioState;
@@ -236,6 +236,9 @@ function visiblePhotoBounds(image: HTMLImageElement): Rect {
 
 export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onBeginHistory, onUndo, onRedo, canUndo, canRedo, snapshotRef }: Props) {
   const t = useAppCopy();
+  const [showGrid, setShowGrid] = useState(false);
+  const gridRef = useRef(showGrid);
+  gridRef.current = showGrid;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const productRef = useRef<HTMLImageElement | null>(null);
   const imageCache = useRef(new Map<string, HTMLImageElement>());
@@ -343,6 +346,23 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     const zone = product ? printBox(product, cfg.optionSet) : null;
     const surface = productSurface(cfg.optionSet.mockupSrc);
     if (zone && !exportModeRef.current && mode === "edit") {
+      if (gridRef.current) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(zone.x, zone.y, zone.w, zone.h);
+        ctx.clip();
+        ctx.strokeStyle = "rgba(34,197,94,.42)";
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) {
+          ctx.beginPath();
+          ctx.moveTo(zone.x + zone.w * i / 10, zone.y);
+          ctx.lineTo(zone.x + zone.w * i / 10, zone.y + zone.h);
+          ctx.moveTo(zone.x, zone.y + zone.h * i / 10);
+          ctx.lineTo(zone.x + zone.w, zone.y + zone.h * i / 10);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
       ctx.save();
       ctx.setLineDash([8, 6]);
       ctx.strokeStyle = current.selectedIds.length ? "rgba(255,255,255,0.35)" : "rgba(34,197,94,0.7)";
@@ -434,7 +454,18 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         } else if (layer.kind === "shape") {
           ctx.globalCompositeOperation = "source-over";
           ctx.fillStyle = layer.color;
-          ctx.fillRect(-box.w / 2, -box.h / 2, box.w, box.h);
+          if (layer.clipartId === "circle") {
+            ctx.beginPath();
+            ctx.ellipse(0, 0, box.w / 2, box.h / 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (layer.clipartId === "triangle") {
+            ctx.beginPath();
+            ctx.moveTo(0, -box.h / 2);
+            ctx.lineTo(box.w / 2, box.h / 2);
+            ctx.lineTo(-box.w / 2, box.h / 2);
+            ctx.closePath();
+            ctx.fill();
+          } else ctx.fillRect(-box.w / 2, -box.h / 2, box.w, box.h);
         }
         ctx.restore();
 
@@ -619,7 +650,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     liveRef.current = state;
     stateRef.current = state;
     draw();
-  }, [state, config.optionSet, draw]);
+  }, [state, config.optionSet, draw, showGrid]);
 
   useEffect(() => {
     const root = document.querySelector("[data-preview-access]");
@@ -964,6 +995,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
             </button>
           </div>
           <div className="inline-flex h-9 items-center rounded-xl border border-[#dce2dd] bg-[#f5f7f5] p-0.5">
+            <button type="button" className={toolBtn} onClick={() => setShowGrid((value) => !value)} aria-pressed={showGrid} aria-label="Toggle print grid" title="Print grid"><Grid3X3 className={showGrid ? "h-4 w-4 text-emerald-700" : "h-4 w-4"} /></button>
             <button type="button" className={toolBtn} onClick={onUndo} disabled={!canUndo} aria-label={t.studio.undo} title={t.studio.undo}><Undo2 className="h-4 w-4" /></button>
             <button type="button" className={toolBtn} onClick={onRedo} disabled={!canRedo} aria-label={t.studio.redo} title={t.studio.redo}><Redo2 className="h-4 w-4" /></button>
           </div>

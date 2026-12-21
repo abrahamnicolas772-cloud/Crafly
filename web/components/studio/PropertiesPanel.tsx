@@ -136,6 +136,10 @@ export function PropertiesPanel({ state, config, onChange, onBeginHistory, onRep
           <h2 className="mt-1 text-lg font-semibold">{layer.kind === "clipart" ? t.studio.cliparts : t.studio.image}</h2>
         </div>
         {locked ? <p className="text-xs text-[#59645d]/60">{t.studio.lockedHint}</p> : null}
+        {layer.kind === "shape" && <label className="flex items-center justify-between rounded-xl border border-[#dce2dd] bg-[#f8faf8] px-3 py-2 text-xs text-[#365344]">
+          {t.studio.color}
+          <input type="color" value={layer.color} disabled={locked} onChange={(event) => onChange(current => patchLayers(current, [layer.id], { color: event.target.value }))} className="h-7 w-9 cursor-pointer rounded-md border border-[#c8dfd0] bg-white" />
+        </label>}
         <div className="grid grid-cols-2 gap-2" role="group" aria-label={t.studio.zone}>
           <button type="button" disabled={locked} onClick={() => resizeToArea(false)} className="flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-40">
             <Scan size={15} /> {t.studio.fitArtwork}
