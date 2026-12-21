@@ -6,9 +6,9 @@ import { useStudioEditor } from "@/components/studio/history";
 import { LayersPanel } from "@/components/studio/LayersPanel";
 import { CropEditor } from "@/components/studio/CropEditor";
 import { ImageToolbar } from "@/components/studio/ImageToolbar";
-import { fitImageForPrint, uploadPrintQuality, IMAGE_PRESETS } from "@/components/studio/image-edit";
+import { fitImageForPrint, ingestImageFile, uploadPrintQuality, IMAGE_PRESETS } from "@/components/studio/image-edit";
 import { TextToolbar } from "@/components/studio/TextToolbar";
-import { duplicateLayers, patchLayers, removeLayers, resetImageEdits, selectedLayers, syncLegacyFields, upsertImage } from "@/components/studio/layers";
+import { addTextLayer, duplicateLayers, patchLayers, removeLayers, resetImageEdits, selectedLayers, syncLegacyFields, upsertImage } from "@/components/studio/layers";
 import { PreviewCanvas } from "@/components/studio/PreviewCanvas";
 import { PropertiesPanel, replaceStudioImage } from "@/components/studio/PropertiesPanel";
 import { createStudioConfig, loadStudioConfig, type StudioConfig } from "@/components/studio/studio-config";
@@ -23,7 +23,7 @@ import { getTenantConfigAction } from "@/lib/tenant-config-actions";
 import { getStudioDraftAction } from "@/lib/studio-draft-actions";
 import { createStudioOrderAction, getStudioCartAction, saveStudioCartAction } from "@/lib/studio-cart-actions";
 import { OPTION_SETS } from "@/lib/mock-merchant";
-import { ChevronDown, House, Layers3, LayoutList, Minus, Plus, Settings2, ShoppingBag, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { ChevronDown, House, ImagePlus, Layers3, LayoutList, Minus, Plus, Settings2, ShoppingBag, SlidersHorizontal, Trash2, Type, X } from "lucide-react";
 import { CART_EVENT, cartCount, cartTotal, clearCart, readCart, replaceCart, updateQty, type StudioCartLine } from "@/lib/studio-cart";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -71,7 +71,7 @@ export function StudioWorkspace() {
   const [config, setConfig] = useState<StudioConfig>(() => loadStudioConfig(setParam));
   const [products, setProducts] = useState<StoredOptionSet[]>([]);
   const [productPickerOpen, setProductPickerOpen] = useState(false);
-  const [leftTab, setLeftTab] = useState<LeftPanelTab>("layers");
+  const [leftTab, setLeftTab] = useState<LeftPanelTab>("design");
   const [rightTab, setRightTab] = useState<RightPanelTab>("properties");
   const [previewMode, setPreviewMode] = useState<PreviewMode>("edit");
   const [tabletRight, setTabletRight] = useState(false);
@@ -100,6 +100,7 @@ export function StudioWorkspace() {
   const cartServerReady = useRef(false);
   const cartChangedBeforeHydration = useRef(false);
   const replaceRef = useRef<HTMLInputElement>(null);
+  const uploadRef = useRef<HTMLInputElement>(null);
   const snapshotRef = useRef<(() => string | null) | null>(null);
   const closeProductPicker = useCallback(() => setProductPickerOpen(false), []);
 
@@ -338,6 +339,33 @@ export function StudioWorkspace() {
   }, [editor, config.optionSet.lockLayers, previewMode]);
 
   const loaded = config;
+  async function addImage(file: File) {
+    const result = await ingestImageFile(file, config.settings.maxFileMb, config.settings.allowedFormats);
+    if (!result.ok) {
+      setReplaceError(result.error === "size" ? t.studio.tooHeavy(config.settings.maxFileMb) : t.studio.invalidImage);
+      setRightTab("properties");
+      if (window.innerWidth < 640) setSheet("props");
+      else if (window.innerWidth < 1280) setTabletRight(true);
+      return;
+    }
+    setReplaceError(null);
+    setPreviewMode("edit");
+    setRightTab("properties");
+    editor.update((current) => {
+      const next = upsertImage(current, result.asset, undefined, true);
+      const layer = next.layers.find((item) => next.selectedIds.includes(item.id) && item.kind === "image");
+      const fit = layer && fitImageForPrint(layer, config.settings);
+      return layer && fit ? patchLayers(next, [layer.id], { ...fit, ...IMAGE_PRESETS.natural }) : next;
+    });
+  }
+  function addText() {
+    if (config.optionSet.lockLayers) return;
+    setPreviewMode("edit");
+    setRightTab("properties");
+    editor.update((current) => addTextLayer(current));
+    if (window.innerWidth < 640) setSheet("props");
+    else if (window.innerWidth < 1280) setTabletRight(true);
+  }
 
   function renderTools() {
     return <ToolPanel state={editor.state} onChange={editor.update} config={loaded} />;
@@ -404,15 +432,20 @@ export function StudioWorkspace() {
       <StudioProductPicker open={productPickerOpen} products={products} selectedId={config.optionSet.id} onClose={closeProductPicker} onSelect={(id) => router.push(`/studio?set=${encodeURIComponent(id)}`)} />
 
       <div className="studio-editor-layout min-h-0 flex-1 sm:grid sm:grid-rows-[minmax(0,1fr)] sm:grid-cols-[minmax(190px,225px)_minmax(0,1fr)] sm:items-stretch xl:grid-cols-[minmax(205px,235px)_minmax(0,1fr)_minmax(275px,305px)]">
-        <div className="studio-scroll studio-scroll-visible studio-left-panel hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto bg-white sm:flex">
+        <div className="studio-scroll studio-scroll-visible studio-left-panel hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto border-r border-[#c8ded0] bg-[#fbfdfb] sm:flex">
           <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1.5 backdrop-blur">
             {([["design", SlidersHorizontal, t.studio.customize], ["layers", Layers3, t.studio.layers]] as const).map(([id, Icon, label]) => (
               <button key={id} type="button" onClick={() => setLeftTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", leftTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
             ))}
           </div>
+          <div className="grid grid-cols-2 gap-2 border-b border-[#dce8df] bg-gradient-to-b from-[#eff8f1] to-[#fbfdfb] p-3">
+            <button type="button" disabled={config.optionSet.lockLayers} onClick={addText} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-[#c8dfd0] bg-[#f0f8f2] text-xs font-medium text-[#155c38] transition hover:bg-[#d8efdf] disabled:opacity-40"><Type size={19} />{t.studio.text}</button>
+            <button type="button" disabled={config.optionSet.lockLayers} onClick={() => uploadRef.current?.click()} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-[#c8dfd0] bg-[#f0f8f2] text-xs font-medium text-[#155c38] transition hover:bg-[#d8efdf] disabled:opacity-40"><ImagePlus size={19} />{t.studio.image}</button>
+            <input ref={uploadRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addImage(file); }} />
+          </div>
           <div className="min-h-0 px-2 pb-2 pt-1.5">{leftTab === "design" ? renderTools() : <LayersPanel state={editor.state} onChange={editor.update} lockAll={config.optionSet.lockLayers} />}</div>
         </div>
-        <div className="studio-center-panel min-h-0 min-w-0 space-y-2 bg-[#e7e3e1] p-2.5 pb-14 sm:p-3 sm:pb-3 xl:flex xl:flex-col xl:gap-2 xl:space-y-0 xl:overflow-hidden">
+        <div className="studio-center-panel min-h-0 min-w-0 space-y-2 bg-[#e7eee8] p-2.5 pb-14 sm:p-3 sm:pb-3 xl:flex xl:flex-col xl:gap-2 xl:space-y-0 xl:overflow-hidden">
           <input
             ref={replaceRef}
             type="file"
@@ -438,7 +471,7 @@ export function StudioWorkspace() {
             snapshotRef={snapshotRef}
           />
         </div>
-        <div className="studio-scroll studio-scroll-visible studio-right-panel hidden min-h-0 flex-col overflow-y-auto bg-white p-2.5 xl:flex">
+        <div className="studio-scroll studio-scroll-visible studio-right-panel hidden min-h-0 flex-col overflow-y-auto border-l border-[#c8ded0] bg-[#fbfdfb] p-2.5 xl:flex">
           <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1 backdrop-blur">
             {([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => (
               <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>

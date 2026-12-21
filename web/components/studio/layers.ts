@@ -316,7 +316,7 @@ export function resetImageEdits(layer: StudioLayer, asset: ImageAsset): StudioLa
   };
 }
 
-export function upsertImage(state: StudioState, asset: ImageAsset | string, fileName?: string): StudioState {
+export function upsertImage(state: StudioState, asset: ImageAsset | string, fileName?: string, createNew = false): StudioState {
   const payload: ImageAsset =
     typeof asset === "string"
       ? {
@@ -331,7 +331,7 @@ export function upsertImage(state: StudioState, asset: ImageAsset | string, file
         }
       : asset;
   const layers = migrateLegacyLayers(state);
-  const first = layers.find((layer) => layer.kind === "image" && layer.side === state.printSide);
+  const first = createNew ? undefined : layers.find((layer) => layer.kind === "image" && layer.side === state.printSide);
   if (first) {
     return syncLegacyFields({
       ...state,
@@ -350,6 +350,17 @@ export function upsertImage(state: StudioState, asset: ImageAsset | string, file
     layers: [...layers, layer],
     selectedIds: [id],
   });
+}
+
+export function addTextLayer(state: StudioState, text = "Your text"): StudioState {
+  const layers = migrateLegacyLayers(state);
+  const id = `ly_${state.layerSeq}`;
+  const layer: StudioLayer = {
+    ...blankLayer(id, "text", text), side: state.printSide, text,
+    x: 0.5, y: 0.5, fontId: state.fontId, customFontId: state.customFontId,
+    fontSize: state.textSize, fontWeight: state.fontWeight, color: state.color,
+  };
+  return syncLegacyFields({ ...state, layerSeq: state.layerSeq + 1, layers: [...layers, layer], selectedIds: [id] });
 }
 
 export function upsertText(state: StudioState, text: string): StudioState {
