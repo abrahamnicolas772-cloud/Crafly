@@ -395,6 +395,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         if (!layer.visible) continue;
         const box = layerWorldBox(zone, layer);
         ctx.save();
+        if (layer.kind !== "image") ctx.globalAlpha = Math.max(0, Math.min(1, layer.opacity));
         clipPrintSurface(ctx, zone, surface);
         ctx.translate(box.x + box.w / 2, box.y + box.h / 2);
         if (cfg.optionSet.rotateEnabled) ctx.rotate((layer.rotation * Math.PI) / 180);

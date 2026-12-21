@@ -23,7 +23,7 @@ import { getTenantConfigAction } from "@/lib/tenant-config-actions";
 import { getStudioDraftAction, saveStudioDraftAction } from "@/lib/studio-draft-actions";
 import { createStudioOrderAction, getStudioCartAction, saveStudioCartAction } from "@/lib/studio-cart-actions";
 import { OPTION_SETS } from "@/lib/mock-merchant";
-import { Check, ChevronDown, House, ImagePlus, Keyboard, Layers3, LayoutList, Minus, Plus, Save, Settings2, ShoppingBag, SlidersHorizontal, Trash2, Type, X } from "lucide-react";
+import { Check, ChevronDown, House, ImagePlus, Keyboard, Layers3, LayoutList, Minus, Plus, Save, Settings2, Shapes, ShoppingBag, SlidersHorizontal, Trash2, Type, X } from "lucide-react";
 import { CART_EVENT, cartCount, cartTotal, clearCart, readCart, replaceCart, updateQty, type StudioCartLine } from "@/lib/studio-cart";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -73,6 +73,7 @@ export function StudioWorkspace() {
   const [productPickerOpen, setProductPickerOpen] = useState(false);
   const [leftTab, setLeftTab] = useState<LeftPanelTab>("design");
   const [railPanel, setRailPanel] = useState<LeftPanelTab | null>(null);
+  const [graphicsOpen, setGraphicsOpen] = useState(false);
   const [propertiesOpen, setPropertiesOpen] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [rightTab, setRightTab] = useState<RightPanelTab>("properties");
@@ -477,14 +478,24 @@ export function StudioWorkspace() {
         <nav aria-label="Studio tools" className="studio-icon-rail hidden min-h-0 flex-col items-center sm:flex">
           <button type="button" onClick={addText} disabled={config.optionSet.lockLayers} title={t.studio.text}><Type size={21}/><span>{t.studio.text}</span></button>
           <button type="button" onClick={() => uploadRef.current?.click()} disabled={config.optionSet.lockLayers} title={t.studio.image}><ImagePlus size={21}/><span>{t.studio.image}</span></button>
-          <button type="button" onClick={() => { setLeftTab("design"); setRailPanel(railPanel === "design" ? null : "design"); }} aria-pressed={railPanel === "design"}><SlidersHorizontal size={21}/><span>{t.studio.customize}</span></button>
+          <button type="button" onClick={() => { setGraphicsOpen(false); setLeftTab("design"); setRailPanel(railPanel === "design" ? null : "design"); }} aria-pressed={railPanel === "design" && !graphicsOpen}><SlidersHorizontal size={21}/><span>{t.studio.customize}</span></button>
+          <button type="button" onClick={() => { setGraphicsOpen(!graphicsOpen); setLeftTab("design"); setRailPanel(graphicsOpen ? null : "design"); }} aria-pressed={graphicsOpen}><Shapes size={21}/><span>Graphics</span></button>
           <button type="button" onClick={() => { setLeftTab("layers"); setRailPanel(railPanel === "layers" ? null : "layers"); }} aria-pressed={railPanel === "layers"}><Layers3 size={21}/><span>{t.studio.layers}</span></button>
           <button type="button" onClick={() => setShortcutsOpen(true)}><Keyboard size={21}/><span>Help</span></button>
           <button type="button" onClick={() => { if (window.innerWidth >= 1280) setPropertiesOpen(value => !value); else setTabletRight(value => !value); }} aria-pressed={propertiesOpen || tabletRight}><Settings2 size={21}/><span>{t.studio.properties}</span></button>
           <input ref={uploadRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addImage(file); }} />
         </nav>
         <div className="studio-scroll studio-scroll-visible studio-left-panel hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto border-r border-[#c8ded0] bg-[#fbfdfb] sm:flex">
-          <button type="button" onClick={() => setRailPanel(null)} aria-label={t.studio.closePanel} className="m-2 ml-auto grid h-8 w-8 place-items-center rounded-lg text-emerald-800 hover:bg-emerald-100"><X size={16}/></button>
+          <button type="button" onClick={() => { setRailPanel(null); setGraphicsOpen(false); }} aria-label={t.studio.closePanel} className="m-2 ml-auto grid h-8 w-8 place-items-center rounded-lg text-emerald-800 hover:bg-emerald-100"><X size={16}/></button>
+          {graphicsOpen && <div className="space-y-3 px-3 pb-3">
+            <h2 className="text-base font-semibold text-[#174b30]">Graphics</h2>
+            <p className="text-xs text-[#52715c]">Add a shape to your current print side.</p>
+            <div className="grid grid-cols-2 gap-2">{([['rectangle','▭'],['circle','○'],['triangle','△'],['line','─']] as const).map(([shape, symbol]) => <button type="button" key={shape} disabled={config.optionSet.lockLayers} onClick={() => { setPreviewMode("edit"); setRightTab("properties"); setPropertiesOpen(true); editor.update(current => addShapeLayer(current, shape)); }} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-[#c4dfcb] bg-white text-[#17643b] hover:bg-[#e1f3e5] disabled:opacity-40"><span className="text-2xl">{symbol}</span><span className="text-xs capitalize">{shape}</span></button>)}</div>
+            {selectedLayers(editor.state).length === 1 && selectedLayers(editor.state)[0]?.kind === "shape" && <label className="block rounded-xl border border-[#c4dfcb] bg-white p-3 text-xs text-[#315941]">
+              <span className="flex justify-between">Opacity <span>{Math.round(selectedLayers(editor.state)[0].opacity * 100)}%</span></span>
+              <input type="range" min="0" max="100" value={Math.round(selectedLayers(editor.state)[0].opacity * 100)} disabled={config.optionSet.lockLayers || selectedLayers(editor.state)[0].locked} onPointerDown={editor.begin} onChange={event => { const opacity = Number(event.target.value) / 100; editor.update(current => patchLayers(current, current.selectedIds, { opacity }), false); }} className="mt-2 w-full accent-emerald-600" />
+            </label>}
+          </div>}
           <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1.5 backdrop-blur">
             {([["design", SlidersHorizontal, t.studio.customize], ["layers", Layers3, t.studio.layers]] as const).map(([id, Icon, label]) => (
               <button key={id} type="button" onClick={() => setLeftTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", leftTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
