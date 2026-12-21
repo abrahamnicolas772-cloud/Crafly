@@ -12,7 +12,7 @@ import { addShapeLayer, addTextLayer, duplicateLayers, patchLayers, removeLayers
 import { PreviewCanvas } from "@/components/studio/PreviewCanvas";
 import { PropertiesPanel, replaceStudioImage } from "@/components/studio/PropertiesPanel";
 import { createStudioConfig, loadStudioConfig, type StudioConfig } from "@/components/studio/studio-config";
-import { parseStudioDraft, readStudioDraft, type StudioDraft } from "@/components/studio/studio-draft";
+import { parseStudioDraft, readStudioDraft, serializeStudioDraft, type StudioDraft } from "@/components/studio/studio-draft";
 import { SummaryPanel } from "@/components/studio/SummaryPanel";
 import { StudioProductPicker } from "@/components/studio/StudioProductPicker";
 import { ToolPanel } from "@/components/studio/ToolPanel";
@@ -20,10 +20,10 @@ import { INITIAL_STUDIO } from "@/components/studio/types";
 import { cn } from "@/lib/cn";
 import { DEFAULT_MERCHANT_SETTINGS, merchantSettingsSchema, optionSetSchema, type StoredOptionSet } from "@/lib/settings-schema";
 import { getTenantConfigAction } from "@/lib/tenant-config-actions";
-import { getStudioDraftAction } from "@/lib/studio-draft-actions";
+import { getStudioDraftAction, saveStudioDraftAction } from "@/lib/studio-draft-actions";
 import { createStudioOrderAction, getStudioCartAction, saveStudioCartAction } from "@/lib/studio-cart-actions";
 import { OPTION_SETS } from "@/lib/mock-merchant";
-import { ChevronDown, House, ImagePlus, Keyboard, Layers3, LayoutList, Minus, Plus, Settings2, ShoppingBag, SlidersHorizontal, Trash2, Type, X } from "lucide-react";
+import { Check, ChevronDown, House, ImagePlus, Keyboard, Layers3, LayoutList, Minus, Plus, Save, Settings2, ShoppingBag, SlidersHorizontal, Trash2, Type, X } from "lucide-react";
 import { CART_EVENT, cartCount, cartTotal, clearCart, readCart, replaceCart, updateQty, type StudioCartLine } from "@/lib/studio-cart";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -73,6 +73,8 @@ export function StudioWorkspace() {
   const [productPickerOpen, setProductPickerOpen] = useState(false);
   const [leftTab, setLeftTab] = useState<LeftPanelTab>("design");
   const [railPanel, setRailPanel] = useState<LeftPanelTab | null>(null);
+  const [propertiesOpen, setPropertiesOpen] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [rightTab, setRightTab] = useState<RightPanelTab>("properties");
   const [previewMode, setPreviewMode] = useState<PreviewMode>("edit");
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -352,6 +354,19 @@ export function StudioWorkspace() {
   }, [editor, config.optionSet.lockLayers, previewMode, shortcutsOpen]);
 
   const loaded = config;
+  async function saveDraft() {
+    if (saveStatus === "saving") return;
+    setSaveStatus("saving");
+    try {
+      const result = await saveStudioDraftAction(config.optionSet.id, serializeStudioDraft(editor.state, config.optionSet.id));
+      setSaveStatus(result.data ? "saved" : "error");
+    } catch { setSaveStatus("error"); }
+  }
+  useEffect(() => {
+    if (saveStatus === "saved") setSaveStatus("idle");
+    // A new edit makes the previous save status stale.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor.state.layers]);
   async function addImage(file: File) {
     const result = await ingestImageFile(file, config.settings.maxFileMb, config.settings.allowedFormats);
     if (!result.ok) {
@@ -364,6 +379,7 @@ export function StudioWorkspace() {
     setReplaceError(null);
     setPreviewMode("edit");
     setRightTab("properties");
+    setPropertiesOpen(true);
     editor.update((current) => {
       const next = upsertImage(current, result.asset, undefined, true);
       const layer = next.layers.find((item) => next.selectedIds.includes(item.id) && item.kind === "image");
@@ -375,6 +391,7 @@ export function StudioWorkspace() {
     if (config.optionSet.lockLayers) return;
     setPreviewMode("edit");
     setRightTab("properties");
+    setPropertiesOpen(true);
     editor.update((current) => addTextLayer(current));
     if (window.innerWidth < 640) setSheet("props");
     else if (window.innerWidth < 1280) setTabletRight(true);
@@ -426,6 +443,9 @@ export function StudioWorkspace() {
         </button>
         </div>
         <div className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-4 lg:pl-6">
+          <button type="button" onClick={() => void saveDraft()} disabled={saveStatus === "saving"} className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#7ce6a2]/50 bg-[#51d88a] px-2.5 text-xs font-semibold text-[#052b17] shadow-[0_0_18px_#4ade8033] hover:bg-[#8cf0ae] disabled:opacity-60" title="Save draft">
+            {saveStatus === "saved" ? <Check size={15}/> : <Save size={15}/>}<span className="hidden sm:inline">{saveStatus === "saving" ? "Saving…" : saveStatus === "saved" ? "Saved" : "Save draft"}</span>
+          </button>
           <button type="button" onClick={() => setShortcutsOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#55a477]/40 bg-white/10 text-[#d7ffe5] hover:bg-white/20"><Keyboard size={17} /></button>
           <div className="hidden sm:block"><LanguageToggle theme="dark" /></div>
           <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex h-9 items-center gap-2 rounded-xl border border-[#4ade80]/60 bg-[#52d584] px-2.5 text-xs font-semibold text-[#052414] transition hover:bg-[#86efac] sm:px-3" aria-label={t.studio.cartTitle}>
@@ -442,6 +462,7 @@ export function StudioWorkspace() {
           </button>
         </div>
       </header>
+      {saveStatus === "error" && <div role="alert" className="bg-rose-50 px-4 py-2 text-xs text-rose-800">Unable to save your draft. Check your connection and sign in, then try again. <button type="button" className="underline" onClick={() => setSaveStatus("idle")}>Dismiss</button></div>}
 
       {shortcutsOpen && <div className="fixed inset-0 z-[80] grid place-items-center p-4" onMouseDown={() => setShortcutsOpen(false)}>
         <section role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onMouseDown={event => event.stopPropagation()} className="w-full max-w-sm rounded-2xl border border-[#c8ded0] bg-[#fbfdfb] p-5 text-[#183a27] shadow-2xl">
@@ -459,6 +480,7 @@ export function StudioWorkspace() {
           <button type="button" onClick={() => { setLeftTab("design"); setRailPanel(railPanel === "design" ? null : "design"); }} aria-pressed={railPanel === "design"}><SlidersHorizontal size={21}/><span>{t.studio.customize}</span></button>
           <button type="button" onClick={() => { setLeftTab("layers"); setRailPanel(railPanel === "layers" ? null : "layers"); }} aria-pressed={railPanel === "layers"}><Layers3 size={21}/><span>{t.studio.layers}</span></button>
           <button type="button" onClick={() => setShortcutsOpen(true)}><Keyboard size={21}/><span>Help</span></button>
+          <button type="button" onClick={() => { if (window.innerWidth >= 1280) setPropertiesOpen(value => !value); else setTabletRight(value => !value); }} aria-pressed={propertiesOpen || tabletRight}><Settings2 size={21}/><span>{t.studio.properties}</span></button>
           <input ref={uploadRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addImage(file); }} />
         </nav>
         <div className="studio-scroll studio-scroll-visible studio-left-panel hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto border-r border-[#c8ded0] bg-[#fbfdfb] sm:flex">
@@ -503,7 +525,8 @@ export function StudioWorkspace() {
             snapshotRef={snapshotRef}
           />
         </div>
-        <div className="studio-scroll studio-scroll-visible studio-right-panel hidden min-h-0 flex-col overflow-y-auto border-l border-[#c8ded0] bg-[#fbfdfb] p-2.5 xl:flex">
+        <div data-open={propertiesOpen ? "true" : "false"} className="studio-scroll studio-scroll-visible studio-right-panel hidden min-h-0 flex-col overflow-y-auto border-l border-[#c8ded0] bg-[#fbfdfb] p-2.5 xl:flex">
+          <button type="button" onClick={() => setPropertiesOpen(false)} aria-label={t.studio.closePanel} className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-emerald-800 hover:bg-emerald-100"><X size={16}/></button>
           <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1 backdrop-blur">
             {([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => (
               <button key={id} type="button" onClick={() => setRightTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", rightTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
