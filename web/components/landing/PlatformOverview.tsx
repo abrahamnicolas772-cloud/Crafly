@@ -7,7 +7,8 @@ export function PlatformOverview() {
     ["5", "Countries served"],
     [String(PRODUCT_MOCKUPS.length), "Product mockup types"],
   ];
-  // Illustrative marketplace routes on the Natural Earth geographic basemap.
+  // Illustrative regional markers; exact service locations have not been supplied.
+  const connectionPoints = [[120, 86], [160, 98], [183, 110], [195, 134], [207, 148]];
   return <section id="platform-overview" className="px-5 py-20">
     <div className="mx-auto max-w-[1120px]">
       <div className="mb-9 text-center">
@@ -23,6 +24,17 @@ export function PlatformOverview() {
           <span className="absolute left-4 top-4 text-[10px] font-medium uppercase tracking-[.22em] text-emerald-200/70">Global overview</span>
           <svg viewBox="0 0 720 310" className="relative w-full" role="img" aria-label="World map based on Natural Earth geography">
             <image href="/world-natural-earth.svg" width="720" height="310"/>
+            <defs>
+              <radialGradient id="connection-halo"><stop stopColor="#b0ffd0" stopOpacity=".8"/><stop offset="1" stopColor="#48ff9c" stopOpacity="0"/></radialGradient>
+            </defs>
+            <g fill="none" stroke="#b3ffd0" strokeWidth="1.5" strokeDasharray="4 4" opacity=".9">
+              <path d="M120 86 Q143 61 160 98 Q177 87 183 110 Q202 111 195 134 Q206 137 207 148"/>
+            </g>
+            {connectionPoints.map(([x, y]) => <g key={x}>
+              <circle cx={x} cy={y} r="15" fill="url(#connection-halo)"/>
+              <circle cx={x} cy={y} r="6" fill="none" stroke="#8affb8" strokeWidth="1" opacity=".8"/>
+              <circle cx={x} cy={y} r="3" fill="#e2ffeb"/>
+            </g>)}
           </svg>
           <a href="https://www.naturalearthdata.com/" className="absolute bottom-2 right-3 text-[9px] text-emerald-100/60">Map: Natural Earth</a>
         </div>
