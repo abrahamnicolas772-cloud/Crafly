@@ -72,6 +72,7 @@ export function StudioWorkspace() {
   const [products, setProducts] = useState<StoredOptionSet[]>([]);
   const [productPickerOpen, setProductPickerOpen] = useState(false);
   const [leftTab, setLeftTab] = useState<LeftPanelTab>("design");
+  const [railPanel, setRailPanel] = useState<LeftPanelTab | null>(null);
   const [rightTab, setRightTab] = useState<RightPanelTab>("properties");
   const [previewMode, setPreviewMode] = useState<PreviewMode>("edit");
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -451,8 +452,17 @@ export function StudioWorkspace() {
 
       <StudioProductPicker open={productPickerOpen} products={products} selectedId={config.optionSet.id} onClose={closeProductPicker} onSelect={(id) => router.push(`/studio?set=${encodeURIComponent(id)}`)} />
 
-      <div className="studio-editor-layout min-h-0 flex-1 sm:grid sm:grid-rows-[minmax(0,1fr)] sm:grid-cols-[minmax(190px,225px)_minmax(0,1fr)] sm:items-stretch xl:grid-cols-[minmax(205px,235px)_minmax(0,1fr)_minmax(275px,305px)]">
+      <div data-rail-open={railPanel ? "true" : "false"} className="studio-editor-layout min-h-0 flex-1 sm:grid sm:grid-rows-[minmax(0,1fr)] sm:grid-cols-[minmax(190px,225px)_minmax(0,1fr)] sm:items-stretch xl:grid-cols-[minmax(205px,235px)_minmax(0,1fr)_minmax(275px,305px)]">
+        <nav aria-label="Studio tools" className="studio-icon-rail hidden min-h-0 flex-col items-center sm:flex">
+          <button type="button" onClick={addText} disabled={config.optionSet.lockLayers} title={t.studio.text}><Type size={21}/><span>{t.studio.text}</span></button>
+          <button type="button" onClick={() => uploadRef.current?.click()} disabled={config.optionSet.lockLayers} title={t.studio.image}><ImagePlus size={21}/><span>{t.studio.image}</span></button>
+          <button type="button" onClick={() => { setLeftTab("design"); setRailPanel(railPanel === "design" ? null : "design"); }} aria-pressed={railPanel === "design"}><SlidersHorizontal size={21}/><span>{t.studio.customize}</span></button>
+          <button type="button" onClick={() => { setLeftTab("layers"); setRailPanel(railPanel === "layers" ? null : "layers"); }} aria-pressed={railPanel === "layers"}><Layers3 size={21}/><span>{t.studio.layers}</span></button>
+          <button type="button" onClick={() => setShortcutsOpen(true)}><Keyboard size={21}/><span>Help</span></button>
+          <input ref={uploadRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addImage(file); }} />
+        </nav>
         <div className="studio-scroll studio-scroll-visible studio-left-panel hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto border-r border-[#c8ded0] bg-[#fbfdfb] sm:flex">
+          <button type="button" onClick={() => setRailPanel(null)} aria-label={t.studio.closePanel} className="m-2 ml-auto grid h-8 w-8 place-items-center rounded-lg text-emerald-800 hover:bg-emerald-100"><X size={16}/></button>
           <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1.5 backdrop-blur">
             {([["design", SlidersHorizontal, t.studio.customize], ["layers", Layers3, t.studio.layers]] as const).map(([id, Icon, label]) => (
               <button key={id} type="button" onClick={() => setLeftTab(id)} className={cn("inline-flex h-9 items-center justify-center gap-2 rounded-lg text-[11px] font-medium transition", leftTab === id ? "bg-[#17643b] text-white shadow-[0_3px_8px_rgba(23,100,59,.18)]" : "text-[#326044] hover:bg-[#d9efdf] hover:text-[#0b5635]")}><Icon size={14} />{label}</button>
@@ -461,7 +471,6 @@ export function StudioWorkspace() {
           <div className="grid grid-cols-2 gap-2 border-b border-[#dce8df] bg-gradient-to-b from-[#eff8f1] to-[#fbfdfb] p-3">
             <button type="button" disabled={config.optionSet.lockLayers} onClick={addText} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-[#c8dfd0] bg-[#f0f8f2] text-xs font-medium text-[#155c38] transition hover:bg-[#d8efdf] disabled:opacity-40"><Type size={19} />{t.studio.text}</button>
             <button type="button" disabled={config.optionSet.lockLayers} onClick={() => uploadRef.current?.click()} className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-xl border border-[#c8dfd0] bg-[#f0f8f2] text-xs font-medium text-[#155c38] transition hover:bg-[#d8efdf] disabled:opacity-40"><ImagePlus size={19} />{t.studio.image}</button>
-            <input ref={uploadRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addImage(file); }} />
           </div>
           <div className="grid grid-cols-4 gap-1 border-b border-[#dce8df] px-3 py-2" aria-label="Add shapes">
             {([['rectangle','▭'],['circle','○'],['triangle','△'],['line','─']] as const).map(([shape, symbol]) => <button key={shape} type="button" title={`Add ${shape}`} aria-label={`Add ${shape}`} disabled={config.optionSet.lockLayers} onClick={() => { setPreviewMode("edit"); setRightTab("properties"); editor.update(current => addShapeLayer(current, shape)); }} className="grid h-9 place-items-center rounded-lg border border-[#c8dfd0] bg-[#f0f8f2] text-xl text-[#155c38] hover:bg-[#d8efdf] disabled:opacity-40">{symbol}</button>)}
