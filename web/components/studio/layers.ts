@@ -539,11 +539,11 @@ export function alignLayers(
     ...state,
     layers: state.layers.map((layer) => {
       if (!ids.includes(layer.id) || layer.locked) return layer;
-      if (mode === "left") return { ...layer, x: minX + layer.w / 2 };
-      if (mode === "right") return { ...layer, x: maxX - layer.w / 2 };
+      if (mode === "left") return { ...layer, x: (items.length === 1 ? 0 : minX) + layer.w / 2 };
+      if (mode === "right") return { ...layer, x: (items.length === 1 ? 1 : maxX) - layer.w / 2 };
       if (mode === "centerX") return { ...layer, x: items.length === 1 ? 0.5 : midX };
-      if (mode === "top") return { ...layer, y: minY + layer.h / 2 };
-      if (mode === "bottom") return { ...layer, y: maxY - layer.h / 2 };
+      if (mode === "top") return { ...layer, y: (items.length === 1 ? 0 : minY) + layer.h / 2 };
+      if (mode === "bottom") return { ...layer, y: (items.length === 1 ? 1 : maxY) - layer.h / 2 };
       return { ...layer, y: items.length === 1 ? 0.5 : midY };
     }),
   });

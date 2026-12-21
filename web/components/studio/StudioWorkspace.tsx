@@ -23,7 +23,7 @@ import { getTenantConfigAction } from "@/lib/tenant-config-actions";
 import { getStudioDraftAction } from "@/lib/studio-draft-actions";
 import { createStudioOrderAction, getStudioCartAction, saveStudioCartAction } from "@/lib/studio-cart-actions";
 import { OPTION_SETS } from "@/lib/mock-merchant";
-import { ChevronDown, House, ImagePlus, Layers3, LayoutList, Minus, Plus, Settings2, ShoppingBag, SlidersHorizontal, Trash2, Type, X } from "lucide-react";
+import { ChevronDown, House, ImagePlus, Keyboard, Layers3, LayoutList, Minus, Plus, Settings2, ShoppingBag, SlidersHorizontal, Trash2, Type, X } from "lucide-react";
 import { CART_EVENT, cartCount, cartTotal, clearCart, readCart, replaceCart, updateQty, type StudioCartLine } from "@/lib/studio-cart";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -74,6 +74,7 @@ export function StudioWorkspace() {
   const [leftTab, setLeftTab] = useState<LeftPanelTab>("design");
   const [rightTab, setRightTab] = useState<RightPanelTab>("properties");
   const [previewMode, setPreviewMode] = useState<PreviewMode>("edit");
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [tabletRight, setTabletRight] = useState(false);
   const [sheet, setSheet] = useState<MobileSheet | null>(null);
   const [layout, setLayout] = useState<"mobile" | "tablet" | "desktop" | null>(null);
@@ -290,12 +291,23 @@ export function StudioWorkspace() {
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape" && shortcutsOpen) { setShortcutsOpen(false); return; }
       if (event.defaultPrevented || previewMode !== "edit") return;
       const target = event.target as HTMLElement | null;
       const typing = Boolean(target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable));
       if (event.code === "Space" && !typing) event.preventDefault();
       if (typing) return;
       const meta = event.metaKey || event.ctrlKey;
+      if (shortcutsOpen) return;
+      if (event.key === "Escape") {
+        editor.update(current => ({ ...current, selectedIds: [] }), false);
+        return;
+      }
+      if (meta && event.key.toLowerCase() === "a") {
+        event.preventDefault();
+        editor.update(current => ({ ...current, selectedIds: current.layers.filter(layer => layer.side === current.printSide && layer.visible && !layer.locked).map(layer => layer.id) }), false);
+        return;
+      }
       if (meta && event.key.toLowerCase() === "z") {
         event.preventDefault();
         if (event.shiftKey) editor.redo();
@@ -336,7 +348,7 @@ export function StudioWorkspace() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [editor, config.optionSet.lockLayers, previewMode]);
+  }, [editor, config.optionSet.lockLayers, previewMode, shortcutsOpen]);
 
   const loaded = config;
   async function addImage(file: File) {
@@ -413,6 +425,7 @@ export function StudioWorkspace() {
         </button>
         </div>
         <div className="flex min-w-0 items-center justify-end gap-1.5 sm:gap-4 lg:pl-6">
+          <button type="button" onClick={() => setShortcutsOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#55a477]/40 bg-white/10 text-[#d7ffe5] hover:bg-white/20"><Keyboard size={17} /></button>
           <div className="hidden sm:block"><LanguageToggle theme="dark" /></div>
           <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex h-9 items-center gap-2 rounded-xl border border-[#4ade80]/60 bg-[#52d584] px-2.5 text-xs font-semibold text-[#052414] transition hover:bg-[#86efac] sm:px-3" aria-label={t.studio.cartTitle}>
             <ShoppingBag size={15} /><span className="hidden sm:inline">{t.studio.cartTitle}</span><span className="grid min-w-[20px] h-5 place-items-center rounded-full bg-[#073b2a]/15 px-1 text-[10px] font-bold text-[#073b2a]">{cartCount(cartLines)}</span>
@@ -428,6 +441,13 @@ export function StudioWorkspace() {
           </button>
         </div>
       </header>
+
+      {shortcutsOpen && <div className="fixed inset-0 z-[80] grid place-items-center p-4" onMouseDown={() => setShortcutsOpen(false)}>
+        <section role="dialog" aria-modal="true" aria-label="Keyboard shortcuts" onMouseDown={event => event.stopPropagation()} className="w-full max-w-sm rounded-2xl border border-[#c8ded0] bg-[#fbfdfb] p-5 text-[#183a27] shadow-2xl">
+          <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">Keyboard shortcuts</h2><button type="button" autoFocus onClick={() => setShortcutsOpen(false)} aria-label="Close shortcuts" className="grid h-8 w-8 place-items-center rounded-lg hover:bg-emerald-100"><X size={17}/></button></div>
+          <dl className="space-y-2 text-sm">{[["Select all", "Ctrl / ⌘ + A"],["Undo", "Ctrl / ⌘ + Z"],["Redo", "Ctrl / ⌘ + Shift + Z"],["Duplicate", "Ctrl / ⌘ + D"],["Move selection", "Arrow keys"],["Move faster", "Shift + arrows"],["Delete selection", "Delete / Backspace"],["Deselect", "Esc"]].map(([label, key]) => <div key={label} className="flex items-center justify-between gap-3 border-b border-[#e2ece4] pb-2"><dt>{label}</dt><dd className="rounded-md bg-[#e8f4eb] px-2 py-1 text-xs font-medium">{key}</dd></div>)}</dl>
+        </section>
+      </div>}
 
       <StudioProductPicker open={productPickerOpen} products={products} selectedId={config.optionSet.id} onClose={closeProductPicker} onSelect={(id) => router.push(`/studio?set=${encodeURIComponent(id)}`)} />
 
