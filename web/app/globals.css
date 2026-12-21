@@ -649,18 +649,16 @@ body {
   box-shadow: inset 0 0 75px rgba(46,105,60,.11), 0 8px 24px rgba(22,69,34,.09);
 }
 @media (min-width: 1280px) {
-  .studio-light .studio-editor-layout { grid-template-columns: 68px minmax(0,1fr); }
+  .studio-light .studio-editor-layout { grid-template-columns: 68px minmax(0,1fr) 300px; }
   .studio-light .studio-editor-layout > .studio-right-panel {
-    display: none;
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: 0;
-    width: 300px;
-    z-index: 11;
-    box-shadow: -12px 0 28px rgba(20,65,36,.13);
+    display: flex;
+    position: relative;
+    grid-column: 3;
+    grid-row: 1;
+    width: auto;
+    box-shadow: inset 1px 0 rgba(255,255,255,.8);
   }
-  .studio-light .studio-editor-layout > .studio-right-panel[data-open="true"] { display: flex; }
+  .studio-light .studio-right-panel > button[aria-label] { display: none; }
 }
 
 .btn-glass {

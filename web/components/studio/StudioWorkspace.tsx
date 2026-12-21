@@ -482,7 +482,7 @@ export function StudioWorkspace() {
           <button type="button" onClick={() => { setGraphicsOpen(!graphicsOpen); setLeftTab("design"); setRailPanel(graphicsOpen ? null : "design"); }} aria-pressed={graphicsOpen}><Shapes size={21}/><span>Graphics</span></button>
           <button type="button" onClick={() => { setLeftTab("layers"); setRailPanel(railPanel === "layers" ? null : "layers"); }} aria-pressed={railPanel === "layers"}><Layers3 size={21}/><span>{t.studio.layers}</span></button>
           <button type="button" onClick={() => setShortcutsOpen(true)}><Keyboard size={21}/><span>Help</span></button>
-          <button type="button" onClick={() => { if (window.innerWidth >= 1280) setPropertiesOpen(value => !value); else setTabletRight(value => !value); }} aria-pressed={propertiesOpen || tabletRight}><Settings2 size={21}/><span>{t.studio.properties}</span></button>
+          <button type="button" onClick={() => { setRightTab("properties"); if (window.innerWidth >= 1280) { setPropertiesOpen(true); document.getElementById("studio-properties-panel")?.focus(); } else setTabletRight(value => !value); }} aria-pressed={layout === "desktop" || tabletRight}><Settings2 size={21}/><span>{t.studio.properties}</span></button>
           <input ref={uploadRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addImage(file); }} />
         </nav>
         <div className="studio-scroll studio-scroll-visible studio-left-panel hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto border-r border-[#c8ded0] bg-[#fbfdfb] sm:flex">
@@ -536,7 +536,7 @@ export function StudioWorkspace() {
             snapshotRef={snapshotRef}
           />
         </div>
-        <div data-open={propertiesOpen ? "true" : "false"} className="studio-scroll studio-scroll-visible studio-right-panel hidden min-h-0 flex-col overflow-y-auto border-l border-[#c8ded0] bg-[#fbfdfb] p-2.5 xl:flex">
+        <div id="studio-properties-panel" tabIndex={-1} data-open={propertiesOpen ? "true" : "false"} className="studio-scroll studio-scroll-visible studio-right-panel hidden min-h-0 flex-col overflow-y-auto border-l border-[#c8ded0] bg-[#fbfdfb] p-2.5 xl:flex">
           <button type="button" onClick={() => setPropertiesOpen(false)} aria-label={t.studio.closePanel} className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-emerald-800 hover:bg-emerald-100"><X size={16}/></button>
           <div className="sticky top-0 z-10 grid grid-cols-2 gap-1 border-b border-[#dce8df] bg-[#f4f9f5]/95 p-1 backdrop-blur">
             {([["properties", Settings2, t.studio.properties], ["summary", LayoutList, t.studio.recap]] as const).map(([id, Icon, label]) => (
