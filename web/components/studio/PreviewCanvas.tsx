@@ -983,8 +983,8 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
   const toolBtn = "grid h-8 w-8 place-items-center rounded-lg border border-transparent text-[#59645d]/70 transition hover:border-[#22c55e]/25 hover:bg-[#22c55e]/[0.08] hover:text-[#18221b] disabled:opacity-30";
 
   return (
-    <section className="flex min-w-0 flex-col gap-3 xl:min-h-0 xl:flex-1">
-      <div className="flex min-h-10 flex-wrap items-center justify-center gap-2 px-1">
+    <section className="studio-canvas-workspace flex min-w-0 flex-col gap-2 xl:min-h-0 xl:flex-1">
+      <div className="studio-canvas-toolbar flex min-h-10 flex-wrap items-center justify-center gap-2 px-1">
         <div className="flex flex-wrap items-center justify-center gap-2">
           <div className="mr-0.5 inline-flex h-9 rounded-xl border border-[#dce2dd] bg-[#f5f7f5] p-0.5" role="group" aria-label={t.studio.previewMode}>
             <button type="button" onClick={() => onModeChange("edit")} aria-pressed={mode === "edit"} className={`inline-flex items-center gap-1.5 rounded-md px-2 text-[11px] transition ${mode === "edit" ? "bg-[#e9ede9] text-[#18221b]" : "text-[#59645d]/55 hover:text-[#3c473f]/85"}`}>
@@ -1016,7 +1016,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           </button>
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-1 rounded-xl bg-[#eaf2ec] p-1 self-center" role="group" aria-label={t.studio.zone}>
+      <div className="studio-side-switch flex flex-wrap items-center justify-center gap-1 rounded-xl bg-[#eaf2ec] p-1 self-center" role="group" aria-label={t.studio.zone}>
         {([['front', t.studio.front, config.settings.printFront], ['back', t.studio.back, config.settings.printBack], ['sleeve', t.studio.sleeve, config.settings.printSleeve]] as const)
           .filter(([, , enabled]) => enabled)
           .map(([side, label]) => (

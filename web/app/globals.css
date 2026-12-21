@@ -536,6 +536,47 @@ body {
   outline-offset: 2px;
 }
 
+/* Keep editing controls compact and give the product the workspace. */
+.studio-light .studio-canvas-toolbar {
+  justify-content: space-between;
+  padding: 6px 8px;
+  border: 1px solid #c8dbcd;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fff, #f2f8f3);
+  box-shadow: 0 3px 12px rgba(24,70,40,.07), inset 0 1px #fff;
+}
+.studio-light .studio-canvas-toolbar > div { width: 100%; }
+.studio-light .studio-side-switch {
+  padding: 3px;
+  border: 1px solid #bed8c5;
+  background: #e3f1e7;
+  box-shadow: inset 0 1px 3px rgba(30,80,45,.06);
+}
+.studio-light .studio-canvas-workspace { position: relative; }
+.studio-light .studio-center-panel .studio-preview-stage {
+  border-radius: 18px;
+  background-image: radial-gradient(ellipse at 50% 34%, #fff 0%, rgba(249,251,247,.94) 42%, transparent 78%),
+    linear-gradient(rgba(47,98,63,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47,98,63,.045) 1px, transparent 1px);
+  background-size: auto, 28px 28px, 28px 28px;
+  box-shadow: inset 0 1px #fff, inset 0 0 55px rgba(49,101,65,.10), 0 8px 22px rgba(24,70,40,.08);
+}
+.studio-light .studio-left-panel section,
+.studio-light .studio-right-panel aside {
+  border-radius: 14px;
+}
+.studio-light .studio-left-panel section {
+  box-shadow: 0 2px 8px rgba(27,74,39,.045);
+}
+.studio-light .studio-right-panel input:not([type="range"]):not([type="color"]):focus,
+.studio-light .studio-left-panel input:focus {
+  border-color: #23985b;
+  box-shadow: 0 0 0 3px rgba(35,152,91,.12);
+}
+@media (min-width: 1280px) {
+  .studio-light .studio-center-panel { padding: 16px 20px; }
+}
+
 .btn-glass {
   position: relative;
   isolation: isolate;
