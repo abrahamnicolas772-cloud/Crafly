@@ -482,7 +482,7 @@ export function StudioWorkspace() {
           <button type="button" onClick={() => { setGraphicsOpen(!graphicsOpen); setLeftTab("design"); setRailPanel(graphicsOpen ? null : "design"); }} aria-pressed={graphicsOpen}><Shapes size={21}/><span>Graphics</span></button>
           <button type="button" onClick={() => { setLeftTab("layers"); setRailPanel(railPanel === "layers" ? null : "layers"); }} aria-pressed={railPanel === "layers"}><Layers3 size={21}/><span>{t.studio.layers}</span></button>
           <button type="button" onClick={() => setShortcutsOpen(true)}><Keyboard size={21}/><span>Help</span></button>
-          <button type="button" onClick={() => { setRightTab("properties"); if (window.innerWidth >= 1280) { setPropertiesOpen(true); document.getElementById("studio-properties-panel")?.focus(); } else setTabletRight(value => !value); }} aria-pressed={layout === "desktop" || tabletRight}><Settings2 size={21}/><span>{t.studio.properties}</span></button>
+          <button type="button" onClick={() => { setRightTab("properties"); if (window.innerWidth >= 1280) { setPropertiesOpen(true); document.getElementById("studio-properties-panel")?.focus(); } else setTabletRight(value => !value); }}><Settings2 size={21}/><span>{t.studio.properties}</span></button>
           <input ref={uploadRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void addImage(file); }} />
         </nav>
         <div className="studio-scroll studio-scroll-visible studio-left-panel hidden min-h-0 flex-col overflow-x-hidden overflow-y-auto border-r border-[#c8ded0] bg-[#fbfdfb] sm:flex">
