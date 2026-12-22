@@ -52,6 +52,10 @@ export function productRect(img: HTMLImageElement): Rect {
 }
 
 export function printBox(product: Rect, zone: StoredOptionSet, side: import("./types").PrintSide = "front"): Rect {
+  if ((side === "sleeve-left" || side === "sleeve-right") && /\/(?:tee|hoodie)-photo\.png(?:\?.*)?$/i.test(zone.mockupSrc)) {
+    const hoodie = /hoodie/i.test(zone.mockupSrc);
+    return { x: product.x + product.w * 0.39, y: product.y + product.h * (hoodie ? 0.31 : 0.22), w: product.w * 0.23, h: product.h * (hoodie ? 0.43 : 0.18) };
+  }
   if (side === "sleeve-left" || side === "sleeve-right") return { x: product.x + product.w * (side === "sleeve-left" ? 0.04 : 0.75), y: product.y + product.h * 0.23, w: product.w * 0.21, h: product.h * 0.18 };
   if (side === "neck-inner") return { x: product.x + product.w * 0.42, y: product.y + product.h * 0.12, w: product.w * 0.16, h: product.h * 0.08 };
   return {

@@ -1,6 +1,7 @@
 "use client";
 
 import type { StudioConfig } from "@/components/studio/studio-config";
+import { apparelViewSrc, hasApparelSideView } from "@/components/studio/apparel-views";
 import { availablePrintSides, printSideLabel } from "@/components/studio/print-sides";
 import {
   CANVAS_H,
@@ -48,11 +49,7 @@ type DragMode =
 
 const HANDLE = 8;
 
-function backMockupSrc(frontSrc: string) {
-  if (/\/hoodie-photo\.png(?:\?.*)?$/i.test(frontSrc)) return "/products/hoodie-back-photo.png";
-  if (/\/tee-photo\.png(?:\?.*)?$/i.test(frontSrc)) return "/products/tee-back-photo.png";
-  return frontSrc;
-}
+function backMockupSrc(frontSrc: string) { return apparelViewSrc(frontSrc, "back"); }
 
 function wrapCanvasText(ctx: CanvasRenderingContext2D, value: string, maxWidth: number) {
   const words = value.trim().split(/\s+/).filter(Boolean);
@@ -255,9 +252,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
   const configRef = useRef(config);
   configRef.current = config;
   const exportModeRef = useRef(false);
-  const displayedMockupSrc = state.printSide === "back"
-    ? backMockupSrc(config.optionSet.mockupSrc || STUDIO_PRODUCT_SRC)
-    : config.optionSet.mockupSrc || STUDIO_PRODUCT_SRC;
+  const displayedMockupSrc = apparelViewSrc(config.optionSet.mockupSrc || STUDIO_PRODUCT_SRC, state.printSide);
 
   const ensureSize = useCallback((ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => {
     const dpr = window.devicePixelRatio || 1;
@@ -1031,6 +1026,9 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         <p role="status" className="text-xs text-[#52665a]">
           {t.studio.backPhotoNotice}
         </p>
+      ) : null}
+      {mode === "edit" && (state.printSide === "sleeve-left" || state.printSide === "sleeve-right") && !hasApparelSideView(config.optionSet.mockupSrc) ? (
+        <p role="status" className="text-xs text-[#52665a]">{t.studio.backPhotoNotice}</p>
       ) : null}
       <div
         role={mode === "edit" ? "application" : "img"}
