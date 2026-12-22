@@ -11,7 +11,7 @@ export function productSurface(src: string): ProductSurface {
   if (/mug|tumbler|bottle/.test(src)) return "cylinder";
   if (/flower-pot/.test(src)) return "tapered";
   if (/cap/.test(src)) return "cap";
-  if (/phone-case|keychain|pillow/.test(src)) return "rounded";
+  if (/phone-case|keychain|pillow|necklace/.test(src)) return "rounded";
   return "flat";
 }
 
