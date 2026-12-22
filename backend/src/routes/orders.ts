@@ -194,7 +194,7 @@ ordersRouter.get("/:id/review", async (req, res) => {
 
 ordersRouter.patch("/:id/production-file", async (req, res) => {
   const body = z.object({ customizationId: z.string().uuid(), previousId: z.string().uuid(), file: z.object({
-    id: z.string().uuid(), side: z.enum(["front", "back", "sleeve"]), name: z.string().max(160),
+    id: z.string().uuid(), side: z.enum(["front", "back", "sleeve", "sleeve-left", "sleeve-right", "neck-inner"]), name: z.string().max(160),
     width: z.number().int().positive(), height: z.number().int().positive(), dpi: z.number().positive(), warnings: z.array(z.string().max(300)).max(100),
   }) }).parse(req.body);
   const client = await pool.connect();

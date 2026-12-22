@@ -1,6 +1,7 @@
 "use client";
 
 import type { StudioConfig } from "@/components/studio/studio-config";
+import { availablePrintSides, printSideLabel } from "@/components/studio/print-sides";
 import {
   CANVAS_H,
   CANVAS_W,
@@ -284,7 +285,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
   function currentZone(): Rect | null {
     const productImg = productRef.current;
     if (!productImg?.complete || !productImg.naturalWidth) return null;
-    return printBox(productRect(productImg), configRef.current.optionSet);
+    return printBox(productRect(productImg), configRef.current.optionSet, stateRef.current.printSide);
   }
 
   function livePatch(fn: (current: StudioState) => StudioState) {
@@ -343,7 +344,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       ctx.drawImage(productImg, product.x, product.y, product.w, product.h);
       ctx.restore();
     }
-    const zone = product ? printBox(product, cfg.optionSet) : null;
+    const zone = product ? printBox(product, cfg.optionSet, current.printSide) : null;
     const surface = productSurface(cfg.optionSet.mockupSrc);
     if (zone && !exportModeRef.current && mode === "edit") {
       if (gridRef.current) {
@@ -1018,13 +1019,11 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         </div>
       </div>
       <div className="studio-side-switch flex flex-wrap items-center justify-center gap-1 rounded-xl bg-[#eaf2ec] p-1 self-center" role="group" aria-label={t.studio.zone}>
-        {([['front', t.studio.front, config.settings.printFront], ['back', t.studio.back, config.settings.printBack], ['sleeve', t.studio.sleeve, config.settings.printSleeve]] as const)
-          .filter(([, , enabled]) => enabled)
-          .map(([side, label]) => (
+        {availablePrintSides(config.settings, config.optionSet).map((side) => (
             <button key={side} type="button" aria-pressed={state.printSide === side}
               onClick={() => onChange((current) => changePrintSide(current, side))}
               className={`rounded-lg px-4 py-1.5 text-xs font-semibold transition ${state.printSide === side ? "bg-[#17643b] text-white shadow-sm" : "text-[#45634f] hover:bg-white"}`}>
-              {label}
+              {printSideLabel(side, t.studio)}
             </button>
           ))}
       </div>

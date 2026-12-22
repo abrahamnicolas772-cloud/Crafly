@@ -4,7 +4,7 @@ import { AppError } from "../errors.js";
 
 const layerSchema = z.object({
   kind: z.enum(["image", "text", "shape", "clipart"]),
-  visible: z.boolean(), side: z.enum(["front", "back", "sleeve"]),
+  visible: z.boolean(), side: z.enum(["front", "back", "sleeve", "sleeve-left", "sleeve-right", "neck-inner"]),
   x: z.number().min(-2).max(3), y: z.number().min(-2).max(3),
   w: z.number().positive().max(3), h: z.number().positive().max(3),
   rotation: z.number().min(-3600).max(3600),
@@ -23,7 +23,7 @@ const layerSchema = z.object({
   blur: z.number().min(0).max(8).optional(),
 });
 export const exportSchema = z.object({
-  side: z.enum(["front", "back", "sleeve"]),
+  side: z.enum(["front", "back", "sleeve", "sleeve-left", "sleeve-right", "neck-inner"]),
   width: z.number().int().min(1).max(8192), height: z.number().int().min(1).max(8192),
   dpi: z.number().int().min(72).max(1200), layers: z.array(layerSchema).max(60),
 });

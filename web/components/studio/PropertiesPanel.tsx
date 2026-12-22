@@ -14,6 +14,7 @@ import {
   ungroupSelected,
 } from "@/components/studio/layers";
 import { fieldOf, type StudioConfig } from "@/components/studio/studio-config";
+import { availablePrintSides, printSideLabel } from "@/components/studio/print-sides";
 import { STUDIO_FONTS, STUDIO_FONT_WEIGHTS, type StudioState, type TextAlign } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { cn } from "@/lib/cn";
@@ -46,11 +47,7 @@ export function personalizationComplete(state: StudioState, config: StudioConfig
 export function PropertiesPanel({ state, config, onChange, onBeginHistory, onReplaceFile }: Props) {
   const t = useAppCopy();
   const fileRef = useRef<HTMLInputElement>(null);
-  const zones = [
-    { id: "front" as const, on: config.settings.printFront, label: t.studio.front },
-    { id: "back" as const, on: config.settings.printBack, label: t.studio.back },
-    { id: "sleeve" as const, on: config.settings.printSleeve, label: t.studio.sleeve },
-  ].filter((item) => item.on);
+  const zones = availablePrintSides(config.settings, config.optionSet).map(id => ({ id, label: printSideLabel(id, t.studio) }));
   const complete = personalizationComplete(state, config);
   const sku = config.optionSet.sku || config.settings.sku || "—";
   const selected = selectedLayers(state);

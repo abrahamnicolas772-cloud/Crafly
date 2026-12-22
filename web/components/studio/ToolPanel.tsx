@@ -3,6 +3,7 @@
 import { fitImageForPrint, ingestImageFile, uploadPrintQuality, IMAGE_PRESETS } from "@/components/studio/image-edit";
 import type { StudioPatch } from "@/components/studio/history";
 import { addClipartLayer, changePrintSide, patchLayers, sideLayers, upsertImage, upsertText } from "@/components/studio/layers";
+import { availablePrintSides, printSideLabel } from "@/components/studio/print-sides";
 import { allowedFonts, fieldOf, filterText, textMax, type StudioConfig } from "@/components/studio/studio-config";
 import { STUDIO_FONTS, STUDIO_FONT_WEIGHTS, STUDIO_OPTIONS, type PrintSide, type StudioFontId, type StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
@@ -370,11 +371,7 @@ export function ToolPanel({ state, onChange, config }: Props) {
         <legend className="text-xs font-medium text-[#59645d]/65">{t.studio.zone}</legend>
         <div className="mt-2 grid grid-cols-3 gap-1.5">
           {(
-            [
-              ["front", t.studio.front, config.settings.printFront],
-              ["back", t.studio.back, config.settings.printBack],
-              ["sleeve", t.studio.sleeve, config.settings.printSleeve],
-            ] as const
+            availablePrintSides(config.settings, config.optionSet).map(id => [id, printSideLabel(id, t.studio), true] as const)
           )
             .filter(([, , enabled]) => enabled)
             .map(([id, label]) => (

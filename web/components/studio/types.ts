@@ -27,7 +27,7 @@ export const STUDIO_OPTIONS = [
 ] as const;
 
 export type StudioOptionId = (typeof STUDIO_OPTIONS)[number]["id"];
-export type PrintSide = "front" | "back" | "sleeve";
+export type PrintSide = "front" | "back" | "sleeve" | "sleeve-left" | "sleeve-right" | "neck-inner";
 export type StudioSelection = "none" | "image" | "clone" | "text" | "clipart" | "multi";
 export type TextAlign = "left" | "center" | "right";
 export type LayerKind = "image" | "text" | "clipart" | "shape";

@@ -51,7 +51,9 @@ export function productRect(img: HTMLImageElement): Rect {
   return { x: (CANVAS_W - w) / 2, y: Math.max(8, (CANVAS_H - h) / 2 - CANVAS_H * 0.035), w, h };
 }
 
-export function printBox(product: Rect, zone: StoredOptionSet): Rect {
+export function printBox(product: Rect, zone: StoredOptionSet, side: import("./types").PrintSide = "front"): Rect {
+  if (side === "sleeve-left" || side === "sleeve-right") return { x: product.x + product.w * (side === "sleeve-left" ? 0.04 : 0.75), y: product.y + product.h * 0.23, w: product.w * 0.21, h: product.h * 0.18 };
+  if (side === "neck-inner") return { x: product.x + product.w * 0.42, y: product.y + product.h * 0.12, w: product.w * 0.16, h: product.h * 0.08 };
   return {
     x: product.x + zone.printX * product.w,
     y: product.y + zone.printY * product.h,

@@ -35,7 +35,7 @@ export function parseStudioDraft(raw: unknown): StudioDraft | null {
   if (!optionSetId) return null;
   const textAlign: TextAlign =
     raw.textAlign === "left" || raw.textAlign === "right" || raw.textAlign === "center" ? raw.textAlign : "center";
-  const printSide: PrintSide = raw.printSide === "back" || raw.printSide === "sleeve" ? raw.printSide : "front";
+  const printSide: PrintSide = raw.printSide === "back" || raw.printSide === "sleeve" || raw.printSide === "sleeve-left" || raw.printSide === "sleeve-right" || raw.printSide === "neck-inner" ? raw.printSide : "front";
   const fontId: StudioFontId = STUDIO_FONTS.some((font) => font.id === raw.fontId) ? raw.fontId as StudioFontId : "script";
   const optionId: StudioOptionId =
     raw.optionId === "oversize" || raw.optionId === "fitted" || raw.optionId === "classic" ? raw.optionId : "classic";

@@ -69,7 +69,7 @@ export function parseLayer(raw: unknown, fallbackId: string, fallbackSide: Print
   const num = (value: unknown, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);
   return {
     ...base,
-    side: item.side === "front" || item.side === "back" || item.side === "sleeve" ? item.side : fallbackSide,
+    side: item.side === "front" || item.side === "back" || item.side === "sleeve" || item.side === "sleeve-left" || item.side === "sleeve-right" || item.side === "neck-inner" ? item.side : fallbackSide,
     visible: item.visible !== false,
     locked: Boolean(item.locked),
     x: num(item.x, base.x),

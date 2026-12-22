@@ -1,5 +1,7 @@
 "use client";
 
+import { ALL_PRINT_SIDES, printSideLabel } from "@/components/studio/print-sides";
+
 import { containsForbidden, fieldOf, productionFileName, studioTotalFor, type StudioConfig } from "@/components/studio/studio-config";
 import { serializeStudioDraft, writeStudioDraft } from "@/components/studio/studio-draft";
 import { productionWarnings, uploadProductionPng, type ProductionFile } from "@/components/studio/production-export";
@@ -82,9 +84,9 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
   const dropdown = fieldOf(config, "dropdown");
   const choice = dropdown?.choices?.[state.choiceIndex];
   const visibleLayers = state.layers.filter((layer) => layer.visible && (layer.kind === "text" ? Boolean(layer.text.trim()) : Boolean(layer.src || layer.originalSrc || layer.clipartId)));
-  const exportSides = (["front", "back", "sleeve"] as const).filter((side) => visibleLayers.some((layer) => layer.side === side));
+  const exportSides = ALL_PRINT_SIDES.filter((side) => visibleLayers.some((layer) => layer.side === side));
   const qualityWarnings = exportSides.flatMap((side) => productionWarnings(state, config, side));
-  const sideLabel = (side: StudioState["printSide"]) => side === "front" ? t.studio.front : side === "back" ? t.studio.back : t.studio.sleeve;
+  const sideLabel = (side: StudioState["printSide"]) => printSideLabel(side, t.studio);
 
   async function downloadSide(side: StudioState["printSide"]) {
     if (exporting || (!canExport && !canPreviewExport)) return;
@@ -142,8 +144,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
           warnings: productionWarnings(state, config, side) });
       }
       const sides = new Set(state.layers.filter((layer) => layer.visible).map((layer) => layer.side));
-      const side = ([['front', t.studio.front], ['back', t.studio.back], ['sleeve', t.studio.sleeve]] as const)
-        .filter(([id]) => sides.has(id)).map(([, label]) => label).join(" / ") || t.studio.front;
+      const side = exportSides.filter(id => sides.has(id)).map(sideLabel).join(" / ") || t.studio.front;
       const optionLabel = choice?.label ?? option?.label ?? "";
       addCartLine({
         productId: config.optionSet.id,
@@ -285,7 +286,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
           {exportSides.map((side) => (
             <button key={side} type="button" disabled={exporting || (!canExport && !canPreviewExport)} onClick={() => void downloadSide(side)}
               className="h-10 w-full rounded-xl border border-[#b9dfc4] bg-[#effaf2] text-xs font-semibold text-[#17643b] hover:bg-[#d9efdf] disabled:opacity-50">
-              PNG ↓ · {side === "front" ? t.studio.front : side === "back" ? t.studio.back : t.studio.sleeve}
+              PNG ↓ · {sideLabel(side)}
             </button>
           ))}
         </div>

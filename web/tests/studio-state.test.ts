@@ -5,6 +5,15 @@ import { parseStudioDraft, serializeStudioDraft } from "../components/studio/stu
 import { INITIAL_STUDIO } from "../components/studio/types";
 import { pngWithDpi } from "../components/studio/production-export";
 
+test("apparel print sides retain separate designs in a saved draft", () => {
+  const sides = ["front", "back", "sleeve-left", "sleeve-right", "neck-inner"] as const;
+  let state = INITIAL_STUDIO;
+  for (const side of sides) state = upsertText(changePrintSide(state, side), side);
+  const restored = parseStudioDraft(JSON.parse(JSON.stringify(serializeStudioDraft(state, "hoodie"))));
+  assert.ok(restored);
+  assert.deepEqual(restored.layers.map(({ side, text }) => [side, text]), sides.map(side => [side, side]));
+});
+
 test("front and back retain independent text through draft serialization", () => {
   let state = upsertText(INITIAL_STUDIO, "Front");
   state = upsertText(changePrintSide(state, "back"), "Back");

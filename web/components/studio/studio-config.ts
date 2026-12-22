@@ -52,6 +52,8 @@ export function studioTotalFor(state: StudioState, config: StudioConfig) {
   if (sides.has("front")) total += config.optionSet.extraFront;
   if (sides.has("back")) total += config.optionSet.extraBack;
   if (sides.has("sleeve")) total += config.optionSet.extraSleeve;
+  if (sides.has("sleeve-left")) total += config.optionSet.extraSleeve;
+  if (sides.has("sleeve-right")) total += config.optionSet.extraSleeve;
   total += config.optionSet.extraShopify;
   return total;
 }

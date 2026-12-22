@@ -22,7 +22,7 @@ const CartLine = z.object({
   total: z.number().min(0).max(100000),
   currency: z.enum(["USD", "EUR", "CAD"]).optional(),
   design: z.record(z.string(), z.unknown()).optional(),
-  productionFiles: z.array(z.object({ id: z.string().uuid(), side: z.enum(["front", "back", "sleeve"]), name: z.string().max(160), width: z.number().int().positive(), height: z.number().int().positive(), dpi: z.number().positive(), warnings: z.array(z.string().max(300)).max(100) })).max(3).optional(),
+  productionFiles: z.array(z.object({ id: z.string().uuid(), side: z.enum(["front", "back", "sleeve", "sleeve-left", "sleeve-right", "neck-inner"]), name: z.string().max(160), width: z.number().int().positive(), height: z.number().int().positive(), dpi: z.number().positive(), warnings: z.array(z.string().max(300)).max(100) })).max(5).optional(),
   qty: z.number().int().min(1).max(99),
 });
 
