@@ -229,7 +229,10 @@ export function StudioWorkspace() {
         }
       } catch { /* Storage can be unavailable in private browsing. */ }
       const draft = parseStudioDraft(pending) ?? parseStudioDraft(draftResult.data) ?? (process.env.NODE_ENV !== "production" ? readStudioDraft() : null);
-      const next = createStudioConfig(settings, products, setParam ?? draft?.optionSetId);
+      // A normal Studio visit starts on the mug. Explicit links and payment
+      // returns retain the product associated with the design.
+      const pendingDraft = parseStudioDraft(pending);
+      const next = createStudioConfig(settings, products, setParam ?? pendingDraft?.optionSetId ?? "os-mug");
       setProducts(products);
       setConfig(next);
       const restoreState =
