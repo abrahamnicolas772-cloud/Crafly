@@ -84,7 +84,7 @@ export function SummaryPanel({ state, config, captureSnapshot, captureMockup }: 
   const dropdown = fieldOf(config, "dropdown");
   const choice = dropdown?.choices?.[state.choiceIndex];
   const visibleLayers = state.layers.filter((layer) => layer.visible && (layer.kind === "text" ? Boolean(layer.text.trim()) : Boolean(layer.src || layer.originalSrc || layer.clipartId)));
-  const exportSides = ALL_PRINT_SIDES.filter((side) => visibleLayers.some((layer) => layer.side === side));
+  const exportSides = ALL_PRINT_SIDES.filter((side) => side === state.printSide || visibleLayers.some((layer) => layer.side === side));
   const qualityWarnings = exportSides.flatMap((side) => productionWarnings(state, config, side));
   const sideLabel = (side: StudioState["printSide"]) => printSideLabel(side, t.studio);
 

@@ -624,6 +624,13 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       const image = new Image();
       image.src = src;
       try { await image.decode(); } catch { throw new Error("Product preview could not be loaded."); }
+      await Promise.all(stateRef.current.layers.filter(l => l.visible && l.side === side && l.kind === "image").map(async l => {
+        const url = l.originalSrc || l.src;
+        if (!url) return;
+        let asset = imageCache.current.get(url);
+        if (!asset) { asset = new Image(); asset.src = url; imageCache.current.set(url, asset); }
+        try { await asset.decode(); } catch { throw new Error("Your uploaded image could not be loaded. Upload it again before exporting."); }
+      }));
       const canvas = canvasRef.current;
       if (!canvas) return null;
       const previous = stateRef.current, previousImage = productRef.current;
