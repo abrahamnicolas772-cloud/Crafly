@@ -107,6 +107,7 @@ export function StudioWorkspace() {
   const replaceRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
   const snapshotRef = useRef<(() => string | null) | null>(null);
+  const mockupRef = useRef<((side: import("./types").PrintSide) => Promise<Blob | null>) | null>(null);
   const closeProductPicker = useCallback(() => setProductPickerOpen(false), []);
 
   useEffect(() => {
@@ -416,7 +417,7 @@ export function StudioWorkspace() {
     );
   }
   function renderRecap() {
-    return <SummaryPanel state={editor.state} config={loaded} captureSnapshot={() => snapshotRef.current?.() ?? null} />;
+    return <SummaryPanel state={editor.state} config={loaded} captureSnapshot={() => snapshotRef.current?.() ?? null} captureMockup={(side) => mockupRef.current?.(side) ?? Promise.resolve(null)} />;
   }
 
   function openImageProperties() {
@@ -534,6 +535,7 @@ export function StudioWorkspace() {
             canUndo={editor.canUndo}
             canRedo={editor.canRedo}
             snapshotRef={snapshotRef}
+              mockupRef={mockupRef}
           />
         </div>
         <div id="studio-properties-panel" tabIndex={-1} data-open={propertiesOpen ? "true" : "false"} className="studio-scroll studio-scroll-visible studio-right-panel hidden min-h-0 flex-col overflow-y-auto border-l border-[#c8ded0] bg-[#fbfdfb] p-2.5 xl:flex">

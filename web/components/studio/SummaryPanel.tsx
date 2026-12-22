@@ -18,7 +18,7 @@ import { serverExport } from "./server-export";
 
 type CartState = "idle" | "loading" | "success";
 
-export function SummaryPanel({ state, config, captureSnapshot }: { state: StudioState; config: StudioConfig; captureSnapshot: () => string | null }) {
+export function SummaryPanel({ state, config, captureSnapshot, captureMockup }: { state: StudioState; config: StudioConfig; captureSnapshot: () => string | null; captureMockup: (side: StudioState["printSide"]) => Promise<Blob | null> }) {
   const t = useAppCopy();
   const [cart, setCart] = useState<CartState>("idle");
   const [draft, setDraft] = useState<string | null>(null);
@@ -93,7 +93,10 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     setExporting(true);
     setDraftError(false);
     try {
-      const blob = await serverExport(state, config, side);
+      const blob = await captureMockup(side);
+      if (!blob) throw new Error("Product preview is unavailable. Please try again.");
+      // Reserve the same server-side export entitlement used by production PNGs.
+      await serverExport(state, config, side);
       if (!canExport) setAccess(current => current ? { ...current, preview: false, trial: false } : current);
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -289,7 +292,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
           {exportSides.map((side) => (
             <button key={side} type="button" disabled={exporting || (!canExport && !canPreviewExport)} onClick={() => void downloadSide(side)}
               className="h-10 w-full rounded-xl border border-[#b9dfc4] bg-[#effaf2] text-xs font-semibold text-[#17643b] hover:bg-[#d9efdf] disabled:opacity-50">
-              PNG ↓ · {sideLabel(side)}
+              Mockup PNG ↓ · {sideLabel(side)}
             </button>
           ))}
         </div>

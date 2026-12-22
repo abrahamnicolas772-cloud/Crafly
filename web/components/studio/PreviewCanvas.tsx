@@ -36,6 +36,7 @@ type Props = {
   canUndo: boolean;
   canRedo: boolean;
   snapshotRef: MutableRefObject<(() => string | null) | null>;
+  mockupRef: MutableRefObject<((side: StudioState["printSide"]) => Promise<Blob | null>) | null>;
 };
 
 type Handle = "nw" | "ne" | "sw" | "se" | "rot";
@@ -241,7 +242,7 @@ function visiblePhotoBounds(image: HTMLImageElement): Rect {
   return bounds;
 }
 
-export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onBeginHistory, onUndo, onRedo, canUndo, canRedo, snapshotRef }: Props) {
+export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onBeginHistory, onUndo, onRedo, canUndo, canRedo, snapshotRef, mockupRef }: Props) {
   const t = useAppCopy();
   const [showGrid, setShowGrid] = useState(false);
   const gridRef = useRef(showGrid);
@@ -261,6 +262,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
   const configRef = useRef(config);
   configRef.current = config;
   const exportModeRef = useRef(false);
+  const mockupExportRef = useRef(false);
   const displayedMockupSrc = apparelViewSrc(config.optionSet.mockupSrc || STUDIO_PRODUCT_SRC, state.printSide);
 
   const ensureSize = useCallback((ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => {
@@ -313,7 +315,11 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     const current = stateRef.current;
     const cfg = configRef.current;
     ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
-    if (!cfg.settings.transparentBg && exportModeRef.current) {
+    if (mockupExportRef.current) {
+      const bg = ctx.createLinearGradient(0, 0, CANVAS_W, CANVAS_H);
+      bg.addColorStop(0, "#f6f3ef"); bg.addColorStop(1, "#e5e0d9");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    } else if (!cfg.settings.transparentBg && exportModeRef.current) {
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
     }
@@ -339,7 +345,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           y: CANVAS_H / 2 - (bounds.y + bounds.h / 2) * h, w, h };
       }
       ctx.save();
-      if (!exportModeRef.current) {
+      if (!exportModeRef.current || mockupExportRef.current) {
         ctx.shadowColor = "rgba(16, 39, 26, 0.30)";
         ctx.shadowBlur = 28;
         ctx.shadowOffsetX = 8;
@@ -385,7 +391,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
     if (zone) {
       const destination = ctx;
       let artwork: HTMLCanvasElement | null = null;
-      if (!exportModeRef.current && productImg && product) {
+      if ((!exportModeRef.current || mockupExportRef.current) && productImg && product) {
         artwork = document.createElement("canvas");
         artwork.width = Math.ceil(zone.w * 2);
         artwork.height = Math.ceil(zone.h * 2);
@@ -611,6 +617,36 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
       snapshotRef.current = null;
     };
   }, [captureSnapshot, snapshotRef]);
+
+  useEffect(() => {
+    mockupRef.current = async (side) => {
+      const src = apparelViewSrc(configRef.current.optionSet.mockupSrc || STUDIO_PRODUCT_SRC, side);
+      const image = new Image();
+      image.src = src;
+      try { await image.decode(); } catch { throw new Error("Product preview could not be loaded."); }
+      const canvas = canvasRef.current;
+      if (!canvas) return null;
+      const previous = stateRef.current, previousImage = productRef.current;
+      try {
+        stateRef.current = { ...previous, printSide: side, selectedIds: [], zoom: 1, panX: 0, panY: 0 };
+        productRef.current = image;
+        exportModeRef.current = true;
+        mockupExportRef.current = true;
+        draw();
+        // Copy synchronously before restoring the editor canvas.
+        const copy = document.createElement("canvas");
+        copy.width = canvas.width; copy.height = canvas.height;
+        const context = copy.getContext("2d");
+        if (!context) return null;
+        context.drawImage(canvas, 0, 0);
+        return new Promise<Blob | null>(resolve => copy.toBlob(resolve, "image/png"));
+      } finally {
+        stateRef.current = previous; productRef.current = previousImage;
+        exportModeRef.current = false; mockupExportRef.current = false; draw();
+      }
+    };
+    return () => { mockupRef.current = null; };
+  }, [draw, mockupRef]);
 
   useEffect(() => {
     const img = new Image();
