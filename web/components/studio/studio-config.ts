@@ -12,7 +12,9 @@ export function fieldOf(config: StudioConfig, type: OptionFieldConfig["type"]): 
 }
 
 export function createStudioConfig(settings: MerchantSettingsData, sets: OptionSet[], setId?: string | null): StudioConfig {
-  const optionSet = sets.find((item) => item.id === setId) ?? sets.find((item) => item.active) ?? sets[0] ?? OPTION_SETS[0];
+  const optionSet = (setId ? sets.find((item) => item.id === setId) : undefined)
+    ?? sets.find((item) => item.id === "os-mug" && item.active)
+    ?? sets.find((item) => item.active) ?? sets[0] ?? OPTION_SETS[0];
   return { settings, optionSet };
 }
 

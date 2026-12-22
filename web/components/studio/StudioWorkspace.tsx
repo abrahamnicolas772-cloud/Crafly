@@ -217,7 +217,7 @@ export function StudioWorkspace() {
           ...(areaMigration && usesDefaultArea ? { printX: areaMigration.to[0], printY: areaMigration.to[1], printW: areaMigration.to[2], printH: areaMigration.to[3] } : {}),
         } : parsed.data];
       });
-      const studioPresets = OPTION_SETS.filter((set) => ["os-tumbler", "os-flower-pot", "os-cap", "os-bottle", "os-pillow", "os-necklace"].includes(set.id));
+      const studioPresets = OPTION_SETS.filter((set) => ["os-mug", "os-tumbler", "os-flower-pot", "os-cap", "os-bottle", "os-pillow", "os-necklace"].includes(set.id));
       const additions = studioPresets.filter((preset) => !sets.some((set) => set.id === preset.id)).map((set) => optionSetSchema.parse(set));
       const products = sets.length ? [...sets, ...additions] : OPTION_SETS.map((set) => optionSetSchema.parse(set));
       let pending: unknown = null;
@@ -238,7 +238,7 @@ export function StudioWorkspace() {
           : {
               ...INITIAL_STUDIO,
               color: next.settings.brandColor,
-              text: INITIAL_STUDIO.text || next.settings.shopName.slice(0, 12),
+                text: INITIAL_STUDIO.text || next.settings.shopName.slice(0, 12),
             };
       editor.replace({ ...restoreState, zoom: 1, panX: 0, panY: 0 });
       for (const font of next.settings.customFonts) {
