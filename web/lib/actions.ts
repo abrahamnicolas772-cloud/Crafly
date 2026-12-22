@@ -110,10 +110,10 @@ export async function loginAction(_prev: AuthState, formData: FormData) {
   });
   const from = String(formData.get("from") || "");
   if (from === "/merchant/integrations" && user.role === "merchant") redirect("/merchant/integrations");
-  if (from === "/studio" && user.role !== "client") redirect("/studio");
+  if (from === "/studio") redirect("/studio");
   if (from.startsWith("/studio") || from.startsWith("/pricing") || from.startsWith("/pay") || from.startsWith("/checkout")) {
+    if (/^\/checkout\?plan=(starter|pro|scale)(&billing=annual)?$/.test(from) || from === "/checkout") redirect(from);
     if (canAccessStudio(user)) redirect("/studio");
-    if (from.startsWith("/checkout")) redirect(from);
     redirect("/pricing");
   }
   redirect(homeForRole(user));
@@ -144,6 +144,9 @@ export async function registerAction(prev: AuthState, formData: FormData) {
   } catch {
     return { error: "Cannot reach the account server. Please try again." };
   }
+  const from = String(formData.get("from") || "");
+  const destination = /^\/checkout\?plan=(starter|pro|scale)(&billing=annual)?$/.test(from) ? from : "/studio";
+  cookies().set("studio_return", destination, { path: "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 86400 });
   redirect("/verify-email?sent=1");
 }
 

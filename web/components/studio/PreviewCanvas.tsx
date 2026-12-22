@@ -18,7 +18,7 @@ import {
 } from "@/components/studio/print-zone";
 import { drawEditedImage } from "@/components/studio/image-edit";
 import { changePrintSide, patchLayers, removeLayers, sideLayers, syncLegacyFields } from "@/components/studio/layers";
-import { boxToLayer, layerWorldBox, snapArtworkToPrintCenter, snapLayer, type Guide } from "@/components/studio/snap";
+import { boxToLayer, constrainTextToZone, layerWorldBox, snapArtworkToPrintCenter, snapLayer, type Guide } from "@/components/studio/snap";
 import { fontFamily, STUDIO_PRODUCT_SRC, VIEW_ZOOM_MAX, VIEW_ZOOM_MIN, type StudioLayer, type StudioState } from "@/components/studio/types";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { Eye, Grid3X3, Maximize2, MousePointer2, Redo2, RotateCcw, Undo2, ZoomIn, ZoomOut } from "lucide-react";
@@ -52,7 +52,16 @@ const HANDLE = 8;
 function backMockupSrc(frontSrc: string) { return apparelViewSrc(frontSrc, "back"); }
 
 function wrapCanvasText(ctx: CanvasRenderingContext2D, value: string, maxWidth: number) {
-  const words = value.trim().split(/\s+/).filter(Boolean);
+  const words = value.trim().split(/\s+/).filter(Boolean).flatMap(word => {
+    const pieces: string[] = [];
+    let part = "";
+    for (const char of Array.from(word)) {
+      if (part && ctx.measureText(part + char).width > maxWidth) { pieces.push(part); part = ""; }
+      part += char;
+    }
+    if (part) pieces.push(part);
+    return pieces;
+  });
   const lines: string[] = [];
   let line = "";
   for (const word of words) {
@@ -418,22 +427,22 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           const familyVariable = /^var\((--[\w-]+)/.exec(configuredFamily)?.[1];
           const canvasFamily = familyVariable ? getComputedStyle(document.body).getPropertyValue(familyVariable).trim() : configuredFamily;
           const weight = layer.bold ? Math.max(layer.fontWeight, 700) : layer.fontWeight;
-          const maxWidth = Math.max(8, box.w - 12);
-          const maxHeight = Math.max(8, box.h - 8);
+          const maxWidth = Math.max(1, box.w - Math.min(12, box.w * 0.1));
+          const maxHeight = Math.max(1, box.h - Math.min(8, box.h * 0.1));
           let lines: string[] = [];
           let lineHeight = px * 1.16;
           do {
             ctx.font = `${layer.italic ? "italic " : ""}${weight} ${px}px ${canvasFamily || "sans-serif"}`;
             lines = wrapCanvasText(ctx, layer.text, maxWidth);
             lineHeight = px * 1.16;
-            if (lines.length * lineHeight <= maxHeight || px <= Math.max(8, cfg.settings.minFontPx)) break;
-            px = Math.max(Math.max(8, cfg.settings.minFontPx), px - 1);
+            if (lines.length * lineHeight <= maxHeight || px <= 1) break;
+            px = Math.max(1, px - 1);
           } while (true);
           ctx.font = `${layer.italic ? "italic " : ""}${weight} ${px}px ${canvasFamily || "sans-serif"}`;
           ctx.textAlign = layer.align;
           ctx.textBaseline = "middle";
           ctx.shadowBlur = 0;
-          if (cfg.optionSet.curvedText) {
+          if (cfg.optionSet.curvedText && layer.text.length <= 12 && box.h >= 150 && box.w >= 150) {
             const chars = Array.from(layer.text);
             chars.forEach((char, index) => {
               const angle = (index - chars.length / 2) * 0.18;
@@ -782,7 +791,7 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
           layers: item.layers.map((layer) => {
             const origin = drag.origins[layer.id];
             if (!origin || layer.locked) return layer;
-            return { ...layer, x: origin.x + dx, y: origin.y + dy };
+            return constrainTextToZone({ ...layer, x: origin.x + dx, y: origin.y + dy }, zone);
           }),
         };
         const moving = next.layers.find((layer) => layer.id === drag.ids[0]);
@@ -794,7 +803,8 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
             : snapLayer(box, others, zone, { w: CANVAS_W, h: CANVAS_H }, item.snapTolerance);
           guidesRef.current = snapped.guides;
           const mapped = boxToLayer(zone, { ...box, x: snapped.x, y: snapped.y });
-          next = patchLayers(next, [moving.id], { x: mapped.x, y: mapped.y });
+          const constrained = constrainTextToZone({ ...moving, x: mapped.x, y: mapped.y }, zone);
+          next = patchLayers(next, [moving.id], constrained);
         } else {
           guidesRef.current = [];
         }
@@ -837,13 +847,16 @@ export function PreviewCanvas({ state, config, mode, onModeChange, onChange, onB
         y = drag.handle.includes("n") ? anchorY - h : anchorY;
       }
       const mapped = boxToLayer(zone, { x, y, w, h });
-      livePatch((item) => patchLayers(item, [drag.id], mapped));
+      livePatch((item) => patchLayers(item, [drag.id], constrainTextToZone({ ...origin, ...mapped }, zone)));
       return;
     }
     if (drag.type === "rotate") {
       const ang = Math.atan2(world.y - drag.cy, world.x - drag.cx);
       const deg = drag.origin + ((ang - drag.startAng) * 180) / Math.PI;
-      livePatch((item) => patchLayers(item, [drag.id], { rotation: Math.round(deg) }));
+      livePatch((item) => {
+        const layer = item.layers.find(l => l.id === drag.id);
+        return layer ? patchLayers(item, [drag.id], constrainTextToZone({ ...layer, rotation: Math.round(deg) }, zone)) : item;
+      });
     }
   }
 

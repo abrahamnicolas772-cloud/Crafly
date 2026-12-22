@@ -66,7 +66,8 @@ billingRouter.get("/access", requireStaff, async (req, res) => {
     [req.auth!.tenantId],
   );
   const credit = await pool.query("SELECT 1 FROM export_credits WHERE tenant_id=$1 AND used_at IS NULL LIMIT 1", [req.auth!.tenantId]);
-  res.json({ allowed: req.auth!.role === "admin" || Boolean(result.rows.length), credit: Boolean(credit.rows.length) });
+  const trial = await pool.query("SELECT 1 FROM studio_trials WHERE tenant_id=$1 AND used_at IS NULL", [req.auth!.tenantId]);
+  res.json({ allowed: req.auth!.role === "admin" || Boolean(result.rows.length), credit: Boolean(credit.rows.length), trial: Boolean(trial.rows.length) });
 });
 billingRouter.get("/status", requireStaff, async (req, res) => {
   const row = (await pool.query(`SELECT plan, status FROM tenant_subscriptions WHERE tenant_id=$1`, [req.auth!.tenantId])).rows[0];

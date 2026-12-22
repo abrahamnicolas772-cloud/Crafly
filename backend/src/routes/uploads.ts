@@ -27,11 +27,13 @@ uploadsRouter.post("/render-export", requireStaff, async (req, res) => {
     UNION ALL SELECT 1 FROM paypal_subscriptions WHERE tenant_id=$1 AND status='ACTIVE' LIMIT 1`, [tenantId]);
   if (!access.rows.length && req.auth!.role !== "admin") {
     const credit = await pool.query("SELECT 1 FROM export_credits WHERE tenant_id=$1 AND used_at IS NULL LIMIT 1", [tenantId]);
-    if (!credit.rows.length) throw new AppError(402, "Purchase an export first.", "EXPORT_CREDIT_REQUIRED");
+    const trial = await pool.query("SELECT 1 FROM studio_trials WHERE tenant_id=$1 AND used_at IS NULL", [tenantId]);
+    if (!credit.rows.length && !trial.rows.length) throw new AppError(402, "Purchase an export first.", "EXPORT_CREDIT_REQUIRED");
   }
   const png = await renderExport(input);
   if (!access.rows.length && req.auth!.role !== "admin") {
-    const credit = await pool.query(`UPDATE export_credits SET used_at=now() WHERE id=(
+    const trial = await pool.query("UPDATE studio_trials SET used_at=now() WHERE tenant_id=$1 AND used_at IS NULL RETURNING tenant_id", [tenantId]);
+    const credit = trial.rows.length ? trial : await pool.query(`UPDATE export_credits SET used_at=now() WHERE id=(
       SELECT id FROM export_credits WHERE tenant_id=$1 AND used_at IS NULL ORDER BY created_at
       FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING id`, [tenantId]);
     if (!credit.rows.length) throw new AppError(402, "Purchase an export first.", "EXPORT_CREDIT_REQUIRED");

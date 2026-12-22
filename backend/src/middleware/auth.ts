@@ -55,7 +55,7 @@ export async function requireStaff(req: Request, _res: Response, next: NextFunct
     if (!req.auth || req.auth.via !== "jwt") {
       throw new AppError(401, "Staff session required", "UNAUTHENTICATED");
     }
-    if (!req.originalUrl.startsWith("/v1/billing/") && !req.originalUrl.startsWith("/v1/paypal/")) {
+    if (!req.originalUrl.startsWith("/v1/billing/") && !req.originalUrl.startsWith("/v1/paypal/") && !req.originalUrl.startsWith("/v1/uploads/render-export")) {
       await requireCurrentSubscription(req.auth.tenantId);
     }
     next();

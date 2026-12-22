@@ -94,7 +94,7 @@ export function LoginForm({ from, turnstileSiteKey }: { from?: string; turnstile
 
       <p className="pt-2 text-center text-xs text-white/40">
         {t.auth.noAccount}{" "}
-        <Link href="/signup" className="text-white/80 hover:text-white">
+        <Link href={`/signup${from ? `?from=${encodeURIComponent(from)}` : ""}`} className="text-white/80 hover:text-white">
           {t.auth.createAccount}
         </Link>
       </p>

@@ -11,6 +11,7 @@ const layerSchema = z.object({
   src: z.string().nullable().optional(), originalSrc: z.string().nullable().optional(),
   text: z.string().max(500).optional(), color: z.string().regex(/^#[a-f0-9]{6}$/i).optional(),
   fontSize: z.number().min(1).max(1000).optional(), bold: z.boolean().optional(),
+  italic: z.boolean().optional(), fontWeight: z.number().int().min(100).max(900).optional(), align: z.enum(["left", "center", "right"]).optional(),
   cropX: z.number().min(0).max(1).optional(), cropY: z.number().min(0).max(1).optional(),
   cropW: z.number().positive().max(1).optional(), cropH: z.number().positive().max(1).optional(),
   flipH: z.boolean().optional(), flipV: z.boolean().optional(),
@@ -80,9 +81,13 @@ export async function renderExport(input: z.infer<typeof exportSchema>) {
       }
     } else {
       const color = layer.color || "#000000";
-      const size = Math.min(h, Math.max(8, (layer.fontSize || 42) * Math.min(width / 450, height / 600)));
+      const chars = Array.from(layer.text || "");
+      const size = Math.max(1, Math.min(h * 0.8, (layer.fontSize || 42) * Math.min(width / 450, height / 600), (w * 0.9) / Math.max(1, chars.length * 0.65)));
+      const align = layer.align || "center";
+      const textX = align === "left" ? "5%" : align === "right" ? "95%" : "50%";
+      const anchor = align === "left" ? "start" : align === "right" ? "end" : "middle";
       const content = layer.kind === "shape" ? `<rect width="100%" height="100%" fill="${color}"/>` :
-        `<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="${color}" font-family="sans-serif" font-weight="${layer.bold ? 700 : 400}" font-size="${size}">${escapeXml(layer.text || "")}</text>`;
+        `<text x="${textX}" y="50%" dominant-baseline="middle" text-anchor="${anchor}" fill="${color}" font-family="sans-serif" font-weight="${layer.bold ? 700 : layer.fontWeight || 400}" font-style="${layer.italic ? "italic" : "normal"}" font-size="${size}" textLength="${Math.max(1, Math.min(w * 0.9, chars.length * size * 0.65))}" lengthAdjust="spacingAndGlyphs">${escapeXml(layer.text || "")}</text>`;
       image = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${content}</svg>`)).png().toBuffer();
     }
     const rotated = await sharp(image).rotate(layer.rotation, { background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer({ resolveWithObject: true });

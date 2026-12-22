@@ -141,6 +141,7 @@ authRouter.post("/register", async (req, res) => {
        RETURNING id, tenant_id, email, role, created_at`,
       [tenant.rows[0].id, body.email.toLowerCase(), passwordHash],
     );
+    await client.query("INSERT INTO studio_trials (tenant_id) VALUES ($1) ON CONFLICT DO NOTHING", [tenant.rows[0].id]);
     const verification = randomBytes(32).toString("base64url");
     await client.query(
       "INSERT INTO email_verification_tokens (user_id, token_hash, expires_at) VALUES ($1,$2,now() + interval '24 hours')",

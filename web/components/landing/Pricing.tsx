@@ -76,8 +76,8 @@ export function Pricing({ checkout = false }: { checkout?: boolean }) {
                       <span>{t.pricing.choose} {plan.name}</span>
                     </Link>
                   ) : (
-                    <HardLink href="/signup" className={`mt-6 inline-flex h-10 w-full items-center justify-center gap-2 border text-[10px] font-semibold uppercase tracking-[0.1em] transition ${popular ? "border-[#4ade80]/40 bg-[#22c55e]/15 text-[#b5f76e] hover:bg-[#22c55e]/25" : "border-[#4ade80]/20 bg-[#101a13] text-white/85 hover:border-[#4ade80]/40 hover:bg-[#15251a]"}`}>
-                      <span>{t.pricing.start}</span>
+                    <HardLink href={checkoutHref} className={`mt-6 inline-flex h-10 w-full items-center justify-center gap-2 border text-[10px] font-semibold uppercase tracking-[0.1em] transition ${popular ? "border-[#4ade80]/40 bg-[#22c55e]/15 text-[#b5f76e] hover:bg-[#22c55e]/25" : "border-[#4ade80]/20 bg-[#101a13] text-white/85 hover:border-[#4ade80]/40 hover:bg-[#15251a]"}`}>
+                      <span>{t.pricing.choose} {plan.name}</span>
                     </HardLink>
                   )}
                 </article>

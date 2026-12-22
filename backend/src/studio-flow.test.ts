@@ -47,6 +47,12 @@ test("isolated Studio flow saves drafts, stores PNGs and creates an idempotent u
     assert.equal(login.status, 200, await login.clone().text());
     const { token } = await login.json() as { token: string };
     const headers = { Authorization: `Bearer ${token}` };
+    const trialAccess = await (await fetch(`${base}/v1/billing/access`, { headers })).json() as { trial: boolean; allowed: boolean };
+    assert.equal(trialAccess.trial, true);
+    assert.equal(trialAccess.allowed, false);
+    const exportRequest = { side: "front", width: 80, height: 80, dpi: 300, layers: [{ kind: "text", visible: true, side: "front", x: .5, y: .5, w: .8, h: .8, rotation: 0, text: "Trial" }] };
+    assert.equal((await fetch(`${base}/v1/uploads/render-export`, json("POST", exportRequest, token))).status, 200);
+    assert.equal((await fetch(`${base}/v1/uploads/render-export`, json("POST", exportRequest, token))).status, 402);
     const draft = { optionSetId: "shirt", value: { printSide: "back", layers: [{ side: "front", text: "Front" }, { side: "back", text: "Back" }] } };
     assert.equal((await fetch(`${base}/v1/studio/drafts`, json("PUT", draft, token))).status, 200);
     const restored = await (await fetch(`${base}/v1/studio/drafts`, { headers })).json() as { data: typeof draft.value };

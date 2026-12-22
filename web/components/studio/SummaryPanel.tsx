@@ -54,7 +54,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
       const orderId = url.searchParams.get("token");
       if (orderId) void paypalExport("capture", orderId).then(result => {
         setDraft(result.ok ? "Payment confirmed. Your export is ready." : result.error ?? "Payment not confirmed.");
-        if (result.ok) setAccess(current => ({ allowed: current?.allowed ?? false, preview: true, verified: true }));
+        if (result.ok) setAccess(current => ({ allowed: current?.allowed ?? false, preview: true, trial: false, verified: true }));
         url.searchParams.delete("paypal_export"); url.searchParams.delete("token"); url.searchParams.delete("PayerID");
         window.history.replaceState({}, "", url);
       });
@@ -64,7 +64,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     if (!id) return;
     void exportPayment("redeem", id).then(result => {
       setDraft(result.ok ? "Payment confirmed. Your export is ready." : result.error ?? "Payment not confirmed.");
-      if (result.ok) setAccess(current => ({ allowed: current?.allowed ?? false, preview: true, verified: true }));
+      if (result.ok) setAccess(current => ({ allowed: current?.allowed ?? false, preview: true, trial: false, verified: true }));
       url.searchParams.delete("export_session"); window.history.replaceState({}, "", url);
     });
   }, []);
@@ -73,7 +73,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     void getStudioSummaryAccess().then(result => {
       if (active) setAccess(current => current?.preview ? current : result);
     }).catch(() => {
-      if (active) setAccess(current => current ?? { allowed: false, preview: false, verified: false });
+      if (active) setAccess(current => current ?? { allowed: false, preview: false, trial: false, verified: false });
     });
     return () => { active = false; };
   }, []);
@@ -94,7 +94,7 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
     setDraftError(false);
     try {
       const blob = await serverExport(state, config, side);
-      if (!canExport) setAccess(current => current ? { ...current, preview: false } : current);
+      if (!canExport) setAccess(current => current ? { ...current, preview: false, trial: false } : current);
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -270,15 +270,18 @@ export function SummaryPanel({ state, config, captureSnapshot }: { state: Studio
       </div> : null}
 
       <div className="grid gap-2">
+        {access?.trial ? <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">Your free trial includes one PNG export. Choose a side below.</p> : null}
         <label className="text-sm text-[#59645d]">Payment method
           <select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value as "stripe" | "paypal")} className="mt-1 w-full rounded-xl border border-[#dce2dd] bg-white p-3 text-[#18221b]">
             <option value="stripe">Stripe</option><option value="paypal">PayPal</option>
           </select>
         </label>
-        <button type="button" disabled={paymentBusy || access === null || canPreviewExport || !access.verified} onClick={() => void (paymentMethod === "stripe" ? buyExport() : buyPaypal())} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">
+        {!canExport && !canPreviewExport ? <button type="button" disabled={paymentBusy || access === null || !access.verified} onClick={() => void (paymentMethod === "stripe" ? buyExport() : buyPaypal())} className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white disabled:opacity-60">
           {paymentBusy ? "Processing…" : canPreviewExport ? "Export access available" : "Pay $2.99 to export"}
-        </button>
-        <Link href="/pricing" className="text-center text-xs text-emerald-800 underline">View subscription plans</Link>
+        </button> : null}
+        <Link href="/pricing?from=studio" onClick={() => {
+          try { sessionStorage.setItem("customifypro_pending_export", JSON.stringify(serializeStudioDraft(state, config.optionSet.id))); } catch { setDraft("Save your draft before leaving Studio."); }
+        }} className="text-center text-xs text-emerald-800 underline">View subscription plans</Link>
         <p role="status" className="min-h-4 text-xs text-[#59645d]">{access !== null && !access.verified ? "Export access could not be verified. Sign in or try again later." : "\u00a0"}</p>
       </div>
       {exportSides.length > 0 ? (

@@ -7,6 +7,7 @@ export async function serverExport(state: StudioState, config: StudioConfig, sid
     kind: l.kind, visible: l.visible, side: l.side, x: l.x, y: l.y, w: l.w, h: l.h, rotation: l.rotation,
     src: l.kind === "clipart" ? config.settings.cliparts.find(c => c.id === l.clipartId)?.dataUrl : l.src,
     originalSrc: l.originalSrc, text: l.text, color: l.color, fontSize: l.fontSize, bold: l.bold,
+    italic: l.italic, fontWeight: l.fontWeight, align: l.align,
     cropX: l.cropX, cropY: l.cropY, cropW: l.cropW, cropH: l.cropH,
     flipH: l.flipH, flipV: l.flipV, orient: l.orient, opacity: l.opacity,
     keepAspect: l.keepAspect, brightness: l.brightness, contrast: l.contrast,

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { API_URL } from "@/lib/constants";
+import { cookies } from "next/headers";
 
 async function verify(form: FormData) {
   "use server";
@@ -11,7 +12,10 @@ async function verify(form: FormData) {
     });
     success = res.ok;
   } catch {}
-  redirect(success ? "/login?verified=1" : "/verify-email?error=1");
+  const saved = cookies().get("studio_return")?.value;
+  const destination = saved && /^\/checkout\?plan=(starter|pro|scale)(&billing=annual)?$/.test(saved) ? saved : "/studio";
+  if (success) cookies().delete("studio_return");
+  redirect(success ? `/login?verified=1&from=${encodeURIComponent(destination)}` : "/verify-email?error=1");
 }
 
 async function resend(form: FormData) {

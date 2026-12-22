@@ -3,6 +3,18 @@ import type { StudioLayer } from "@/components/studio/types";
 
 export type Guide = { axis: "x" | "y"; pos: number };
 
+export function constrainTextToZone(layer: StudioLayer, zone: Rect): StudioLayer {
+  if (layer.kind !== "text") return layer;
+  const angle = layer.rotation * Math.PI / 180;
+  const c = Math.abs(Math.cos(angle)), s = Math.abs(Math.sin(angle));
+  const w = layer.w * zone.w, h = layer.h * zone.h;
+  const scale = Math.min(1, zone.w / Math.max(1, w * c + h * s), zone.h / Math.max(1, w * s + h * c));
+  const halfX = (w * c + h * s) * scale / (2 * zone.w);
+  const halfY = (w * s + h * c) * scale / (2 * zone.h);
+  return { ...layer, w: layer.w * scale, h: layer.h * scale,
+    x: Math.max(halfX, Math.min(1 - halfX, layer.x)), y: Math.max(halfY, Math.min(1 - halfY, layer.y)) };
+}
+
 // Prefer the print area's center while moving artwork, so its edges cannot
 // steal the center snap when the artwork is nearly the same size as the area.
 export function snapArtworkToPrintCenter(box: Rect, zone: Rect, tolerance: number) {

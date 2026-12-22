@@ -41,6 +41,13 @@ CREATE TABLE IF NOT EXISTS export_credits (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS studio_trials (
+  tenant_id UUID PRIMARY KEY REFERENCES tenants(id) ON DELETE CASCADE,
+  used_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+INSERT INTO studio_trials (tenant_id) SELECT id FROM tenants ON CONFLICT DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS paypal_subscriptions (
   tenant_id UUID PRIMARY KEY REFERENCES tenants(id) ON DELETE CASCADE,
   subscription_id TEXT UNIQUE NOT NULL,
