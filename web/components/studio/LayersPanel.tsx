@@ -6,7 +6,7 @@ import {
   patchLayers,
   removeLayers,
   sideLayers,
-  upsertText,
+  addTextLayer,
   zShift,
 } from "@/components/studio/layers";
 import type { StudioState } from "@/components/studio/types";
@@ -38,7 +38,7 @@ export function LayersPanel({ state, onChange, lockAll }: Props) {
           <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl border border-[#22c55e]/20 bg-[#22c55e]/[0.07] text-[#16803a]"><Plus size={17} /></span>
           <p className="mt-3 text-sm font-medium text-[#253029]/90">{t.studio.noLayers}</p>
           <p className="mt-1.5 text-xs leading-relaxed text-[#59645d]/55">{t.studio.noLayersBody}</p>
-          <button type="button" onClick={() => onChange((current) => upsertText(current, t.studio.sampleText))} className="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#22c55e]/25 bg-[#22c55e]/[0.08] px-3 text-xs font-medium text-[#147a35] transition hover:bg-[#22c55e]/15">
+          <button type="button" disabled={lockAll} onClick={() => onChange((current) => addTextLayer(current))} className="mt-4 inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-[#22c55e]/25 bg-[#22c55e]/[0.08] px-3 text-xs font-medium text-[#147a35] transition hover:bg-[#22c55e]/15">
             <Plus size={14} />{t.studio.addFirstText}
           </button>
         </div>

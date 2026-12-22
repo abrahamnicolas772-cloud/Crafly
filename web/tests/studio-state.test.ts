@@ -1,9 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { changePrintSide, duplicateLayers, patchLayers, removeLayers, upsertText } from "../components/studio/layers";
+import { addTextLayer, changePrintSide, duplicateLayers, patchLayers, removeLayers, upsertText } from "../components/studio/layers";
 import { parseStudioDraft, serializeStudioDraft } from "../components/studio/studio-draft";
 import { INITIAL_STUDIO } from "../components/studio/types";
 import { pngWithDpi } from "../components/studio/production-export";
+
+test("new text starts empty and can be edited without adding placeholder artwork", () => {
+  const state = addTextLayer(INITIAL_STUDIO);
+  assert.equal(state.layers.at(-1)?.text, "");
+  assert.equal(state.selectedIds[0], state.layers.at(-1)?.id);
+  const edited = patchLayers(state, state.selectedIds, { text: "Hello" });
+  assert.equal(edited.layers.at(-1)?.text, "Hello");
+});
 
 test("apparel print sides retain separate designs in a saved draft", () => {
   const sides = ["front", "back", "sleeve-left", "sleeve-right", "neck-inner"] as const;
