@@ -50,7 +50,7 @@ async function assertPlanAllowsChannel(tenantId: string, channel: z.infer<typeof
   }
 }
 
-channelsRouter.get("/", requireAuth, async (req, res) => {
+channelsRouter.get("/", requireAuth, requirePaidPlan, async (req, res) => {
   const tenantId = req.auth!.tenantId;
   const [rows, tenant] = await Promise.all([pool.query(
     `SELECT id, channel, status, connected_at, last_synced_at, credentials
@@ -77,7 +77,7 @@ channelsRouter.get("/", requireAuth, async (req, res) => {
 });
 
 // Read-only diagnostics. Never return tokens, shop ciphers or secret values.
-channelsRouter.get("/tiktok/diagnostics", requireStaff, async (req, res) => {
+channelsRouter.get("/tiktok/diagnostics", requireStaff, requirePaidPlan, async (req, res) => {
   const row = (await pool.query(
     "SELECT status, credentials, connected_at, last_synced_at FROM channel_connections WHERE tenant_id=$1 AND channel='tiktok'",
     [req.auth!.tenantId],

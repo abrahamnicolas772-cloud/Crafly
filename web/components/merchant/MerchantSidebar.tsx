@@ -6,7 +6,7 @@ import { MerchantLogout } from "@/components/merchant/MerchantLogout";
 import { MERCHANT_PROFILE } from "@/lib/mock-merchant";
 import type { SessionUser } from "@/lib/mock-auth";
 import { cn } from "@/lib/cn";
-import { Cable, Home, LayoutDashboard, Layers, Palette, Printer, Settings, ShoppingBag, X } from "lucide-react";
+import { Home, LayoutDashboard, Layers, Palette, Printer, Settings, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -16,7 +16,7 @@ const LINK_META = [
   { href: "/merchant/options", key: "options" as const, icon: Layers },
   { href: "/merchant/orders", key: "orders" as const, icon: ShoppingBag },
   { href: "/merchant/workshop", key: "workshop" as const, icon: Printer },
-  { href: "/merchant/integrations", key: "integrations" as const, icon: Cable },
+  { href: "/merchant/integrations", key: "integrations" as const, icon: ShoppingBag },
   { href: "/merchant/settings", key: "settings" as const, icon: Settings },
 ];
 
