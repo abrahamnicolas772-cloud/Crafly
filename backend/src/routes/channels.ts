@@ -78,6 +78,7 @@ channelsRouter.get("/", requireAuth, requirePaidPlan, async (req, res) => {
 
 // Read-only diagnostics. Never return tokens, shop ciphers or secret values.
 channelsRouter.get("/tiktok/diagnostics", requireStaff, requirePaidPlan, async (req, res) => {
+  await assertPlanAllowsChannel(req.auth!.tenantId, "tiktok");
   const row = (await pool.query(
     "SELECT status, credentials, connected_at, last_synced_at FROM channel_connections WHERE tenant_id=$1 AND channel='tiktok'",
     [req.auth!.tenantId],
@@ -256,6 +257,7 @@ channelsRouter.delete("/:channel", requireAuth, async (req, res) => {
 channelsRouter.post("/:channel/sync", requireAuth, requirePaidPlan, async (req, res) => {
   const channel = ChannelParam.parse(routeParam(req.params.channel));
   const tenantId = req.auth!.tenantId;
+  await assertPlanAllowsChannel(tenantId, channel);
   const connected = await pool.query(
     `SELECT credentials FROM channel_connections WHERE tenant_id = $1 AND channel = $2 AND status = 'connected' LIMIT 1`,
     [tenantId, channel],
