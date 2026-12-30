@@ -2,7 +2,7 @@ import { LandingLocaleProvider } from "@/components/landing/LandingLocale";
 import { NavigationLoading } from "@/components/landing/NavigationLoading";
 import { Suspense } from "react";
 import { DEFAULT_LANDING_LOCALE, LANDING_LOCALE_KEY, parseLandingLocale } from "@/lib/locale";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { montserrat, montserratAlternates, montserratSubrayada } from "@/app/studio-fonts";
 import { cookies } from "next/headers";
@@ -14,6 +14,13 @@ const geist = localFont({
   variable: "--font-geist",
   display: "swap",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#063b29",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = parseLandingLocale(cookies().get(LANDING_LOCALE_KEY)?.value) ?? DEFAULT_LANDING_LOCALE;
