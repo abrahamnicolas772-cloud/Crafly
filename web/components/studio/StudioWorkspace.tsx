@@ -586,7 +586,7 @@ export function StudioWorkspace() {
       ) : null}
 
       {sheet ? (
-        <div className="studio-scroll studio-scroll-visible fixed inset-x-0 bottom-16 z-40 max-h-[70vh] overflow-y-auto rounded-t-3xl border border-[#dce2dd] bg-white p-4 shadow-[0_-20px_60px_rgba(0,0,0,0.45)] md:hidden">
+        <div className="studio-mobile-sheet studio-scroll studio-scroll-visible fixed inset-x-0 bottom-16 z-40 max-h-[70vh] overflow-y-auto overscroll-contain rounded-t-3xl border border-[#dce2dd] bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-20px_60px_rgba(0,0,0,0.45)] md:hidden">
           <div className="mb-3 flex justify-end">
             <button type="button" className="grid h-10 w-10 place-items-center rounded-xl border border-[#dce2dd]" onClick={() => setSheet(null)} aria-label={t.studio.closePanel}>
               <X className="h-4 w-4" />
@@ -634,7 +634,7 @@ export function StudioWorkspace() {
           </aside>
         </div>
       ) : null}
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#dce2dd] bg-[#ffffff]/95 px-2 py-2 backdrop-blur-xl sm:hidden">
+      <nav className="studio-mobile-nav fixed inset-x-0 bottom-0 z-50 border-t border-[#dce2dd] bg-[#ffffff]/95 px-2 pt-2 backdrop-blur-xl sm:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-3 gap-2">
           {(
             [

@@ -2,6 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+body {
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+button, a, input, select, textarea { touch-action: manipulation; }
+@supports (padding: env(safe-area-inset-bottom)) {
+  .studio-mobile-nav { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+  .studio-mobile-sheet { bottom: calc(4.75rem + env(safe-area-inset-bottom)); max-height: calc(82dvh - env(safe-area-inset-top)); }
+}
+
 .brand-loading {
   position: relative;
   isolation: isolate;
