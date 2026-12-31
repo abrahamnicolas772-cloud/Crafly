@@ -20,17 +20,17 @@ type LandingLocaleContextValue = {
 
 const LandingLocaleContext = createContext<LandingLocaleContextValue | null>(null);
 
-export function LandingLocaleProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<LandingLocale>(DEFAULT_LANDING_LOCALE);
+export function LandingLocaleProvider({ children, initialLocale = DEFAULT_LANDING_LOCALE }: { children: ReactNode; initialLocale?: LandingLocale }) {
+  const [locale, setLocaleState] = useState<LandingLocale>(initialLocale);
 
   useEffect(() => {
     const stored = readStore(LANDING_LOCALE_KEY, DEFAULT_LANDING_LOCALE, parseLandingLocale);
     const fromCookie = readDocumentCookieLocale();
-    const next = stored || fromCookie || DEFAULT_LANDING_LOCALE;
+    const next = initialLocale || stored || fromCookie || DEFAULT_LANDING_LOCALE;
     setLocaleState(next);
     persistLocaleCookie(next);
     document.documentElement.lang = next;
-  }, []);
+  }, [initialLocale]);
 
   const value = useMemo<LandingLocaleContextValue>(
     () => ({

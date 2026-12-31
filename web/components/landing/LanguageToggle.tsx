@@ -12,7 +12,13 @@ export function LanguageToggle({ theme = "dark" }: { theme?: "dark" | "light" })
       <Globe2 size={15} strokeWidth={1.7} aria-hidden />
       <select
         value={locale}
-        onChange={(event) => setLocale(event.target.value as (typeof LANDING_LOCALES)[number])}
+        onChange={(event) => {
+          const next = event.target.value as (typeof LANDING_LOCALES)[number];
+          setLocale(next);
+          if (window.location.pathname === "/" || window.location.pathname === "/fr") {
+            window.location.assign(next === "fr" ? "/fr" : "/");
+          }
+        }}
         aria-label={locale === "fr" ? "Langue" : "Language"}
         className={`cursor-pointer appearance-none bg-transparent pr-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-inherit outline-none ${theme === "light" ? "[&>option]:bg-white [&>option]:text-[#18221b]" : "[&>option]:bg-[#101311] [&>option]:text-white"}`}
       >

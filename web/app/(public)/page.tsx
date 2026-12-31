@@ -3,7 +3,7 @@ import { getSession, homeForRole, SESSION_COOKIE } from "@/lib/mock-auth";
 import { cookies } from "next/headers";
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
+export const metadata: Metadata = { alternates: { canonical: "/", languages: { "en-US": "/", "fr-FR": "/fr", "x-default": "/" } }, openGraph: { url: "/" } };
 
 export default function Page() {
   const session = getSession(cookies().get(SESSION_COOKIE)?.value);
