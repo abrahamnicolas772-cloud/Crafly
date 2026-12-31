@@ -816,3 +816,92 @@ body {
   animation: marquee 20s linear infinite;
   width: max-content;
 }
+
+/* Mobile Studio: compact app-like editing workspace */
+@media (max-width: 639px) {
+  .studio-light { min-height: 100dvh; height: 100dvh; overflow: hidden; background: #eef5ef; }
+  .studio-light .studio-navbar {
+    min-height: 56px;
+    padding-top: max(.4rem, env(safe-area-inset-top));
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 5px;
+  }
+  .studio-light .studio-navbar-product > button { height: 40px; border-radius: 14px; }
+  .studio-light .studio-navbar > div:last-child { gap: 4px; }
+  .studio-light .studio-navbar > div:last-child > button { height: 36px; }
+  .studio-light .studio-navbar > div:last-child > button[title="Save draft"] { padding-inline: 8px; }
+  .studio-light .studio-navbar > div:last-child > button[aria-label="Keyboard shortcuts"] { display: none; }
+  .studio-light .studio-editor-layout { display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; overflow: hidden; }
+  .studio-light .studio-center-panel {
+    flex: 1 1 0%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 8px 10px 0;
+    background: linear-gradient(155deg, #f1f7f2, #e2eee5);
+  }
+  .studio-light .studio-canvas-workspace { gap: 7px; min-height: 0; }
+  .studio-light .studio-canvas-toolbar { min-height: 36px; gap: 5px; padding: 0; }
+  .studio-light .studio-canvas-toolbar > div { gap: 5px; }
+  .studio-light .studio-canvas-toolbar > div > div:nth-child(2),
+  .studio-light .studio-canvas-toolbar > div > button { display: none; }
+  .studio-light .studio-canvas-toolbar > div > div:first-child,
+  .studio-light .studio-canvas-toolbar > div > div:nth-child(3) { height: 34px; border-radius: 12px; }
+  .studio-light .studio-canvas-toolbar > div > div:first-child button { padding-inline: 8px; }
+  .studio-light .studio-side-switch {
+    display: flex;
+    max-width: 100%;
+    width: max-content;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border: 1px solid #d4e5d8;
+    background: rgba(255,255,255,.82);
+    border-radius: 14px;
+    padding: 4px;
+  }
+  .studio-light .studio-side-switch::-webkit-scrollbar { display: none; }
+  .studio-light .studio-side-switch button { flex: 0 0 auto; padding: 7px 12px; white-space: nowrap; }
+  .studio-light .studio-center-panel .studio-preview-stage {
+    height: clamp(280px, 51dvh, 470px);
+    min-height: 280px !important;
+    max-height: 51dvh !important;
+    border-radius: 22px;
+    border-color: #a6cdb0;
+    background-color: #e9f3eb;
+    background-image: radial-gradient(ellipse at 50% 40%, #fff 0%, #f5faf6 48%, #dcebe0 100%);
+    box-shadow: inset 0 1px 0 #fff, 0 12px 30px rgba(29,86,49,.12);
+  }
+  .studio-light .studio-preview-stage::after { inset: 7px; border-radius: 16px; border-color: rgba(36,128,70,.12); }
+  .studio-mobile-quickbar { bottom: calc(4.55rem + env(safe-area-inset-bottom)); }
+  .studio-mobile-quickbar > div { border-radius: 18px; box-shadow: 0 10px 30px rgba(20,65,36,.14), 0 2px 8px rgba(20,65,36,.05); }
+  .studio-mobile-quickbar button { border-radius: 13px; }
+  .studio-mobile-nav {
+    padding-top: 5px;
+    padding-bottom: max(5px, env(safe-area-inset-bottom));
+    border-color: #d5e5d9;
+    background: rgba(255,255,255,.97);
+    box-shadow: 0 -8px 24px rgba(25,64,39,.07);
+  }
+  .studio-mobile-sheet {
+    bottom: calc(8.7rem + env(safe-area-inset-bottom)) !important;
+    max-height: calc(76dvh - env(safe-area-inset-top)) !important;
+    padding: 12px 14px max(16px, env(safe-area-inset-bottom));
+    border-color: #d4e6d8;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -18px 45px rgba(19,65,38,.2);
+  }
+  .studio-mobile-sheet::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    margin: 1px auto 10px;
+    border-radius: 999px;
+    background: #b8d2bf;
+  }
+  .studio-mobile-sheet > div:first-child { margin-bottom: 8px; }
+  .studio-mobile-sheet > div:first-child button { width: 34px; height: 34px; border-radius: 11px; }
+}

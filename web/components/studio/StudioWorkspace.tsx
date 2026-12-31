@@ -29,7 +29,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-type MobileSheet = "tools" | "props" | "recap";
+type MobileSheet = "tools" | "props" | "recap" | "graphics";
 type LeftPanelTab = "design" | "layers";
 type RightPanelTab = "properties" | "summary";
 type PreviewMode = "edit" | "customer";
@@ -599,6 +599,13 @@ export function StudioWorkspace() {
             </div>
           ) : null}
           {sheet === "props" ? renderProperties() : null}
+          {sheet === "graphics" ? (
+            <section className="space-y-3">
+              <div><h2 className="text-sm font-semibold text-[#174b30]">Shapes</h2><p className="mt-1 text-xs text-[#59695e]">Add a shape to the active product side.</p></div>
+              <div className="grid grid-cols-4 gap-2">{([['rectangle','▭'],['circle','○'],['triangle','△'],['line','─']] as const).map(([shape, symbol]) => <button key={shape} type="button" disabled={config.optionSet.lockLayers} onClick={() => { setPreviewMode("edit"); setRightTab("properties"); setPropertiesOpen(true); editor.update(current => addShapeLayer(current, shape)); setSheet("props"); }} className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-[#c4dfcb] bg-[#f5fbf6] text-[#17643b] hover:bg-[#e1f3e5] disabled:opacity-40"><span className="text-2xl">{symbol}</span><span className="text-[11px] capitalize">{shape}</span></button>)}</div>
+              {selectedLayers(editor.state).length === 1 && selectedLayers(editor.state)[0]?.kind === "shape" ? <label className="block rounded-xl border border-[#c4dfcb] bg-white p-3 text-xs text-[#315941]"><span className="flex justify-between">Opacity <span>{Math.round(selectedLayers(editor.state)[0].opacity * 100)}%</span></span><input type="range" min="0" max="100" value={Math.round(selectedLayers(editor.state)[0].opacity * 100)} disabled={config.optionSet.lockLayers || selectedLayers(editor.state)[0].locked} onPointerDown={editor.begin} onChange={event => { const opacity = Number(event.target.value) / 100; editor.update(current => patchLayers(current, current.selectedIds, { opacity }), false); }} className="mt-2 w-full accent-emerald-600" /></label> : null}
+            </section>
+          ) : null}
           {sheet === "recap" && layout === "mobile" ? renderRecap() : null}
         </div>
       ) : null}
@@ -634,28 +641,19 @@ export function StudioWorkspace() {
           </aside>
         </div>
       ) : null}
-      <nav className="studio-mobile-nav fixed inset-x-0 bottom-0 z-50 border-t border-[#dce2dd] bg-[#ffffff]/95 px-2 pt-2 backdrop-blur-xl sm:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-3 gap-2">
-          {(
-            [
-              ["tools", t.studio.openTools, SlidersHorizontal],
-              ["props", t.studio.openProperties, Settings2],
-              ["recap", t.studio.openRecap, LayoutList],
-            ] as const
-          ).map(([id, label, Icon]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setSheet((current) => (current === id ? null : id))}
-              className={cn(
-                "inline-flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[11px]",
-                sheet === id ? "bg-[#22c55e]/20 text-[#18221b]" : "text-[#3c473f]/80",
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </button>
-          ))}
+      <div className={cn("studio-mobile-quickbar fixed inset-x-0 bottom-[4.55rem] z-30 px-3 sm:hidden", sheet && "hidden")}>
+        <div className="mx-auto grid max-w-lg grid-cols-3 gap-2 rounded-2xl border border-[#d8e8dc] bg-white/95 p-2 shadow-[0_10px_30px_rgba(20,65,36,.13)] backdrop-blur-xl">
+          <button type="button" disabled={config.optionSet.lockLayers} onClick={addText} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#dce9df] bg-[#f7fbf7] text-xs font-semibold text-[#174b30] disabled:opacity-40"><Type size={17}/>{t.studio.text}</button>
+          <button type="button" disabled={config.optionSet.lockLayers} onClick={() => uploadRef.current?.click()} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#dce9df] bg-[#f7fbf7] text-xs font-semibold text-[#174b30] disabled:opacity-40"><ImagePlus size={17}/>{t.studio.image}</button>
+          <button type="button" disabled={config.optionSet.lockLayers} onClick={() => setSheet("graphics")} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-[#dce9df] bg-[#f7fbf7] text-xs font-semibold text-[#174b30] disabled:opacity-40"><Shapes size={17}/>Shapes</button>
+        </div>
+      </div>
+      <nav className="studio-mobile-nav fixed inset-x-0 bottom-0 z-50 border-t border-[#d4e5d8] bg-white/96 px-2 pt-1.5 backdrop-blur-xl sm:hidden">
+        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
+          <button type="button" onClick={() => { setLeftTab("design"); setSheet(current => current === "tools" && leftTab === "design" ? null : "tools"); }} className={cn("inline-flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium", sheet === "tools" && leftTab === "design" ? "bg-[#e8f6eb] text-[#126038]" : "text-[#59695e]")}><SlidersHorizontal size={17}/>Edit</button>
+          <button type="button" onClick={() => { setSheet(null); setProductPickerOpen(true); }} className="inline-flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium text-[#59695e]"><ShoppingBag size={17}/>{t.studio.product}</button>
+          <button type="button" onClick={() => { setLeftTab("layers"); setSheet(current => current === "tools" && leftTab === "layers" ? null : "tools"); }} className={cn("inline-flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium", sheet === "tools" && leftTab === "layers" ? "bg-[#e8f6eb] text-[#126038]" : "text-[#59695e]")}><Layers3 size={17}/>{t.studio.layers}</button>
+          <button type="button" onClick={() => setSheet(current => current === "recap" ? null : "recap")} className={cn("inline-flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-medium", sheet === "recap" ? "bg-[#e8f6eb] text-[#126038]" : "text-[#59695e]")}><LayoutList size={17}/>Export</button>
         </div>
       </nav>
       {cropOpen && selectedLayers(editor.state)[0]?.kind === "image" ? (
