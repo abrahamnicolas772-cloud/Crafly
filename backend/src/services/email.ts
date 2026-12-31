@@ -1,63 +1,49 @@
+import nodemailer from "nodemailer";
 import { env } from "../env.js";
 
+function mailer() {
+  if (!env.SMTP_USER || !env.SMTP_APP_PASSWORD || !env.EMAIL_FROM) {
+    throw new Error("Gmail SMTP is not configured");
+  }
+  return nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_PORT === 465,
+    auth: { user: env.SMTP_USER, pass: env.SMTP_APP_PASSWORD },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+  });
+}
+
+async function send(to: string, subject: string, text: string, html?: string, replyTo?: string) {
+  const transport = mailer();
+  try {
+    await transport.sendMail({ from: env.EMAIL_FROM, to, subject, text, ...(html ? { html } : {}), ...(replyTo ? { replyTo } : {}) });
+  } catch (error) {
+    const code = error && typeof error === "object" && "code" in error ? String(error.code) : "SMTP_ERROR";
+    throw new Error(`Gmail SMTP send failed (${code})`);
+  } finally {
+    transport.close();
+  }
+}
+
 export async function sendAccountEmail(email: string, kind: "verify" | "welcome", token?: string) {
-  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) throw new Error("Account email is not configured");
   const link = new URL(kind === "verify" ? "/verify-email" : "/login", env.APP_URL);
   if (token) link.searchParams.set("token", token);
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM, to: [email],
-      subject: kind === "verify" ? "Verify your CustomifyPro email" : "Welcome to CustomifyPro",
-      text: kind === "verify"
-        ? `Verify your email to activate your account: ${link}. This link expires in 24 hours.`
-        : `Welcome to CustomifyPro! Your email is verified. Sign in at ${link}.`,
-    }),
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!response.ok) throw new Error(`Account email delivery failed (${response.status})`);
+  const text = kind === "verify"
+    ? `Verify your email to activate your account: ${link}. This link expires in 24 hours.`
+    : `Welcome to CustomifyPro! Your email is verified. Sign in at ${link}.`;
+  await send(email, kind === "verify" ? "Verify your CustomifyPro email" : "Welcome to CustomifyPro", text);
 }
 
 export async function sendContactEmail(input: { shop: string; email: string; channel: string; message: string }, recipient: string) {
-  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) throw new Error("Contact email is not configured");
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM, to: [recipient], reply_to: input.email,
-      subject: "CustomifyPro contact request",
-      text: `Shop: ${input.shop}\nEmail: ${input.email}\nChannel: ${input.channel}\n\n${input.message}`,
-    }),
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!response.ok) throw new Error("Contact email delivery failed");
+  await send(recipient, "CustomifyPro contact request", `Shop: ${input.shop}\nEmail: ${input.email}\nChannel: ${input.channel}\n\n${input.message}`, undefined, input.email);
 }
 
 export async function sendPasswordResetEmail(email: string, token: string) {
-  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
-    throw new Error("Password reset email is not configured");
-  }
-
   const resetUrl = new URL("/reset", env.APP_URL);
   resetUrl.searchParams.set("token", token);
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      from: env.EMAIL_FROM,
-      to: [email],
-      subject: "Réinitialisez votre mot de passe CustomifyPro",
-      html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#14251b"><h1>Réinitialiser votre mot de passe</h1><p>Utilisez le bouton ci-dessous pour choisir un nouveau mot de passe. Ce lien expire dans 15 minutes et ne peut être utilisé qu’une fois.</p><p><a href="${resetUrl.toString()}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#4ade80;color:#07130b;text-decoration:none;font-weight:700">Choisir un nouveau mot de passe</a></p><p>Si vous n’avez pas demandé cette modification, ignorez cet e-mail.</p></div>`,
-    }),
-    signal: AbortSignal.timeout(10_000),
-  });
-
-  if (!response.ok) {
-    // Do not include provider response bodies; they can contain recipient data.
-    throw new Error(`Password reset email delivery failed (${response.status})`);
-  }
+  const html = `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#14251b"><h1>Réinitialiser votre mot de passe</h1><p>Utilisez le bouton ci-dessous pour choisir un nouveau mot de passe. Ce lien expire dans 15 minutes et ne peut être utilisé qu’une fois.</p><p><a href="${resetUrl.toString()}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#4ade80;color:#07130b;text-decoration:none;font-weight:700">Choisir un nouveau mot de passe</a></p><p>Si vous n’avez pas demandé cette modification, ignorez cet e-mail.</p></div>`;
+  await send(email, "Réinitialisez votre mot de passe CustomifyPro", `Réinitialisez votre mot de passe: ${resetUrl}`, html);
 }

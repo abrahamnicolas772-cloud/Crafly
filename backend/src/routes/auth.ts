@@ -114,7 +114,7 @@ authRouter.post("/bootstrap-admin", async (req, res) => {
 
 authRouter.post("/register", async (req, res) => {
   const body = RegisterSchema.parse(req.body);
-  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) throw new AppError(503, "Account email is temporarily unavailable.", "EMAIL_UNAVAILABLE");
+  if (!env.SMTP_USER || !env.SMTP_APP_PASSWORD || !env.EMAIL_FROM) throw new AppError(503, "Account email is temporarily unavailable.", "EMAIL_UNAVAILABLE");
   if (isConfiguredAdminEmail(body.email)) {
     throw new AppError(403, "Cette adresse est réservée à un compte administrateur configuré.", "ADMIN_ACCOUNT_RESERVED");
   }
