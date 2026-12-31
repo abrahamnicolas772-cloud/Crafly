@@ -17,8 +17,10 @@ export function LandingView({ signedIn }: { signedIn: boolean; homeHref?: string
   return (
     <AuthHintProvider signedIn={signedIn}>
       <div className="relative min-h-screen overflow-x-clip bg-[#0a0002] text-white">
+        <a href="#main-content" className="skip-link">Skip to main content</a>
         <BackgroundGlow />
         <Navbar />
+        <main id="main-content">
         <Hero />
         <SectionBar />
         <TrustBar />
@@ -33,6 +35,7 @@ export function LandingView({ signedIn }: { signedIn: boolean; homeHref?: string
         <SectionBar />
         <Contact />
         <SectionBar />
+        </main>
         <Footer />
       </div>
     </AuthHintProvider>
