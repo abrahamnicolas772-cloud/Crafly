@@ -17,6 +17,25 @@ body {
   overscroll-behavior-x: none;
 }
 button, a, input, select, textarea { touch-action: manipulation; }
+button[type="submit"]:disabled,
+button[data-requires-valid-form]:disabled {
+  background-color: #8b928e !important;
+  border-color: #8b928e !important;
+  color: #f8faf9 !important;
+  box-shadow: none !important;
+  filter: grayscale(.35);
+  cursor: not-allowed;
+}
+button[type="submit"]:not(:disabled),
+button[data-requires-valid-form]:not(:disabled) {
+  background-color: #22c55e;
+  color: #07130b;
+}
+label:has(:required)::before {
+  content: "* ";
+  color: #ef4444;
+  font-weight: 700;
+}
 @supports (padding: env(safe-area-inset-bottom)) {
   .studio-mobile-nav { padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
   .studio-mobile-sheet { bottom: calc(4.75rem + env(safe-area-inset-bottom)); max-height: calc(82dvh - env(safe-area-inset-top)); }
