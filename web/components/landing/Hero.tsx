@@ -36,7 +36,7 @@ export function Hero() {
     <section className="hero-emerald relative isolate overflow-hidden px-5 pt-3 sm:pt-4">
       <HeroBackdrop />
       <div className="mx-auto max-w-[1000px] text-center">
-        <h1 className="mx-auto max-w-[1150px] text-[3rem] font-semibold leading-[1.02] tracking-[-0.055em] text-[#06291d] sm:text-[4.5rem] lg:text-[5.5rem]">
+        <h1 className="mx-auto max-w-[1150px] text-[clamp(2.15rem,8.4vw,3rem)] font-semibold leading-[1.04] tracking-[-0.055em] text-[#06291d] sm:text-[4.5rem] lg:text-[5.5rem]">
           <span className="block [text-shadow:0_1px_4px_rgba(255,255,255,0.18)]">{t.hero.line1}</span>
           <span className="block [text-shadow:0_1px_4px_rgba(255,255,255,0.18)]">{t.hero.line2}</span>
           <span className="hero-product-gradient block font-normal">{t.hero.line3}.</span>
