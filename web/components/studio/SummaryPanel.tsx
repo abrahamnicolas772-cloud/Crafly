@@ -93,17 +93,28 @@ export function SummaryPanel({ state, config, captureSnapshot, captureMockup }: 
     setExporting(true);
     setDraftError(false);
     try {
-      const blob = await captureMockup(side);
-      if (!blob) throw new Error("Product preview is unavailable. Please try again.");
-      // Reserve the same server-side export entitlement used by production PNGs.
-      await serverExport(state, config, side);
+      const [printBlob, mockupBlob] = await Promise.all([
+        serverExport(state, config, side),
+        captureMockup(side),
+      ]);
+      if (!mockupBlob) throw new Error("Product mockup is unavailable. Please try again.");
+      // One print export entitlement delivers both the artwork and its mockup.
       if (!canExport) setAccess(current => current ? { ...current, preview: false, trial: false } : current);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${config.optionSet.sku || config.optionSet.id}-${side}.png`.replace(/[^a-zA-Z0-9_.-]/g, "-");
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+      const base = `${config.optionSet.sku || config.optionSet.id}-${side}`.replace(/[^a-zA-Z0-9_.-]/g, "-");
+      const files = [
+        { blob: printBlob, name: `${base}-print.png` },
+        { blob: mockupBlob, name: `${base}-mockup.png` },
+      ];
+      files.forEach(({ blob, name }, index) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = name;
+        window.setTimeout(() => {
+          link.click();
+          window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+        }, index * 250);
+      });
     } catch (error) {
       setDraftError(true);
       setDraft(error instanceof Error ? error.message : t.studio.cartError);
@@ -292,7 +303,7 @@ export function SummaryPanel({ state, config, captureSnapshot, captureMockup }: 
           {exportSides.map((side) => (
             <button key={side} type="button" disabled={exporting || (!canExport && !canPreviewExport)} onClick={() => void downloadSide(side)}
               className="h-10 w-full rounded-xl border border-[#b9dfc4] bg-[#effaf2] text-xs font-semibold text-[#17643b] hover:bg-[#d9efdf] disabled:opacity-50">
-              Mockup PNG ↓ · {sideLabel(side)}
+              Export print + mockup ↓ · {sideLabel(side)}
             </button>
           ))}
         </div>

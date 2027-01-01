@@ -836,7 +836,8 @@ body {
   .studio-light .studio-editor-layout { display: flex; flex: 1 1 0%; flex-direction: column; min-height: 0; overflow: hidden; }
   .studio-light .studio-center-panel {
     flex: 1 1 0%;
-    height: 100%;
+    height: auto;
+    max-height: 100%;
     min-height: 0;
     overflow: hidden;
     padding: 8px 10px 0;
@@ -870,9 +871,9 @@ body {
   .studio-light .studio-side-switch::-webkit-scrollbar { display: none; }
   .studio-light .studio-side-switch button { flex: 0 0 auto; padding: 7px 12px; white-space: nowrap; }
   .studio-light .studio-center-panel .studio-preview-stage {
-    height: clamp(280px, 51dvh, 470px);
-    min-height: 280px !important;
-    max-height: 51dvh !important;
+    height: clamp(230px, 48dvh, 450px);
+    min-height: 0 !important;
+    max-height: 48dvh !important;
     border-radius: 22px;
     border-color: #a6cdb0;
     background-color: #e9f3eb;
