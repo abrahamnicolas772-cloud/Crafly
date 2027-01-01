@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { registerAction, type AuthState } from "@/lib/actions";
+import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 
 const initial: AuthState = { error: null };
 
@@ -84,6 +85,8 @@ export function SignupForm({ from }: { from?: string }) {
       ) : null}
 
       <Submit />
+
+      <GoogleAuthButton />
 
       <p className="pt-1 text-center text-xs text-white/40">
         {t.auth.hasAccount}{" "}

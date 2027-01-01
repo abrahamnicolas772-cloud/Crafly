@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useAppCopy } from "@/components/landing/LandingLocale";
 import { loginAction, type AuthState } from "@/lib/actions";
 import { Turnstile } from "@/components/Turnstile";
+import { GoogleAuthButton } from "@/components/GoogleAuthButton";
 
 const initial: AuthState = { error: null };
 
@@ -91,6 +92,8 @@ export function LoginForm({ from, turnstileSiteKey }: { from?: string; turnstile
         <Turnstile key={challengeVersion} siteKey={turnstileSiteKey} onToken={setTurnstileToken} /></>
         : null}
       <Submit blocked={Boolean(turnstileSiteKey && !turnstileToken)} />
+
+      <GoogleAuthButton />
 
       <p className="pt-2 text-center text-xs text-white/40">
         {t.auth.noAccount}{" "}
