@@ -843,12 +843,16 @@ body {
   }
   .studio-light .studio-canvas-workspace { gap: 7px; min-height: 0; }
   .studio-light .studio-canvas-toolbar { min-height: 36px; gap: 5px; padding: 0; }
-  .studio-light .studio-canvas-toolbar > div { gap: 5px; }
+  .studio-light .studio-canvas-toolbar { flex-wrap: nowrap; justify-content: center; overflow: hidden; }
+  .studio-light .studio-canvas-toolbar > div { width: 100%; min-width: 0; flex-wrap: nowrap; justify-content: space-between; gap: 5px; }
   .studio-light .studio-canvas-toolbar > div > div:nth-child(2),
   .studio-light .studio-canvas-toolbar > div > button { display: none; }
   .studio-light .studio-canvas-toolbar > div > div:first-child,
   .studio-light .studio-canvas-toolbar > div > div:nth-child(3) { height: 34px; border-radius: 12px; }
-  .studio-light .studio-canvas-toolbar > div > div:first-child button { padding-inline: 8px; }
+  .studio-light .studio-canvas-toolbar > div > div:first-child button { gap: 4px; padding-inline: 7px; font-size: 10px; white-space: nowrap; }
+  .studio-light .studio-canvas-toolbar > div > div:nth-child(3) { flex: 0 0 auto; }
+  .studio-light .studio-canvas-toolbar > div > div:nth-child(3) button { width: 29px; height: 29px; }
+  .studio-light .studio-canvas-toolbar > div > div:nth-child(3) span { min-width: 36px; font-size: 10px; }
   .studio-light .studio-side-switch {
     display: flex;
     max-width: 100%;
