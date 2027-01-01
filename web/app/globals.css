@@ -821,6 +821,7 @@ body {
 @media (max-width: 639px) {
   .studio-light { min-height: 100dvh; height: 100dvh; overflow: hidden; background: #eef5ef; }
   .studio-light .studio-navbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
     min-height: 56px;
     padding-top: max(.4rem, env(safe-area-inset-top));
     padding-left: 10px;

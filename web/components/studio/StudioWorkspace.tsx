@@ -23,7 +23,7 @@ import { getTenantConfigAction } from "@/lib/tenant-config-actions";
 import { getStudioDraftAction, saveStudioDraftAction } from "@/lib/studio-draft-actions";
 import { createStudioOrderAction, getStudioCartAction, saveStudioCartAction } from "@/lib/studio-cart-actions";
 import { OPTION_SETS } from "@/lib/mock-merchant";
-import { Check, ChevronDown, House, ImagePlus, Keyboard, Layers3, LayoutList, Minus, Plus, Save, Settings2, Shapes, ShoppingBag, SlidersHorizontal, Trash2, Type, X } from "lucide-react";
+import { Check, ChevronDown, House, ImagePlus, Keyboard, Layers3, LayoutList, Minus, MoreHorizontal, Plus, Save, Settings2, Shapes, ShoppingBag, SlidersHorizontal, Trash2, Type, X } from "lucide-react";
 import { CART_EVENT, cartCount, cartTotal, clearCart, readCart, replaceCart, updateQty, type StudioCartLine } from "@/lib/studio-cart";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -96,6 +96,7 @@ export function StudioWorkspace() {
   const [replaceError, setReplaceError] = useState<string | null>(null);
   const [cropOpen, setCropOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartLines, setCartLines] = useState<StudioCartLine[]>([]);
   const [cartSyncState, setCartSyncState] = useState<"idle" | "saving" | "saved" | "local" | "error">("idle");
   const [orderSaving, setOrderSaving] = useState(false);
@@ -436,7 +437,7 @@ export function StudioWorkspace() {
           <Link href="/merchant/dashboard" aria-label={t.dash.home} title={t.dash.home} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#55a477]/40 bg-white/10 text-[#d7ffe5] transition hover:bg-white/20">
             <House size={16} />
           </Link>
-          <div className="hidden min-w-0 sm:block"><p className="text-[13px] font-semibold tracking-tight text-white">CustomifyPro <span className="font-normal text-[#a7f3c4]">Studio</span></p><p className="max-w-36 truncate text-[10px] text-[#b8ddc6]">{config.settings.shopName}</p></div>
+          <div className="min-w-0 sm:block"><p className="text-[12px] font-semibold tracking-tight text-white sm:text-[13px]">Studio</p><p className="hidden max-w-36 truncate text-[10px] text-[#b8ddc6] sm:block">{config.settings.shopName}</p></div>
         </div>
         <div className="studio-navbar-product flex min-w-0 items-center justify-center lg:px-6">
         <button type="button" onClick={() => setProductPickerOpen(true)} aria-label={t.studio.productPickerTitle} className="group inline-flex h-11 min-w-0 max-w-[46vw] items-center gap-2 rounded-xl border border-[#55a477]/50 bg-[#0a3c29]/70 px-2.5 text-left transition hover:border-[#87dfaa] hover:bg-[#145337] sm:max-w-[300px] sm:gap-3 sm:px-4">
@@ -453,10 +454,11 @@ export function StudioWorkspace() {
           </button>
           <button type="button" onClick={() => setShortcutsOpen(true)} aria-label="Keyboard shortcuts" title="Keyboard shortcuts" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#55a477]/40 bg-white/10 text-[#d7ffe5] hover:bg-white/20"><Keyboard size={17} /></button>
           <div className="hidden sm:block"><LanguageToggle theme="dark" /></div>
-          <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex h-9 items-center gap-2 rounded-xl border border-[#4ade80]/60 bg-[#52d584] px-2.5 text-xs font-semibold text-[#052414] transition hover:bg-[#86efac] sm:px-3" aria-label={t.studio.cartTitle}>
+          <button type="button" onClick={() => setCartOpen(true)} className="relative hidden h-9 items-center gap-2 rounded-xl border border-[#4ade80]/60 bg-[#52d584] px-2.5 text-xs font-semibold text-[#052414] transition hover:bg-[#86efac] sm:inline-flex" aria-label={t.studio.cartTitle}>
             <ShoppingBag size={15} /><span className="hidden sm:inline">{t.studio.cartTitle}</span><span className="grid min-w-[20px] h-5 place-items-center rounded-full bg-[#073b2a]/15 px-1 text-[10px] font-bold text-[#073b2a]">{cartCount(cartLines)}</span>
           </button>
-          <div className="sm:hidden"><LanguageToggle theme="dark" /></div>
+          <div className="hidden sm:block"><LanguageToggle theme="dark" /></div>
+          <button type="button" onClick={() => setMobileMenuOpen(value => !value)} aria-label="More Studio options" aria-expanded={mobileMenuOpen} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#55a477]/45 bg-white/10 text-white hover:bg-white/20 sm:hidden"><MoreHorizontal size={19}/></button>
           <button
             type="button"
             className="hidden h-10 w-10 place-items-center rounded-xl border border-[#55a477]/40 bg-white/10 text-white transition hover:bg-white/20 sm:grid xl:hidden"
@@ -467,6 +469,11 @@ export function StudioWorkspace() {
           </button>
         </div>
       </header>
+      {mobileMenuOpen ? <div className="fixed right-2 top-[60px] z-[60] w-52 rounded-2xl border border-[#b9d9c3] bg-white p-2 text-[#183a27] shadow-[0_16px_45px_rgba(7,38,22,.24)] sm:hidden">
+        <div className="flex items-center justify-between rounded-xl px-2 py-2"><span className="text-xs font-medium">Language</span><LanguageToggle theme="light"/></div>
+        <button type="button" onClick={() => { setCartOpen(true); setMobileMenuOpen(false); }} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-[#eef7f0]"><ShoppingBag size={16}/>{t.studio.cartTitle}<span className="ml-auto rounded-full bg-[#e7f5ea] px-2 py-0.5 text-xs">{cartCount(cartLines)}</span></button>
+        <button type="button" onClick={() => { setShortcutsOpen(true); setMobileMenuOpen(false); }} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-[#eef7f0]"><Keyboard size={16}/>Keyboard shortcuts</button>
+      </div> : null}
       {saveStatus === "error" && <div role="alert" className="bg-rose-50 px-4 py-2 text-xs text-rose-800">Unable to save your draft. Check your connection and sign in, then try again. <button type="button" className="underline" onClick={() => setSaveStatus("idle")}>Dismiss</button></div>}
 
       {shortcutsOpen && <div className="fixed inset-0 z-[80] grid place-items-center p-4" onMouseDown={() => setShortcutsOpen(false)}>
