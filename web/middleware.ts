@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { canAccessStudio, homeForRole, SESSION_COOKIE } from "./lib/session-model";
+import { homeForRole, SESSION_COOKIE } from "./lib/session-model";
 import { getEdgeSession } from "./lib/session-edge";
 import { API_URL, TOKEN_COOKIE } from "./lib/constants";
 
@@ -55,9 +55,6 @@ export async function middleware(request: NextRequest) {
       const from = `${pathname}${request.nextUrl.search}`;
       loginUrl.searchParams.set("from", from);
       return NextResponse.redirect(loginUrl);
-    }
-    if (canAccessStudio(session) && session.role !== "merchant") {
-      return NextResponse.redirect(new URL("/studio", request.url));
     }
     return NextResponse.next();
   }
