@@ -124,7 +124,7 @@ export const stripeWebhook = [raw({ type: "application/json", limit: "1mb" }), a
   const valid = parts.filter(([key, value]) => key === "v1" && /^[a-f0-9]{64}$/i.test(value ?? ""))
     .some(([, value]) => timingSafeEqual(expected, Buffer.from(value, "hex")));
   if (!valid) throw new AppError(400, "Invalid Stripe signature.", "INVALID_SIGNATURE");
-  const event = JSON.parse(req.body.toString()) as { id: string; type: string; data: { object: Record<string, any> } };
+  const event = JSON.parse(req.body.toString()) as { id: string; type: string; created?: number; data: { object: Record<string, any> } };
   if (event.type === "checkout.session.completed") {
     const session = event.data.object;
     if (session.metadata?.purpose === "single_export" && session.payment_status === "paid" &&
@@ -133,6 +133,36 @@ export const stripeWebhook = [raw({ type: "application/json", limit: "1mb" }), a
       typeof session.id === "string" && /^cs_(test_|live_)?[A-Za-z0-9]+$/.test(session.id)) {
       await pool.query("INSERT INTO export_credits (tenant_id,checkout_id) VALUES ($1,$2) ON CONFLICT (checkout_id) DO NOTHING",
         [session.metadata.tenant_id, session.id]);
+      await pool.query(`INSERT INTO stripe_payments (tenant_id,stripe_event_id,stripe_object_id,payment_type,amount_total,currency,paid_at)
+        VALUES ($1,$2,$3,'single_export',$4,$5,$6) ON CONFLICT (stripe_event_id) DO NOTHING`,
+        [session.metadata.tenant_id, event.id, session.id, session.amount_total, session.currency,
+          new Date((event.created ?? Math.floor(Date.now() / 1000)) * 1000).toISOString()]);
+    }
+    res.json({ received: true }); return;
+  }
+  if (event.type === "invoice.paid") {
+    const invoice = event.data.object;
+    const subscriptionId = typeof invoice.subscription === "string" ? invoice.subscription
+      : typeof invoice.parent?.subscription_details?.subscription === "string" ? invoice.parent.subscription_details.subscription : null;
+    const customerId = typeof invoice.customer === "string" ? invoice.customer : null;
+    let tenant = subscriptionId
+      ? (await pool.query("SELECT tenant_id FROM tenant_subscriptions WHERE stripe_subscription_id=$1 LIMIT 1", [subscriptionId])).rows[0]
+      : null;
+    if (!tenant && customerId)
+      tenant = (await pool.query("SELECT tenant_id FROM tenant_subscriptions WHERE stripe_customer_id=$1 LIMIT 1", [customerId])).rows[0];
+    // Stripe can deliver invoice.paid before the subscription-created webhook. Use the
+    // subscription metadata as a fallback so that the first payment is not missed.
+    if (!tenant && subscriptionId) {
+      const subscription = await stripe(`subscriptions/${subscriptionId}`);
+      const tenantId = subscription.metadata?.tenant_id;
+      if (z.string().uuid().safeParse(tenantId).success) tenant = { tenant_id: tenantId };
+    }
+    if (tenant && typeof invoice.id === "string" && Number.isSafeInteger(invoice.amount_paid) && invoice.amount_paid > 0 &&
+      typeof invoice.currency === "string" && /^[a-z]{3}$/.test(invoice.currency)) {
+      await pool.query(`INSERT INTO stripe_payments (tenant_id,stripe_event_id,stripe_object_id,payment_type,amount_total,currency,paid_at)
+        VALUES ($1,$2,$3,'subscription',$4,$5,$6) ON CONFLICT (stripe_event_id) DO NOTHING`,
+        [tenant.tenant_id, event.id, invoice.id, invoice.amount_paid, invoice.currency,
+          new Date((event.created ?? Math.floor(Date.now() / 1000)) * 1000).toISOString()]);
     }
     res.json({ received: true }); return;
   }

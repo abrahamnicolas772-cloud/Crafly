@@ -21,7 +21,7 @@ adminRouter.put("/settings", async (req, res) => {
 });
 
 adminRouter.get("/overview", async (_req, res) => {
-  const [tenantCounts, orderCounts, channelCounts, planCounts, monthlyOrders] = await Promise.all([
+  const [tenantCounts, orderCounts, channelCounts, planCounts, monthlyOrders, revenue, recentPayments] = await Promise.all([
     pool.query(`SELECT count(*)::int AS total,
                        count(*) FILTER (WHERE status = 'active')::int AS active,
                        count(*) FILTER (WHERE status = 'suspended')::int AS suspended
@@ -36,6 +36,13 @@ adminRouter.get("/overview", async (_req, res) => {
                 WHERE placed_at >= date_trunc('month', now()) - interval '11 months'
                 GROUP BY date_trunc('month', placed_at)
                 ORDER BY month`),
+    pool.query(`SELECT COALESCE(sum(amount_total) FILTER (WHERE currency='usd'),0)::text AS total_usd_cents,
+                       COALESCE(sum(amount_total) FILTER (WHERE currency='usd' AND paid_at >= date_trunc('month', now())),0)::text AS month_usd_cents,
+                       count(*)::int AS payment_count
+                FROM stripe_payments`),
+    pool.query(`SELECT p.id, p.payment_type, p.amount_total, p.currency, p.paid_at, t.name AS merchant_name
+                FROM stripe_payments p JOIN tenants t ON t.id=p.tenant_id
+                ORDER BY p.paid_at DESC LIMIT 8`),
   ]);
   res.json({
     data: {
@@ -44,6 +51,12 @@ adminRouter.get("/overview", async (_req, res) => {
       connectedChannels: channelCounts.rows[0]?.connected ?? 0,
       plans: planCounts.rows,
       monthlyOrders: monthlyOrders.rows,
+      revenue: {
+        totalUsdCents: Number(revenue.rows[0]?.total_usd_cents ?? 0),
+        monthUsdCents: Number(revenue.rows[0]?.month_usd_cents ?? 0),
+        paymentCount: Number(revenue.rows[0]?.payment_count ?? 0),
+      },
+      recentPayments: recentPayments.rows,
     },
   });
 });

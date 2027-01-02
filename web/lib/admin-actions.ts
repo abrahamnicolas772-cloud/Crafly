@@ -25,6 +25,15 @@ export type AdminOverview = {
   connectedChannels: number;
   plans: Array<{ plan: string; count: number }>;
   monthlyOrders: Array<{ month: string; orders: number }>;
+  revenue: { totalUsdCents: number; monthUsdCents: number; paymentCount: number };
+  recentPayments: Array<{
+    id: string;
+    payment_type: "subscription" | "single_export";
+    amount_total: number;
+    currency: string;
+    paid_at: string;
+    merchant_name: string;
+  }>;
 };
 
 export type AdminTenantDetailData = AdminTenantRow & {

@@ -33,6 +33,19 @@ CREATE TABLE IF NOT EXISTS stripe_webhook_events (
   id TEXT PRIMARY KEY,
   processed_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS stripe_payments (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+  stripe_event_id TEXT NOT NULL UNIQUE,
+  stripe_object_id TEXT NOT NULL,
+  payment_type TEXT NOT NULL CHECK (payment_type IN ('subscription', 'single_export')),
+  amount_total INTEGER NOT NULL CHECK (amount_total >= 0),
+  currency TEXT NOT NULL,
+  paid_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_stripe_payments_paid_at ON stripe_payments (paid_at DESC);
+CREATE INDEX IF NOT EXISTS idx_stripe_payments_tenant ON stripe_payments (tenant_id, paid_at DESC);
 CREATE TABLE IF NOT EXISTS export_credits (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,

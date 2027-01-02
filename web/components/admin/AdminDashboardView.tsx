@@ -17,6 +17,10 @@ function dateLabel(value: string) {
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date);
 }
 
+function moneyLabel(cents: number, currency = "USD") {
+  return new Intl.NumberFormat(undefined, { style: "currency", currency: currency.toUpperCase() }).format((Number(cents) || 0) / 100);
+}
+
 export function AdminDashboardView() {
   const t = useAppCopy();
   const [overview, setOverview] = useState<AdminOverview | null>(null);
@@ -66,10 +70,16 @@ export function AdminDashboardView() {
             <p className="text-[11px] font-medium uppercase tracking-wide text-white/45">{t.adminDash.revenue}</p>
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#20a464]/[0.13] text-[#55d98d]"><CircleDollarSign className="h-4 w-4" /></span>
           </div>
-          <p className="font-poppins mt-4 text-[1.75rem] font-semibold tracking-tight">—</p>
+          <p className="font-poppins mt-4 text-[1.75rem] font-semibold tracking-tight">
+            {loading ? "—" : moneyLabel(overview?.revenue.totalUsdCents ?? 0)}
+          </p>
           <div className="mt-2 flex flex-col gap-1">
-            <span className="w-fit rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-white/55">{t.adminDash.revenueUnavailable}</span>
-            <p className="text-xs leading-5 text-white/40">{t.adminDash.revenueHint}</p>
+            <span className="w-fit rounded-full border border-[#20a464]/20 bg-[#20a464]/[0.08] px-2 py-0.5 text-[10px] font-medium text-[#86efac]">
+              {loading ? "—" : `${moneyLabel(overview?.revenue.monthUsdCents ?? 0)} ${t.adminDash.revenueMonth}`}
+            </span>
+            <p className="text-xs leading-5 text-white/40">
+              {loading ? "—" : `${(overview?.revenue.paymentCount ?? 0).toLocaleString()} ${t.adminDash.paymentCount}`}
+            </p>
           </div>
         </article>
         <DashStat tone="admin" icon={<Users className="h-4 w-4" />} label={t.adminDash.totalMerchants} value={loading ? "—" : String(overview?.tenants.total ?? 0)} />
@@ -133,6 +143,29 @@ export function AdminDashboardView() {
                 </TableRow>
               ))}
               {!loading && !error && merchants.length === 0 ? <TableRow><TableCell colSpan={5} className="py-8 text-center text-white/45">{t.adminDash.noMerchants}</TableCell></TableRow> : null}
+            </TableBody>
+          </Table>
+        </div>
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-white/[0.07] bg-white/[0.035] p-5">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="font-poppins text-base font-semibold">{t.adminDash.recentPayments}</h2>
+          <span className="text-xs text-white/40">Stripe</span>
+        </div>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader><TableRow><TableHead>{t.adminDash.merchant}</TableHead><TableHead>{t.adminDash.paymentType}</TableHead><TableHead>{t.adminDash.amount}</TableHead><TableHead>{t.adminDash.paidAt}</TableHead></TableRow></TableHeader>
+            <TableBody>
+              {(overview?.recentPayments ?? []).map((payment) => (
+                <TableRow key={payment.id}>
+                  <TableCell className="font-medium">{payment.merchant_name}</TableCell>
+                  <TableCell>{payment.payment_type === "subscription" ? t.adminDash.subscriptionPayment : t.adminDash.singleExportPayment}</TableCell>
+                  <TableCell>{moneyLabel(payment.amount_total, payment.currency)}</TableCell>
+                  <TableCell>{dateLabel(payment.paid_at)}</TableCell>
+                </TableRow>
+              ))}
+              {!loading && (overview?.recentPayments.length ?? 0) === 0 ? <TableRow><TableCell colSpan={4} className="py-8 text-center text-white/45">{t.adminDash.noPayments}</TableCell></TableRow> : null}
             </TableBody>
           </Table>
         </div>
