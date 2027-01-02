@@ -3,7 +3,7 @@ import { AppError } from "../errors.js";
 
 export type IngestOrderInput = {
   tenantId: string;
-  platform: "shopify" | "tiktok" | "walmart" | "manual";
+  platform: "shopify" | "tiktok" | "walmart" | "etsy" | "manual";
   externalOrderId: string;
   customerEmail?: string | null;
   lineItems: unknown;

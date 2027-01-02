@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { Check, ExternalLink, LoaderCircle, PlugZap, RefreshCw, Store, Unplug } from "lucide-react";
 import { useAppCopy } from "@/components/landing/LandingLocale";
-import { disconnectChannelAction, getChannelConnectionsAction, previewTikTokProductsAction, startShopifyConnectionAction, startTikTokShopConnectionAction, startWalmartConnectionAction, syncChannelOrdersAction } from "@/lib/integration-actions";
+import { disconnectChannelAction, getChannelConnectionsAction, previewTikTokProductsAction, startEtsyConnectionAction, startShopifyConnectionAction, startTikTokShopConnectionAction, startWalmartConnectionAction, syncChannelOrdersAction } from "@/lib/integration-actions";
 import { MerchantToast, useMerchantToast } from "./MerchantToast";
 
-type Connection = { id: "shopify" | "tiktok" | "walmart"; status: string; connectedAt: string | null; lastSyncedAt: string | null; shop: string | null };
+type Connection = { id: "shopify" | "tiktok" | "walmart" | "etsy"; configured?: boolean; status: string; connectedAt: string | null; lastSyncedAt: string | null; shop: string | null };
 type PlanId = "starter" | "pro" | "scale";
 
 export function MerchantIntegrations() {
@@ -59,6 +59,7 @@ export function MerchantIntegrations() {
     if (connectedParam === "shopify") toast(t.merchantIntegrations.connectedWithImport(Number(params.get("imported")) || 0));
     if (connectedParam === "tiktok") toast(t.merchantIntegrations.connectedWithImport(Number(params.get("imported")) || 0));
     if (connectedParam === "walmart") toast("Boutique Walmart connectée. Vous pouvez synchroniser les commandes.");
+    if (connectedParam === "etsy") toast("Boutique Etsy connectée. Vous pouvez synchroniser les commandes.");
     if (params.get("error")) setError(params.get("error")?.endsWith("_denied") ? "La connexion a été annulée." : params.get("error"));
     if (params.get("warning")) setWarning(params.get("warning"));
     for (const key of ["connected", "imported", "shop", "error", "warning"]) params.delete(key);
@@ -68,7 +69,7 @@ export function MerchantIntegrations() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function connect(channel: "shopify" | "tiktok" | "walmart") {
+  async function connect(channel: "shopify" | "tiktok" | "walmart" | "etsy") {
     setError(null);
     setWarning(null);
     setLoading(true);
@@ -77,10 +78,10 @@ export function MerchantIntegrations() {
         ? await startShopifyConnectionAction(shop)
         : channel === "tiktok"
           ? await startTikTokShopConnectionAction()
-          : await startWalmartConnectionAction();
+          : channel === "walmart" ? await startWalmartConnectionAction() : await startEtsyConnectionAction();
       if (result.error) setError(result.error);
       else if (result.data?.url) window.location.assign(result.data.url);
-      else setError(`${channel === "shopify" ? "Shopify" : "TikTok Shop"} n’a pas renvoyé son URL de connexion.`);
+      else setError(`${channel === "shopify" ? "Shopify" : channel === "tiktok" ? "TikTok Shop" : channel === "walmart" ? "Walmart" : "Etsy"} n’a pas renvoyé son URL de connexion.`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Impossible de démarrer la connexion.");
     } finally {
@@ -88,7 +89,7 @@ export function MerchantIntegrations() {
     }
   }
 
-  async function disconnect(channel: "shopify" | "tiktok" | "walmart") {
+  async function disconnect(channel: "shopify" | "tiktok" | "walmart" | "etsy") {
     setError(null);
     setLoading(true);
     try {
@@ -96,7 +97,7 @@ export function MerchantIntegrations() {
       if (result.error) setError(result.error);
       else {
         if (channel === "tiktok") setProducts(null);
-        toast(channel === "shopify" ? "Boutique Shopify déconnectée" : channel === "tiktok" ? "TikTok Shop déconnecté" : "Boutique Walmart déconnectée");
+        toast(channel === "shopify" ? "Boutique Shopify déconnectée" : channel === "tiktok" ? "TikTok Shop déconnecté" : channel === "walmart" ? "Boutique Walmart déconnectée" : "Boutique Etsy déconnectée");
         await refresh();
       }
     } catch (cause) {
@@ -106,14 +107,14 @@ export function MerchantIntegrations() {
     }
   }
 
-  async function syncOrders(channel: "shopify" | "tiktok" | "walmart") {
+  async function syncOrders(channel: "shopify" | "tiktok" | "walmart" | "etsy") {
     setError(null);
     setLoading(true);
     try {
       const result = await syncChannelOrdersAction(channel);
       if (result.error) setError(result.error);
       else {
-        const name = channel === "shopify" ? "Shopify" : channel === "tiktok" ? "TikTok Shop" : "Walmart";
+        const name = channel === "shopify" ? "Shopify" : channel === "tiktok" ? "TikTok Shop" : channel === "walmart" ? "Walmart" : "Etsy";
         toast(`${result.data?.data.syncedOrders ?? 0} commande(s) ${name} synchronisée(s)`);
         setWarning(result.data?.data.warnings?.join(" ") || null);
         await refresh();
@@ -128,13 +129,16 @@ export function MerchantIntegrations() {
   const shopify = connections.find((connection) => connection.id === "shopify");
   const tiktok = connections.find((connection) => connection.id === "tiktok");
   const walmart = connections.find((connection) => connection.id === "walmart");
+  const etsy = connections.find((connection) => connection.id === "etsy");
   const shopifyConnected = shopify?.status === "connected";
   const tiktokConnected = tiktok?.status === "connected";
   const walmartConnected = walmart?.status === "connected";
+  const etsyConnected = etsy?.status === "connected";
+  const etsyConfigured = etsy?.configured === true;
   const selectedChannel = connections.find((connection) => connection.status === "connected" || connection.status === "pending");
   const channelRestriction = (channel: Connection["id"]) => {
     if (plan === "starter" && channel !== "shopify") return "Le plan Starter inclut Shopify uniquement.";
-    if (plan === "pro" && selectedChannel && selectedChannel.id !== channel) return `Le plan Pro inclut un seul canal. Déconnectez ${selectedChannel.id === "tiktok" ? "TikTok Shop" : selectedChannel.id === "walmart" ? "Walmart" : "Shopify"} pour en choisir un autre.`;
+    if (plan === "pro" && selectedChannel && selectedChannel.id !== channel) return `Le plan Pro inclut un seul canal. Déconnectez ${selectedChannel.id === "tiktok" ? "TikTok Shop" : selectedChannel.id === "walmart" ? "Walmart" : selectedChannel.id === "etsy" ? "Etsy" : "Shopify"} pour en choisir un autre.`;
     return null;
   };
 
@@ -153,7 +157,7 @@ export function MerchantIntegrations() {
       {error ? <p role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/[0.07] px-4 py-3 text-sm text-rose-200">{error}</p> : null}
       {warning ? <p role="status" className="rounded-xl border border-amber-300/20 bg-amber-300/[0.07] px-4 py-3 text-sm text-amber-100">{warning}</p> : null}
       <p className="rounded-xl border border-[#22c55e]/20 bg-[#22c55e]/[0.06] px-4 py-3 text-xs leading-5 text-white/70">
-        {plan === "starter" ? "Starter : Shopify uniquement." : plan === "pro" ? `Pro : un seul canal au choix${selectedChannel ? ` — ${selectedChannel.id === "tiktok" ? "TikTok Shop" : selectedChannel.id === "walmart" ? "Walmart" : "Shopify"} sélectionné` : " — choisissez Shopify, TikTok Shop ou Walmart"}.` : "Scale : commandes illimitées et accès à tous les canaux."}
+        {plan === "starter" ? "Starter : Shopify uniquement." : plan === "pro" ? `Pro : un seul canal au choix${selectedChannel ? ` — ${selectedChannel.id === "tiktok" ? "TikTok Shop" : selectedChannel.id === "walmart" ? "Walmart" : selectedChannel.id === "etsy" ? "Etsy" : "Shopify"} sélectionné` : " — choisissez Shopify, TikTok Shop, Walmart ou Etsy"}.` : "Scale : commandes illimitées et accès à tous les canaux."}
       </p>
       {tiktokConnected && (
         <section className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-4">
@@ -167,11 +171,12 @@ export function MerchantIntegrations() {
           ) : <p className="mt-3 text-sm text-white/60">No products returned for this authorized shop.</p>)}
         </section>
       )}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {[
           { id: "shopify", name: "Shopify", ready: true, detail: "Import automatique des commandes et des personnalisations." },
           { id: "tiktok", name: "TikTok Shop", ready: true, detail: "Commandes et personnalisations synchronisées depuis votre boutique TikTok Shop." },
           { id: "walmart", name: "Walmart", ready: true, detail: "Connectez votre compte vendeur pour importer les commandes." },
+          { id: "etsy", name: "Etsy", ready: true, detail: "Importez les commandes Etsy autorisées directement dans votre espace de production." },
         ].map((channel) => (
           <article key={channel.id} className="rounded-2xl border border-white/[0.08] bg-[#101411] p-5 shadow-[0_12px_36px_rgba(0,0,0,.14)] transition hover:border-[#22c55e]/20">
             <div className="flex items-start justify-between gap-3">
@@ -183,12 +188,12 @@ export function MerchantIntegrations() {
               </div>
               <span
                 className={
-                  (channel.id === "shopify" && shopifyConnected) || (channel.id === "tiktok" && tiktokConnected) || (channel.id === "walmart" && walmartConnected)
+                  (channel.id === "shopify" && shopifyConnected) || (channel.id === "tiktok" && tiktokConnected) || (channel.id === "walmart" && walmartConnected) || (channel.id === "etsy" && etsyConnected)
                     ? "rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-xs text-emerald-100"
                     : "rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-white/55"
                 }
               >
-                {channel.id === "shopify" ? shopifyConnected ? "Connecté" : "Non connecté" : channel.id === "tiktok" ? tiktokConnected ? "Connecté" : "Non connecté" : walmartConnected ? "Connecté" : "Non connecté"}
+                {channel.id === "shopify" ? shopifyConnected ? "Connecté" : "Non connecté" : channel.id === "tiktok" ? tiktokConnected ? "Connecté" : "Non connecté" : channel.id === "walmart" ? walmartConnected ? "Connecté" : "Non connecté" : etsyConnected ? "Connecté" : etsyConfigured ? "Non connecté" : "Configuration requise"}
               </span>
             </div>
             <p className="mt-5 min-h-10 text-sm leading-5 text-white/55">{channel.detail}</p>
@@ -251,6 +256,27 @@ export function MerchantIntegrations() {
               ) : (
                 <button type="button" disabled={loading} onClick={() => void connect("walmart")} className="landing-cta mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-[#06120a] disabled:opacity-50">
                   {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <><PlugZap className="h-4 w-4" /> Connecter Walmart <ExternalLink className="h-3.5 w-3.5" /></>}
+                </button>
+              )
+            ) : channel.id === "etsy" ? (
+              etsyConnected ? (
+                <div className="mt-5 space-y-3">
+                  <p className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 text-sm text-white/75"><Check className="h-4 w-4 text-[#4ade80]" />{etsy?.shop}</p>
+                  <p className="text-xs text-white/45">Dernière synchronisation : {etsy?.lastSyncedAt ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(etsy.lastSyncedAt)) : "Aucune"}</p>
+                  <button type="button" disabled={loading} onClick={() => void syncOrders("etsy")} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#22c55e]/20 bg-[#22c55e]/[0.06] text-sm font-medium text-[#a7f3c1] transition hover:bg-[#22c55e]/[0.12] disabled:opacity-50">
+                    {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Synchroniser les commandes
+                  </button>
+                  <button type="button" disabled={loading} onClick={() => void disconnect("etsy")} className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/10 text-sm text-white/75 transition hover:border-rose-400/30 hover:text-rose-200 disabled:opacity-50">
+                    {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Unplug className="h-4 w-4" />} Déconnecter
+                  </button>
+                </div>
+              ) : channelRestriction("etsy") ? (
+                <p className="mt-5 rounded-xl border border-white/[0.08] bg-white/[0.025] px-3 py-3 text-xs leading-5 text-white/45">{channelRestriction("etsy")}</p>
+              ) : !etsyConfigured ? (
+                <p className="mt-5 rounded-xl border border-amber-300/15 bg-amber-300/[0.05] px-3 py-3 text-xs leading-5 text-amber-100/70">L’application Etsy doit être configurée sur le serveur avant de connecter une boutique.</p>
+              ) : (
+                <button type="button" disabled={loading} onClick={() => void connect("etsy")} className="landing-cta mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl text-sm font-semibold text-[#06120a] disabled:opacity-50">
+                  {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <><PlugZap className="h-4 w-4" /> Connecter Etsy <ExternalLink className="h-3.5 w-3.5" /></>}
                 </button>
               )
             ) : (

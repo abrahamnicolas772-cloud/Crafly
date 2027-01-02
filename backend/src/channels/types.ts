@@ -1,4 +1,4 @@
-export type ChannelId = "shopify" | "tiktok" | "walmart";
+export type ChannelId = "shopify" | "tiktok" | "walmart" | "etsy";
 
 export interface NormalizedOrder {
   externalOrderId: string;

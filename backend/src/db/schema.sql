@@ -120,6 +120,8 @@ CREATE TABLE IF NOT EXISTS platform_connections (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (tenant_id, platform, store_identifier)
 );
+ALTER TABLE platform_connections DROP CONSTRAINT IF EXISTS platform_connections_platform_check;
+ALTER TABLE platform_connections ADD CONSTRAINT platform_connections_platform_check CHECK (platform IN ('shopify', 'tiktok', 'walmart', 'etsy'));
 
 CREATE TABLE IF NOT EXISTS orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -137,6 +139,8 @@ CREATE TABLE IF NOT EXISTS orders (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (tenant_id, platform, external_order_id)
 );
+ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_platform_check;
+ALTER TABLE orders ADD CONSTRAINT orders_platform_check CHECK (platform IN ('shopify', 'tiktok', 'walmart', 'etsy', 'manual'));
 
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS marketplace_status TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
@@ -241,6 +245,8 @@ CREATE TABLE IF NOT EXISTS channel_connections (
     last_synced_at TIMESTAMPTZ,
   UNIQUE (tenant_id, channel)
 );
+ALTER TABLE channel_connections DROP CONSTRAINT IF EXISTS channel_connections_channel_check;
+ALTER TABLE channel_connections ADD CONSTRAINT channel_connections_channel_check CHECK (channel IN ('shopify', 'tiktok', 'walmart', 'etsy'));
 
   ALTER TABLE channel_connections ADD COLUMN IF NOT EXISTS last_synced_at TIMESTAMPTZ;
 

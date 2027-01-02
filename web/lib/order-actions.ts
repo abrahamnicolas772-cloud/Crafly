@@ -11,7 +11,7 @@ export type MerchantDashboardSummary = {
   ordersThisMonth: number;
   ordersQuota: number | null;
   statusCounts: Record<OrderStatus, number>;
-  channels: { shopify: number; tiktok: number; walmart: number };
+  channels: { shopify: number; tiktok: number; walmart: number; etsy: number };
   latestOrders: Order[];
 };
 

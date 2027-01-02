@@ -11,7 +11,7 @@ export const STORAGE_DRIVERS = ["disk", "s3"] as const;
 export const PRINT_SIDES = ["front", "back", "sleeve"] as const;
 export const TEAM_ROLES = ["owner", "atelier", "lecture"] as const;
 export const RETENTION_DAYS = [7, 30, 90] as const;
-export const SALES_CHANNELS = ["shopify", "tiktok", "walmart"] as const;
+export const SALES_CHANNELS = ["shopify", "tiktok", "walmart", "etsy"] as const;
 
 export const assetItemSchema = z.object({
   id: z.string().min(1),

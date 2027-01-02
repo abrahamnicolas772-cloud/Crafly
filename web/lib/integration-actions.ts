@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { API_URL, TOKEN_COOKIE } from "./constants";
 
-type ChannelStatus = { id: "shopify" | "tiktok" | "walmart"; status: string; connectedAt: string | null; lastSyncedAt: string | null; shop: string | null };
+type ChannelStatus = { id: "shopify" | "tiktok" | "walmart" | "etsy"; configured?: boolean; status: string; connectedAt: string | null; lastSyncedAt: string | null; shop: string | null };
 type ActionResult<T> = { data?: T; error?: string };
 
 async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<ActionResult<T>> {
@@ -57,12 +57,16 @@ export async function startWalmartConnectionAction() {
   });
 }
 
+export async function startEtsyConnectionAction() {
+  return apiRequest<{ url: string }>("/v1/channels/etsy/connect", { method: "POST", body: JSON.stringify({}) });
+}
+
 export async function disconnectChannelAction(channel: ChannelStatus["id"]) {
   return apiRequest<void>(`/v1/channels/${channel}`, { method: "DELETE" });
 }
 
-export async function syncChannelOrdersAction(channel: "shopify" | "tiktok" | "walmart") {
-  return apiRequest<{ data: { channel: "shopify" | "tiktok" | "walmart"; syncedOrders: number; lastSyncedAt: string; warnings?: string[] } }>(`/v1/channels/${channel}/sync`, {
+export async function syncChannelOrdersAction(channel: "shopify" | "tiktok" | "walmart" | "etsy") {
+  return apiRequest<{ data: { channel: "shopify" | "tiktok" | "walmart" | "etsy"; syncedOrders: number; lastSyncedAt: string; warnings?: string[] } }>(`/v1/channels/${channel}/sync`, {
     method: "POST",
     body: JSON.stringify({}),
   });

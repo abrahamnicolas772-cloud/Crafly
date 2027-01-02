@@ -32,7 +32,7 @@ export const PRODUCT_MOCKUPS = [
 ] as const;
 
 export type MerchantOrderStatus = "pending" | "downloaded";
-export type MerchantChannel = "shopify" | "tiktok" | "walmart";
+export type MerchantChannel = "shopify" | "tiktok" | "walmart" | "etsy";
 
 export type MerchantOrder = {
   id: string;

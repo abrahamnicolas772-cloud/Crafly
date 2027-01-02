@@ -7,7 +7,7 @@ export const platformsRouter = Router();
 platformsRouter.use(requireStaff);
 
 const UpsertSchema = z.object({
-  platform: z.enum(["shopify", "tiktok", "walmart"]),
+  platform: z.enum(["shopify", "tiktok", "walmart", "etsy"]),
   storeIdentifier: z.string().min(1),
   accessToken: z.string().optional(),
   webhookSecret: z.string().optional(),

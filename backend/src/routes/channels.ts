@@ -10,6 +10,9 @@ import { syncRecentTikTokOrders } from "../channels/tiktok/sync.js";
 import { readTikTokProducts } from "../channels/tiktok/products.js";
 import { decodeWalmartOAuthState, encodeWalmartOAuthState, getFreshWalmartCredentials } from "../channels/walmart/oauth.js";
 import { syncRecentWalmartOrders } from "../channels/walmart/sync.js";
+import { createEtsyAuthorization, decodeEtsyState, getFreshEtsyCredentials } from "../channels/etsy/oauth.js";
+import { syncRecentEtsyOrders } from "../channels/etsy/sync.js";
+import type { EtsyCredentials } from "../channels/etsy/oauth.js";
 import { tikTokWebhookHandler } from "../channels/tiktok/webhook.js";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors.js";
@@ -21,7 +24,7 @@ import { decryptCredentials, encryptCredentials } from "../services/credentials.
 export const channelsRouter = Router();
 export { tikTokWebhookHandler };
 
-const ChannelParam = z.enum(["shopify", "tiktok", "walmart"]);
+const ChannelParam = z.enum(["shopify", "tiktok", "walmart", "etsy"]);
 const ConnectBody = z.object({
   shop: z.string().min(3).optional(),
 });
@@ -64,6 +67,7 @@ channelsRouter.get("/", requireAuth, requirePaidPlan, async (req, res) => {
       const row = byChannel.get(id);
       return {
         id,
+        configured: id !== "etsy" || Boolean(env.ETSY_API_KEY && env.ETSY_SHARED_SECRET),
         status: (row?.status as string | undefined) ?? "disconnected",
         connectedAt: row?.connected_at ?? null,
         lastSyncedAt: row?.last_synced_at ?? null,
@@ -100,6 +104,17 @@ channelsRouter.post("/:channel/connect", requireAuth, requirePaidPlan, async (re
   const tenantId = req.auth!.tenantId;
   await assertPlanAllowsChannel(tenantId, channel);
   const body = ConnectBody.parse(req.body ?? {});
+  if (channel === "etsy") {
+    const authorization = createEtsyAuthorization(tenantId);
+    await pool.query(
+      `INSERT INTO channel_connections (tenant_id, channel, status, credentials)
+       VALUES ($1, 'etsy', 'pending', $2::jsonb)
+       ON CONFLICT (tenant_id, channel) DO UPDATE SET status='pending', credentials=EXCLUDED.credentials`,
+      [tenantId, JSON.stringify(encryptCredentials({ state: authorization.state, codeVerifier: authorization.verifier }))],
+    );
+    res.json({ url: authorization.url });
+    return;
+  }
   const shop = channel === "shopify" ? normalizeShop(body.shop ?? (typeof req.query.shop === "string" ? req.query.shop : "")) : "";
   if (channel === "shopify" && !shop) {
     throw new AppError(400, "Paramètre shop requis", "SHOP_REQUIRED");
@@ -126,6 +141,9 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
     if (callbackChannel.success && callbackChannel.data === "tiktok" && typeof req.query.state === "string") {
       await clearTikTokPendingConnection(req.query.state);
     }
+    if (callbackChannel.success && callbackChannel.data === "etsy" && typeof req.query.state === "string") {
+      await clearEtsyPendingConnection(req.query.state);
+    }
     res.redirect(303, `${env.APP_URL.replace(/\/$/, "")}/merchant/integrations?error=${callbackChannel.success ? `${callbackChannel.data}_denied` : "authorization_denied"}`);
     return;
   }
@@ -142,6 +160,7 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
       sellerId: z.string().min(1).optional(),
       clientId: z.string().optional(),
       type: z.string().optional(),
+      error: z.string().optional(),
     })
     .parse(req.query);
   const tenantId = channel === "shopify"
@@ -160,7 +179,9 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
         }
         return decodeTikTokOAuthState(query.state).tenantId;
       })()
-      : (() => {
+      : channel === "etsy"
+        ? decodeEtsyState(query.state).tenantId
+        : (() => {
         if (query.type !== "auth" || !query.sellerId || query.clientId !== env.WALMART_CLIENT_ID) {
           throw new AppError(400, "La réponse d’autorisation Walmart est incomplète ou ne correspond pas à l’application", "WALMART_CALLBACK_INVALID");
         }
@@ -170,18 +191,18 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
     `SELECT credentials FROM channel_connections WHERE tenant_id = $1 AND channel = $2 AND status = 'pending'`,
     [tenantId, channel],
   );
-  const pendingCredentials = decryptCredentials<{ state?: string }>(pending.rows[0]?.credentials ?? {});
+  const pendingCredentials = decryptCredentials<{ state?: string; codeVerifier?: string }>(pending.rows[0]?.credentials ?? {});
   if (!pendingCredentials.state || pendingCredentials.state !== query.state) {
     throw new AppError(400, "Demande de connexion expirée ou déjà utilisée", "INVALID_STATE");
   }
   await assertPlanAllowsChannel(tenantId, channel);
-  const result = await adapter.handleCallback(query.code, tenantId, query.sellerId);
+  const result = await adapter.handleCallback(query.code, tenantId, channel === "etsy" ? pendingCredentials.codeVerifier : query.sellerId);
   // A successful authorization does not prove that the initial import succeeded.
   const importFailed = channel === "tiktok" && result.warnings?.some((warning) => warning.includes("import initial"));
-  const connectedLastSync = channel === "walmart" || importFailed ? null : new Date().toISOString();
+  const connectedLastSync = channel === "walmart" || channel === "etsy" || importFailed ? null : new Date().toISOString();
   const shop = channel === "shopify"
     ? normalizeShop(result.shop ?? query.shop ?? "")
-    : String(result.shop ?? "TikTok Shop");
+    : String(result.shop ?? (channel === "etsy" ? "Etsy" : "TikTok Shop"));
   await pool.query(
     `INSERT INTO channel_connections (tenant_id, channel, status, credentials, connected_at, last_synced_at)
      VALUES ($1, $2, 'connected', $3::jsonb, now(), $4)
@@ -199,6 +220,9 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
       if (req.params.channel === "tiktok" && typeof req.query.state === "string") {
         await clearTikTokPendingConnection(req.query.state);
       }
+      if (req.params.channel === "etsy" && typeof req.query.state === "string") {
+        await clearEtsyPendingConnection(req.query.state);
+      }
       res.redirect(303, `${env.APP_URL.replace(/\/$/, "")}/merchant/integrations?error=${encodeURIComponent(error.message)}`);
       return;
     }
@@ -207,6 +231,7 @@ channelsRouter.get("/:channel/callback", async (req, res, next) => {
       res.redirect(303, `${env.APP_URL.replace(/\/$/, "")}/merchant/integrations?error=${encodeURIComponent("La connexion TikTok Shop a échoué. Vérifiez la configuration puis réessayez.")}`);
       return;
     }
+    if (req.params.channel === "etsy" && typeof req.query.state === "string") await clearEtsyPendingConnection(req.query.state);
     next(error);
   }
 });
@@ -229,6 +254,24 @@ async function clearTikTokPendingConnection(state: string) {
     );
   } catch {
     // The callback can still report the authorization error if cleanup fails.
+  }
+}
+
+async function clearEtsyPendingConnection(state: string) {
+  try {
+    const decoded = decodeEtsyState(state);
+    const result = await pool.query(
+      "SELECT credentials FROM channel_connections WHERE tenant_id=$1 AND channel='etsy' AND status='pending'",
+      [decoded.tenantId],
+    );
+    const pending = decryptCredentials<{ state?: string }>(result.rows[0]?.credentials ?? {});
+    if (pending.state !== state) return;
+    await pool.query(
+      "UPDATE channel_connections SET status='disconnected', credentials='{}'::jsonb, connected_at=NULL, last_synced_at=NULL WHERE tenant_id=$1 AND channel='etsy' AND status='pending'",
+      [decoded.tenantId],
+    );
+  } catch {
+    // Keep the callback response safe if pending-state cleanup is unavailable.
   }
 }
 
@@ -272,6 +315,9 @@ channelsRouter.post("/:channel/sync", requireAuth, requirePaidPlan, async (req, 
   } else if (channel === "walmart") {
     const credentials = await getFreshWalmartCredentials(tenantId);
     syncedOrders = await syncRecentWalmartOrders(tenantId, credentials);
+  } else if (channel === "etsy") {
+    const credentials = await getFreshEtsyCredentials(tenantId);
+    syncedOrders = await syncRecentEtsyOrders(tenantId, credentials);
   } else if (channel === "shopify") {
     const credentials = decryptCredentials<{ shop?: string; accessToken?: string }>(connected.rows[0].credentials);
     if (!credentials?.shop || !credentials.accessToken) throw new AppError(409, "La connexion Shopify doit être réautorisée.", "SHOPIFY_REAUTH_REQUIRED");

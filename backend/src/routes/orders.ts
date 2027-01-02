@@ -85,7 +85,7 @@ ordersRouter.get("/summary", async (req, res) => {
       fulfilled: counts.fulfilled ?? 0,
       error: counts.error ?? 0,
     },
-    channels: { shopify: channels.shopify ?? 0, tiktok: channels.tiktok ?? 0, walmart: channels.walmart ?? 0 },
+    channels: { shopify: channels.shopify ?? 0, tiktok: channels.tiktok ?? 0, walmart: channels.walmart ?? 0, etsy: channels.etsy ?? 0 },
     latestOrders: latestResult.rows,
   } });
 });

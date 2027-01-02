@@ -233,7 +233,7 @@ export function MerchantOrders() {
             ) : rows.length ? rows.map((order) => {
               const customizations = order.customizations ?? [];
               const firstProduct = customizations[0]?.product_title || order.line_items?.[0]?.productTitle || "Produit personnalisé";
-              const customer = order.customer_name || order.customer_email || (order.platform === "tiktok" ? "Client TikTok Shop" : order.platform === "walmart" ? "Client Walmart" : order.platform === "manual" ? "Commande Studio" : "Client Shopify");
+              const customer = order.customer_name || order.customer_email || (order.platform === "tiktok" ? "Client TikTok Shop" : order.platform === "walmart" ? "Client Walmart" : order.platform === "etsy" ? "Client Etsy" : order.platform === "manual" ? "Commande Studio" : "Client Shopify");
               const productionBlocked = isMarketplaceOrderBlocked(order);
               return (
                 <tr key={order.id} className="border-b border-white/[0.05] last:border-0 hover:bg-white/[0.02]">

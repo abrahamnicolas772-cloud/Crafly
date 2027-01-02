@@ -34,7 +34,7 @@ export async function resolveTenantByShop(shop: string) {
   return (result.rows[0]?.tenant_id as string | undefined) ?? null;
 }
 
-export async function persistNormalizedOrder(tenantId: string, order: NormalizedOrder, platform: "shopify" | "tiktok" | "walmart" = "shopify") {
+export async function persistNormalizedOrder(tenantId: string, order: NormalizedOrder, platform: "shopify" | "tiktok" | "walmart" | "etsy" = "shopify") {
   const existing = await pool.query(
     `SELECT id FROM orders WHERE tenant_id = $1 AND platform = $2 AND external_order_id = $3 LIMIT 1`,
     [tenantId, platform, order.externalOrderId],

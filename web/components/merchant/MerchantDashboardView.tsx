@@ -21,7 +21,7 @@ const PREVIEW_SUMMARY: MerchantDashboardSummary = {
   ordersThisMonth: 186,
   ordersQuota: 300,
   statusCounts: { received: 18, customizing: 12, ready: 20, sent_to_workshop: 8, fulfilled: 127, error: 1 },
-  channels: { shopify: 93, tiktok: 55, walmart: 38 },
+  channels: { shopify: 93, tiktok: 55, walmart: 38, etsy: 0 },
   latestOrders: [
     { id: "preview-1", platform: "shopify", external_order_id: "CP-1048", status: "received", marketplace_status: "PAID", customer_name: "Client démo", customer_email: null, line_items: [{ productTitle: "Mug photo", quantity: 1, customization: { text: "Emma", font: "Script" } }], placed_at: "2026-12-08T10:42:00.000Z", created_at: "2026-12-08T10:42:00.000Z", customizations: [] },
     { id: "preview-2", platform: "tiktok", external_order_id: "TT-0826", status: "customizing", marketplace_status: "PAID", customer_name: "Client démo", customer_email: null, line_items: [{ productTitle: "T-shirt personnalisé", quantity: 1, customization: { text: "LEO", font: "Sans" } }], placed_at: "2026-12-08T09:18:00.000Z", created_at: "2026-12-08T09:18:00.000Z", customizations: [] },
