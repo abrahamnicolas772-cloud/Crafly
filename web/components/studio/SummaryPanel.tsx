@@ -25,6 +25,7 @@ export function SummaryPanel({ state, config, captureSnapshot, captureMockup }: 
   const [savingDraft, setSavingDraft] = useState(false);
   const [draftError, setDraftError] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [readyFiles, setReadyFiles] = useState<Array<{ name: string; label: string; blob: Blob }>>([]);
   const [access, setAccess] = useState<Awaited<ReturnType<typeof getStudioSummaryAccess>> | null>(null);
   const canExport = access?.allowed === true;
   const canPreviewExport = access?.preview === true;
@@ -92,6 +93,7 @@ export function SummaryPanel({ state, config, captureSnapshot, captureMockup }: 
     if (exporting || (!canExport && !canPreviewExport)) return;
     setExporting(true);
     setDraftError(false);
+    setReadyFiles([]);
     try {
       const [printBlob, mockupBlob] = await Promise.all([
         serverExport(state, config, side),
@@ -101,26 +103,26 @@ export function SummaryPanel({ state, config, captureSnapshot, captureMockup }: 
       // One print export entitlement delivers both the artwork and its mockup.
       if (!canExport) setAccess(current => current ? { ...current, preview: false, trial: false } : current);
       const base = `${config.optionSet.sku || config.optionSet.id}-${side}`.replace(/[^a-zA-Z0-9_.-]/g, "-");
-      const files = [
-        { blob: printBlob, name: `${base}-print.png` },
-        { blob: mockupBlob, name: `${base}-mockup.png` },
-      ];
-      files.forEach(({ blob, name }, index) => {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = name;
-        window.setTimeout(() => {
-          link.click();
-          window.setTimeout(() => URL.revokeObjectURL(url), 30000);
-        }, index * 250);
-      });
+      setReadyFiles([
+        { blob: printBlob, name: `${base}-print.png`, label: "Print-ready artwork" },
+        { blob: mockupBlob, name: `${base}-mockup.png`, label: "Product mockup" },
+      ]);
+      setDraft("Both files are ready. Download each one below.");
     } catch (error) {
       setDraftError(true);
       setDraft(error instanceof Error ? error.message : t.studio.cartError);
     } finally {
       setExporting(false);
     }
+  }
+
+  function downloadReadyFile(file: { name: string; blob: Blob }) {
+    const url = URL.createObjectURL(file.blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = file.name;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
   async function addToCart() {
@@ -303,9 +305,10 @@ export function SummaryPanel({ state, config, captureSnapshot, captureMockup }: 
           {exportSides.map((side) => (
             <button key={side} type="button" disabled={exporting || (!canExport && !canPreviewExport)} onClick={() => void downloadSide(side)}
               className="h-10 w-full rounded-xl border border-[#b9dfc4] bg-[#effaf2] text-xs font-semibold text-[#17643b] hover:bg-[#d9efdf] disabled:opacity-50">
-              Export print + mockup ↓ · {sideLabel(side)}
+              {exporting ? "Preparing files…" : "Prepare print + mockup"} · {sideLabel(side)}
             </button>
           ))}
+          {readyFiles.map((file) => <button key={file.name} type="button" onClick={() => downloadReadyFile(file)} className="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[#b9dfc4] bg-white px-3 text-left text-xs font-semibold text-[#17643b] hover:bg-[#effaf2]"><span>{file.label}</span><span className="truncate text-[10px] font-normal text-[#59645d]">Download PNG ↓</span></button>)}
         </div>
       ) : null}
 
